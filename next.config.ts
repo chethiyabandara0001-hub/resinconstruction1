@@ -1,8 +1,10 @@
 import type { NextConfig } from 'next';
 
-const isCloudflarePages =
+const isCloudflareExport =
   process.env.CF_PAGES === '1' ||
   process.env.CLOUDFLARE_PAGES === '1' ||
+  process.env.WORKERS_CI === '1' ||
+  Boolean(process.env.WORKERS_CI) ||
   process.env.NEXT_OUTPUT_EXPORT === 'true';
 
 const nextConfig: NextConfig = {
@@ -14,7 +16,7 @@ const nextConfig: NextConfig = {
     ignoreBuildErrors: false,
   },
   images: {
-    ...(isCloudflarePages ? { unoptimized: true } : {}),
+    ...(isCloudflareExport ? { unoptimized: true } : {}),
     remotePatterns: [
       {
         protocol: 'https',
@@ -28,7 +30,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  output: isCloudflarePages ? 'export' : 'standalone',
+  output: isCloudflareExport ? 'export' : 'standalone',
   transpilePackages: ['motion'],
   webpack: (config, { dev }) => {
     // HMR is disabled in AI Studio via DISABLE_HMR env var.
