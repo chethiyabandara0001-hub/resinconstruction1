@@ -84,6 +84,11 @@ export const PROPERTY_BRAND = {
     primaryCta: 'Explore Accommodation',
     secondaryCta: 'Contact Us',
     heroImage: '/images/srilanka/coastal-hero.jpg',
+    heroImages: [
+      '/images/srilanka/coastal-hero.jpg',
+      '/images/srilanka/talalla-beach.jpg',
+      '/images/srilanka/hiriketiya-beach.jpg',
+    ],
     heroImageAlt:
       "Tranquil dusk shoreline and palm trees along Sri Lanka's southern coastline near Talalla",
   },

@@ -30,6 +30,10 @@ import {
   removeAccommodation,
   addGalleryItem,
   removeGalleryItem,
+  addHeroImage,
+  updateHeroImage,
+  removeHeroImage,
+  moveHeroImage,
 } from './cms';
 
 test('brand identity uses exact spelling Talalla Beliatte Villa with zero legacy branding or fabricated claims', () => {
@@ -227,5 +231,44 @@ test('admin panel credentials and Firestore CMS CRUD operations add, update, and
 
   const sanitized = sanitizeSiteContent(null);
   assert.equal(sanitized.brand.name, 'Talalla Beliatte Villa');
+});
+
+test('multi-image hero CMS helpers add, update, reorder, remove, and stay compatible with legacy single heroImage docs', () => {
+  let content = getDefaultSiteContent();
+  assert.equal(content.brand.hero.heroImages.length, 3);
+  assert.equal(content.brand.hero.heroImage, content.brand.hero.heroImages[0]);
+
+  content = addHeroImage(content, '/images/srilanka/dondra-lighthouse.jpg');
+  assert.equal(content.brand.hero.heroImages.length, 4);
+
+  content = updateHeroImage(content, 3, '/images/property/exterior-01.jpg');
+  assert.equal(content.brand.hero.heroImages[3], '/images/property/exterior-01.jpg');
+
+  content = moveHeroImage(content, 3, 0);
+  assert.equal(content.brand.hero.heroImages[0], '/images/property/exterior-01.jpg');
+  assert.equal(content.brand.hero.heroImage, '/images/property/exterior-01.jpg');
+
+  content = removeHeroImage(content, 0);
+  assert.equal(content.brand.hero.heroImages.length, 3);
+  assert.equal(content.brand.hero.heroImage, content.brand.hero.heroImages[0]);
+
+  // Backward compatibility when an existing Firestore doc only has heroImage
+  const legacySanitized = sanitizeSiteContent({
+    brand: {
+      ...content.brand,
+      hero: {
+        ...content.brand.hero,
+        heroImage: '/images/srilanka/dickwella-coast.jpg',
+        heroImages: [],
+      },
+    },
+  });
+  assert.deepEqual(legacySanitized.brand.hero.heroImages, [
+    '/images/srilanka/dickwella-coast.jpg',
+  ]);
+  assert.equal(
+    legacySanitized.brand.hero.heroImage,
+    '/images/srilanka/dickwella-coast.jpg'
+  );
 });
 

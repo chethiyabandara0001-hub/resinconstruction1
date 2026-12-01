@@ -49,16 +49,14 @@ export function AboutPageView() {
                 data-gsap="media-curtain"
                 className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-white border border-[#D5EAE0] shadow-[0_12px_32px_rgba(20,51,42,0.08)]"
               >
-                <div data-gsap="parallax-img" className="relative w-full h-full will-change-transform">
-                  <Image
-                    src="/images/property/exterior-01.jpg"
-                    alt="Talalla Beliatte Villa exterior and tropical garden grounds"
-                    fill
-                    referrerPolicy="no-referrer"
-                    sizes="(max-width: 1024px) 100vw, 580px"
-                    className="object-cover brightness-[1.1] saturate-[1.24] contrast-[1.04]"
-                  />
-                </div>
+                <Image
+                  src="/images/property/exterior-01.jpg"
+                  alt="Talalla Beliatte Villa exterior and tropical garden grounds"
+                  fill
+                  referrerPolicy="no-referrer"
+                  sizes="(max-width: 1024px) 100vw, 580px"
+                  className="object-cover"
+                />
               </div>
 
               <div className="space-y-5">
@@ -154,15 +152,15 @@ export function AboutPageView() {
               data-gsap="media-curtain"
               className="relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-[#EDF6F2] border border-[#D5EAE0] shadow-[0_12px_32px_rgba(20,51,42,0.08)]"
             >
-              <div data-gsap="parallax-img" className="relative w-full h-full will-change-transform">
                 <Image
                   src="/images/srilanka/talalla-beach.jpg"
                   alt="Peaceful sandy shoreline at Talalla Beach, Sri Lanka"
                   fill
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
                   sizes="(max-width: 1024px) 100vw, 600px"
-                  className="object-cover brightness-[1.1] saturate-[1.24] contrast-[1.04]"
+                  className="object-cover"
                 />
-              </div>
             </div>
           </div>
         </section>

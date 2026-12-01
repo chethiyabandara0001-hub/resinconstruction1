@@ -20,6 +20,8 @@ import {
   Phone,
   Eye,
   EyeOff,
+  ArrowUp,
+  ArrowDown,
 } from 'lucide-react';
 import {
   signInWithEmailAndPassword,
@@ -46,6 +48,10 @@ import {
   addCrossSectionItem,
   updateCrossSectionItem,
   removeCrossSectionItem,
+  addHeroImage,
+  updateHeroImage,
+  removeHeroImage,
+  moveHeroImage,
 } from '@/lib/cms';
 import {
   AccommodationSlot,
@@ -326,6 +332,37 @@ export function AdminPanelView() {
       floatingChannels: draft.floatingChannels.filter((_, idx) => idx !== index),
     };
     await persistDraft(next, 'Removed floating channel from Firestore.');
+  };
+
+  // --- CRUD Handlers: Hero Background Images ---
+  const HERO_PRESET_IMAGES = [
+    '/images/srilanka/coastal-hero.jpg',
+    '/images/srilanka/talalla-beach.jpg',
+    '/images/srilanka/hiriketiya-beach.jpg',
+    '/images/srilanka/dickwella-coast.jpg',
+    '/images/srilanka/dondra-lighthouse.jpg',
+    '/images/property/exterior-01.jpg',
+  ];
+
+  const resolvedHeroImages =
+    draft.brand.hero.heroImages && draft.brand.hero.heroImages.length > 0
+      ? draft.brand.hero.heroImages
+      : [draft.brand.hero.heroImage || '/images/srilanka/coastal-hero.jpg'];
+
+  const handleAddHeroImage = () => {
+    const nextPreset =
+      HERO_PRESET_IMAGES[resolvedHeroImages.length % HERO_PRESET_IMAGES.length];
+    setDraft((prev) => addHeroImage(prev, nextPreset));
+  };
+
+  const handleRemoveHeroImage = async (index: number) => {
+    if (resolvedHeroImages.length <= 1) return;
+    const next = removeHeroImage(draft, index);
+    await persistDraft(next, 'Removed hero image and updated Firestore.');
+  };
+
+  const handleMoveHeroImage = (fromIndex: number, toIndex: number) => {
+    setDraft((prev) => moveHeroImage(prev, fromIndex, toIndex));
   };
 
   const labelClass = 'block text-[12px] font-semibold text-[#26352E] mb-1.5';
@@ -1378,7 +1415,7 @@ export function AdminPanelView() {
                 />
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className={labelClass}>Primary Button Text</label>
                   <input
@@ -1419,25 +1456,111 @@ export function AdminPanelView() {
                     className={inputClass}
                   />
                 </div>
-                <div>
-                  <label className={labelClass}>Hero Image URL</label>
-                  <input
-                    type="text"
-                    value={draft.brand.hero.heroImage}
-                    onChange={(e) =>
-                      setDraft((prev) => ({
-                        ...prev,
-                        brand: {
-                          ...prev.brand,
-                          hero: {
-                            ...prev.brand.hero,
-                            heroImage: e.target.value,
-                          },
-                        },
-                      }))
-                    }
-                    className={inputClass}
-                  />
+              </div>
+
+              {/* Multi-Image Hero Slideshow Manager */}
+              <div className="pt-4 border-t border-[#E6E9E2] space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-display font-semibold text-[16px] text-[#26352E]">
+                      Hero Background Images ({resolvedHeroImages.length} / 12)
+                    </h3>
+                    <p className="text-[13px] text-[#5A655E]">
+                      Add multiple images to display a smooth automatic crossfade slideshow in the full-screen hero section.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={resolvedHeroImages.length >= 12}
+                    onClick={handleAddHeroImage}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#52745C] hover:bg-[#43614C] disabled:opacity-50 text-white text-[13px] font-medium cursor-pointer w-fit"
+                  >
+                    <Plus className="w-4 h-4" />
+                    Add Hero Image
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  {resolvedHeroImages.map((imgUrl, idx) => (
+                    <div
+                      key={`hero-img-slot-${idx}`}
+                      className="flex flex-col sm:flex-row sm:items-center gap-3 p-3.5 rounded-xl border border-[#E6E9E2] bg-[#FAFAF7]"
+                    >
+                      <div className="w-full sm:w-28 h-20 sm:h-16 rounded-lg overflow-hidden border border-[#E6E9E2] bg-[#EDF6F2] shrink-0 relative">
+                        {imgUrl.trim() ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={imgUrl}
+                            alt={`Hero slide ${idx + 1} preview`}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-[11px] text-[#747D76]">
+                            No preview
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <label className="text-[12px] font-semibold text-[#26352E]">
+                            Slide #{idx + 1}
+                          </label>
+                          {idx === 0 && (
+                            <span className="text-[11px] font-semibold text-[#52745C]">
+                              Primary Cover
+                            </span>
+                          )}
+                        </div>
+                        <input
+                          type="text"
+                          value={imgUrl}
+                          onChange={(e) =>
+                            setDraft((prev) =>
+                              updateHeroImage(prev, idx, e.target.value)
+                            )
+                          }
+                          placeholder="/images/srilanka/coastal-hero.jpg or https://..."
+                          className={inputClass}
+                        />
+                      </div>
+
+                      <div className="flex items-center gap-1.5 shrink-0 sm:self-end">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => handleMoveHeroImage(idx, idx - 1)}
+                          aria-label={`Move slide ${idx + 1} up`}
+                          title="Move up"
+                          className="h-10 w-9 rounded-lg border border-[#E6E9E2] bg-white hover:border-[#52745C] disabled:opacity-40 text-[#26352E] inline-flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <ArrowUp className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === resolvedHeroImages.length - 1}
+                          onClick={() => handleMoveHeroImage(idx, idx + 1)}
+                          aria-label={`Move slide ${idx + 1} down`}
+                          title="Move down"
+                          className="h-10 w-9 rounded-lg border border-[#E6E9E2] bg-white hover:border-[#52745C] disabled:opacity-40 text-[#26352E] inline-flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <ArrowDown className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={resolvedHeroImages.length <= 1}
+                          onClick={() => handleRemoveHeroImage(idx)}
+                          aria-label={`Remove slide ${idx + 1}`}
+                          title="Remove hero image"
+                          className="h-10 px-3 rounded-lg border border-red-200 bg-white hover:bg-red-50 disabled:opacity-40 text-red-700 inline-flex items-center gap-1 text-[12px] font-medium transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>

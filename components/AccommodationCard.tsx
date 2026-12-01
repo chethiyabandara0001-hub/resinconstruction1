@@ -39,7 +39,7 @@ export function AccommodationCard({
                 fill
                 priority={priority}
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-cover brightness-[1.1] saturate-[1.24] contrast-[1.04] transition-all duration-500 ease-out group-hover:scale-[1.03] group-hover:brightness-[1.14] group-hover:saturate-[1.3]"
+                className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               />
             ) : (
               <PropertyPhotoPlaceholder

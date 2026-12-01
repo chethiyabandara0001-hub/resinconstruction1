@@ -65,7 +65,7 @@ export function ExperiencesView() {
                         fill
                         priority={idx < 2}
                         sizes="(max-width: 768px) 100vw, 50vw"
-                        className="object-cover brightness-[1.1] saturate-[1.24] contrast-[1.04] transition-all duration-500 ease-out group-hover:scale-[1.03] group-hover:brightness-[1.14] group-hover:saturate-[1.3]"
+                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                       />
 
                       {/* Circular White Save Button */}

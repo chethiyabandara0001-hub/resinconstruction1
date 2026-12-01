@@ -117,7 +117,7 @@ export function SavedShortlistView() {
                               alt={dest.alt}
                               fill
                               sizes="(max-width: 768px) 100vw, 50vw"
-                              className="object-cover brightness-[1.1] saturate-[1.24] contrast-[1.04]"
+                              className="object-cover"
                             />
                             <button
                               type="button"

@@ -37,6 +37,7 @@ export interface SiteBrandConfig {
     primaryCta: string;
     secondaryCta: string;
     heroImage: string;
+    heroImages: string[];
     heroImageAlt: string;
   };
   intro: {
@@ -95,7 +96,10 @@ export function getDefaultSiteContent(): SiteContent {
       name: PROPERTY_BRAND.name,
       tagline: PROPERTY_BRAND.tagline,
       alternativeMessaging: [...PROPERTY_BRAND.alternativeMessaging],
-      hero: { ...PROPERTY_BRAND.hero },
+      hero: {
+        ...PROPERTY_BRAND.hero,
+        heroImages: [...PROPERTY_BRAND.hero.heroImages],
+      },
       intro: { ...PROPERTY_BRAND.intro },
       about: {
         label: PROPERTY_BRAND.about.label,
@@ -140,10 +144,28 @@ export function sanitizeSiteContent(
     alternativeMessaging: Array.isArray(raw.brand?.alternativeMessaging)
       ? raw.brand.alternativeMessaging.slice(0, 10)
       : defaults.brand.alternativeMessaging,
-    hero: {
-      ...defaults.brand.hero,
-      ...(raw.brand?.hero || {}),
-    },
+    hero: (() => {
+      const rawHero = raw.brand?.hero;
+      const cleanedImages = Array.isArray(rawHero?.heroImages)
+        ? rawHero.heroImages
+            .filter((img): img is string => typeof img === 'string')
+            .map((img) => img.trim())
+            .filter(Boolean)
+            .slice(0, 12)
+        : [];
+      const fallbackSingle =
+        typeof rawHero?.heroImage === 'string' && rawHero.heroImage.trim()
+          ? [rawHero.heroImage.trim()]
+          : defaults.brand.hero.heroImages;
+      const resolvedImages =
+        cleanedImages.length > 0 ? cleanedImages : fallbackSingle;
+      return {
+        ...defaults.brand.hero,
+        ...(rawHero || {}),
+        heroImages: resolvedImages,
+        heroImage: resolvedImages[0] ?? defaults.brand.hero.heroImage,
+      };
+    })(),
     intro: {
       ...defaults.brand.intro,
       ...(raw.brand?.intro || {}),
@@ -354,5 +376,106 @@ export function removeCrossSectionItem(
   return {
     ...content,
     crossSectionItems: content.crossSectionItems.filter((item) => item.id !== id),
+  };
+}
+
+export function addHeroImage(content: SiteContent, imageUrl: string): SiteContent {
+  const current =
+    content.brand.hero.heroImages?.length > 0
+      ? content.brand.hero.heroImages
+      : [content.brand.hero.heroImage].filter(Boolean);
+  const nextImages = [...current, imageUrl].slice(0, 12);
+  return {
+    ...content,
+    brand: {
+      ...content.brand,
+      hero: {
+        ...content.brand.hero,
+        heroImages: nextImages,
+        heroImage: nextImages[0] ?? content.brand.hero.heroImage,
+      },
+    },
+  };
+}
+
+export function updateHeroImage(
+  content: SiteContent,
+  index: number,
+  imageUrl: string
+): SiteContent {
+  const current =
+    content.brand.hero.heroImages?.length > 0
+      ? content.brand.hero.heroImages
+      : [content.brand.hero.heroImage].filter(Boolean);
+  const nextImages = current.map((url, idx) => (idx === index ? imageUrl : url));
+  const primary =
+    nextImages.find((u) => u.trim().length > 0) ?? content.brand.hero.heroImage;
+  return {
+    ...content,
+    brand: {
+      ...content.brand,
+      hero: {
+        ...content.brand.hero,
+        heroImages: nextImages,
+        heroImage: primary,
+      },
+    },
+  };
+}
+
+export function removeHeroImage(content: SiteContent, index: number): SiteContent {
+  const current =
+    content.brand.hero.heroImages?.length > 0
+      ? content.brand.hero.heroImages
+      : [content.brand.hero.heroImage].filter(Boolean);
+  if (current.length <= 1) return content;
+  const nextImages = current.filter((_, idx) => idx !== index);
+  const primary =
+    nextImages.find((u) => u.trim().length > 0) ?? content.brand.hero.heroImage;
+  return {
+    ...content,
+    brand: {
+      ...content.brand,
+      hero: {
+        ...content.brand.hero,
+        heroImages: nextImages,
+        heroImage: primary,
+      },
+    },
+  };
+}
+
+export function moveHeroImage(
+  content: SiteContent,
+  fromIndex: number,
+  toIndex: number
+): SiteContent {
+  const current =
+    content.brand.hero.heroImages?.length > 0
+      ? [...content.brand.hero.heroImages]
+      : [content.brand.hero.heroImage].filter(Boolean);
+  if (
+    fromIndex < 0 ||
+    toIndex < 0 ||
+    fromIndex >= current.length ||
+    toIndex >= current.length ||
+    fromIndex === toIndex
+  ) {
+    return content;
+  }
+  const [moved] = current.splice(fromIndex, 1);
+  current.splice(toIndex, 0, moved);
+  const primary =
+    current.find((u) => u.trim().length > 0) ?? content.brand.hero.heroImage;
+  return {
+    ...content,
+    brand: {
+      ...content.brand,
+      hero: {
+        ...content.brand.hero,
+        heroImages: current,
+        heroImage: primary,
+      },
+    },
   };
 }

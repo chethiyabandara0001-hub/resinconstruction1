@@ -7,14 +7,30 @@ import Lenis from 'lenis';
 
 let isRegistered = false;
 let activeLenis: Lenis | null = null;
+let refreshTimerId: number | null = null;
 
 export function getGsap() {
   if (typeof window !== 'undefined' && !isRegistered) {
     gsap.registerPlugin(ScrollTrigger);
-    ScrollTrigger.config({ ignoreMobileResize: true });
+    ScrollTrigger.config({
+      ignoreMobileResize: true,
+      limitCallbacks: true,
+    });
     isRegistered = true;
   }
   return { gsap, ScrollTrigger };
+}
+
+function scheduleScrollTriggerRefresh() {
+  if (typeof window === 'undefined') return;
+  if (refreshTimerId !== null) {
+    window.clearTimeout(refreshTimerId);
+  }
+  refreshTimerId = window.setTimeout(() => {
+    refreshTimerId = null;
+    const { ScrollTrigger: ST } = getGsap();
+    ST.refresh();
+  }, 160);
 }
 
 export function getActiveLenis(): Lenis | null {
@@ -26,7 +42,7 @@ export function smoothScrollTo(target: string | HTMLElement, offset = 0) {
   if (activeLenis) {
     activeLenis.scrollTo(target, {
       offset,
-      duration: 1.45,
+      duration: 1.5,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
     });
     return;
@@ -40,28 +56,28 @@ export function smoothScrollTo(target: string | HTMLElement, offset = 0) {
 
 export const GSAP_EASE = {
   editorial: 'power3.out',
-  luxury: 'expo.out',
-  hairline: 'expo.inOut',
+  luxury: 'power3.out',
+  hairline: 'power2.inOut',
   smooth: 'power2.out',
 } as const;
 
 /**
- * Global Lenis + GSAP ScrollTrigger smooth scroll synchronization hook.
- * Provides ultra-smooth inertial wheel, trackpad, and programmatic scrolling
- * locked to GSAP's animation ticker on every frame.
+ * Ultra-smooth, silky Lenis inertial scrolling synchronized with GSAP ScrollTrigger.
+ * Uses Lenis native autoRaf for exact high-precision frame timing and deep inertial glide.
  */
 export function useSmoothScroll() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    const { gsap: g, ScrollTrigger: ST } = getGsap();
+    const { ScrollTrigger: ST } = getGsap();
 
     const lenis = new Lenis({
-      duration: 1.35,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      autoRaf: true,
+      lerp: 0.065,
       smoothWheel: true,
-      wheelMultiplier: 0.92,
-      touchMultiplier: 1.5,
+      wheelMultiplier: 0.95,
+      syncTouch: true,
+      touchMultiplier: 1.4,
       infinite: false,
     });
 
@@ -70,14 +86,6 @@ export function useSmoothScroll() {
 
     lenis.on('scroll', ST.update);
 
-    const updateTicker = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-
-    g.ticker.add(updateTicker);
-    g.ticker.lagSmoothing(0);
-
-    // Intercept same-page hash links for silky smooth anchor scrolling
     const handleAnchorClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       const anchor = target?.closest('a[href^="#"]') as HTMLAnchorElement | null;
@@ -88,23 +96,17 @@ export function useSmoothScroll() {
       if (dest) {
         e.preventDefault();
         lenis.scrollTo(dest, {
-          duration: 1.45,
+          duration: 1.5,
           easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
         });
       }
     };
 
     document.addEventListener('click', handleAnchorClick);
-
-    const refreshTimeout = window.setTimeout(() => {
-      lenis.resize();
-      ST.refresh();
-    }, 220);
+    scheduleScrollTriggerRefresh();
 
     return () => {
-      window.clearTimeout(refreshTimeout);
       document.removeEventListener('click', handleAnchorClick);
-      g.ticker.remove(updateTicker);
       lenis.destroy();
       if (activeLenis === lenis) {
         activeLenis = null;
@@ -115,9 +117,9 @@ export function useSmoothScroll() {
 }
 
 /**
- * Reusable Luxury GSAP + ScrollTrigger choreography hook for Talalla Beliatte Villa.
- * Runs unconditionally on all devices/OS settings so animations always execute reliably,
- * and uses reversible ScrollTrigger actions + scroll-scrubbed 3D flyover flight paths.
+ * High-performance GPU-composited GSAP + ScrollTrigger reveal hook.
+ * Animates only transform and opacity, uses once:true with clearProps:'transform'
+ * so GPU layers and ScrollTriggers are released cleanly after entrance.
  */
 export function useGsapReveal(
   containerRef: RefObject<HTMLElement | null>,
@@ -127,29 +129,28 @@ export function useGsapReveal(
     const container = containerRef.current;
     if (!container) return;
 
-    const { gsap: g, ScrollTrigger: ST } = getGsap();
-    const cleanupListeners: Array<() => void> = [];
+    const { gsap: g } = getGsap();
 
     const ctx = g.context(() => {
-      // 1. Page header / hero staggered entrance
+      // 1. Page header / hero staggered entrance (GPU transform + opacity only)
       const heroItems = container.querySelectorAll<HTMLElement>('[data-gsap="hero-item"]');
       if (heroItems.length > 0) {
         g.fromTo(
           heroItems,
-          { opacity: 0, y: 36, filter: 'blur(4px)' },
+          { opacity: 0, y: 24 },
           {
             opacity: 1,
             y: 0,
-            filter: 'blur(0px)',
-            duration: 1.1,
-            stagger: 0.12,
+            duration: 0.75,
+            stagger: 0.08,
             ease: GSAP_EASE.luxury,
-            clearProps: 'filter',
+            force3D: true,
+            clearProps: 'transform',
           }
         );
       }
 
-      // 2. Luxury heading reveal with vertical lift
+      // 2. Luxury heading reveal with crisp vertical lift
       const luxuryTitles = container.querySelectorAll<HTMLElement>(
         '[data-gsap="luxury-title"], h1, h2'
       );
@@ -158,8 +159,8 @@ export function useGsapReveal(
           title.hasAttribute('data-hero-reveal') ||
           title.getAttribute('data-gsap') === 'hero-item' ||
           title.getAttribute('data-gsap') === 'stagger-item' ||
-          title.closest('[data-gsap="flyover-stage"]') ||
-          title.closest('[data-gsap="flyover-row"]') ||
+          title.closest('[data-gsap="slide-from-left"]') ||
+          title.closest('[data-gsap="slide-from-right"]') ||
           title.closest('[data-gsap="stagger-item"]') ||
           title.closest('[data-gsap="fade-up"]')
         ) {
@@ -167,145 +168,49 @@ export function useGsapReveal(
         }
         g.fromTo(
           title,
-          { opacity: 0, y: 34 },
+          { opacity: 0, y: 24 },
           {
             opacity: 1,
             y: 0,
-            duration: 1.05,
+            duration: 0.7,
             ease: GSAP_EASE.luxury,
+            force3D: true,
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: title,
               start: 'top 90%',
-              toggleActions: 'play none none reverse',
+              once: true,
             },
           }
         );
       });
 
-      // 2b. Scroll-scrubbed 3D Flyover ("coming from flying when scrolls") choreography
-      const flyoverStages = container.querySelectorAll<HTMLElement>(
-        '[data-gsap="flyover-stage"]'
+      // 2b. Pure horizontal alternating card entrance (left -> right -> left)
+      const horizontalSlideRows = container.querySelectorAll<HTMLElement>(
+        '[data-gsap="slide-from-left"], [data-gsap="slide-from-right"]'
       );
-      flyoverStages.forEach((stage) => {
+      horizontalSlideRows.forEach((row) => {
+        const fromLeft = row.getAttribute('data-gsap') === 'slide-from-left';
         g.fromTo(
-          stage,
+          row,
           {
-            y: -85,
-            scale: 0.91,
-            rotateX: 11,
-            transformPerspective: 1600,
-            transformOrigin: 'center top',
+            opacity: 0,
+            x: fromLeft ? -120 : 120,
           },
           {
-            y: 0,
-            scale: 1,
-            rotateX: 0,
-            ease: 'power2.out',
+            opacity: 1,
+            x: 0,
+            duration: 0.85,
+            ease: GSAP_EASE.luxury,
+            force3D: true,
+            clearProps: 'transform',
             scrollTrigger: {
-              trigger: stage,
-              start: 'top 95%',
-              end: 'top 35%',
-              scrub: 1.05,
+              trigger: row,
+              start: 'top 88%',
+              once: true,
             },
           }
         );
-      });
-
-      const flyoverRows = container.querySelectorAll<HTMLElement>(
-        '[data-gsap="flyover-row"]'
-      );
-      flyoverRows.forEach((row) => {
-        const leftWing = row.querySelector<HTMLElement>('[data-gsap="flyover-left"]');
-        const rightWing = row.querySelector<HTMLElement>('[data-gsap="flyover-right"]');
-
-        if (leftWing) {
-          g.fromTo(
-            leftWing,
-            {
-              opacity: 0,
-              x: -165,
-              y: -115,
-              z: 140,
-              rotateY: 24,
-              rotateX: 16,
-              rotateZ: -4.5,
-              scale: 0.84,
-              transformPerspective: 1600,
-              transformOrigin: 'center center',
-            },
-            {
-              opacity: 1,
-              x: 0,
-              y: 0,
-              z: 0,
-              rotateY: 0,
-              rotateX: 0,
-              rotateZ: 0,
-              scale: 1,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: row,
-                start: 'top 95%',
-                end: 'top 32%',
-                scrub: 0.95,
-              },
-            }
-          );
-        }
-
-        if (rightWing) {
-          g.fromTo(
-            rightWing,
-            {
-              opacity: 0,
-              x: 165,
-              y: -115,
-              z: 140,
-              rotateY: -24,
-              rotateX: 16,
-              rotateZ: 4.5,
-              scale: 0.84,
-              transformPerspective: 1600,
-              transformOrigin: 'center center',
-            },
-            {
-              opacity: 1,
-              x: 0,
-              y: 0,
-              z: 0,
-              rotateY: 0,
-              rotateX: 0,
-              rotateZ: 0,
-              scale: 1,
-              ease: 'power2.out',
-              scrollTrigger: {
-                trigger: row,
-                start: 'top 95%',
-                end: 'top 32%',
-                scrub: 0.95,
-              },
-            }
-          );
-        }
-
-        const parallaxImg = row.querySelector<HTMLElement>('[data-gsap="parallax-img"]');
-        if (parallaxImg) {
-          g.fromTo(
-            parallaxImg,
-            { scale: 1.18, yPercent: -8 },
-            {
-              scale: 1.02,
-              yPercent: 8,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: row,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: 1.0,
-              },
-            }
-          );
-        }
       });
 
       // 3. Individual scroll-triggered fade-up blocks
@@ -313,22 +218,24 @@ export function useGsapReveal(
       fadeItems.forEach((el) => {
         g.fromTo(
           el,
-          { opacity: 0, y: 44 },
+          { opacity: 0, y: 28 },
           {
             opacity: 1,
             y: 0,
-            duration: 1.05,
+            duration: 0.75,
             ease: GSAP_EASE.luxury,
+            force3D: true,
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: el,
               start: 'top 90%',
-              toggleActions: 'play none none reverse',
+              once: true,
             },
           }
         );
       });
 
-      // 4. Staggered card / grid groups with luxury cascade
+      // 4. Staggered card / grid groups with smooth cascade
       const staggerGroups = container.querySelectorAll<HTMLElement>(
         '[data-gsap="stagger-group"]'
       );
@@ -337,24 +244,25 @@ export function useGsapReveal(
         if (children.length === 0) return;
         g.fromTo(
           children,
-          { opacity: 0, y: 42, scale: 0.96 },
+          { opacity: 0, y: 26 },
           {
             opacity: 1,
             y: 0,
-            scale: 1,
-            duration: 1.0,
-            stagger: 0.13,
+            duration: 0.7,
+            stagger: 0.08,
             ease: GSAP_EASE.luxury,
+            force3D: true,
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: group,
               start: 'top 90%',
-              toggleActions: 'play none none reverse',
+              once: true,
             },
           }
         );
       });
 
-      // 5. Horizontal architectural baseline hairlines & fading top borders
+      // 5. Horizontal architectural baseline hairlines
       const hairlines = container.querySelectorAll<HTMLElement>(
         '[data-gsap="hairline"], [data-gsap="border-draw-h"]'
       );
@@ -365,18 +273,19 @@ export function useGsapReveal(
           { scaleX: 0, transformOrigin: isCenter ? 'center center' : 'left center' },
           {
             scaleX: 1,
-            duration: 1.25,
+            duration: 0.85,
             ease: GSAP_EASE.hairline,
+            force3D: true,
             scrollTrigger: {
               trigger: line,
               start: 'top 92%',
-              toggleActions: 'play none none reverse',
+              once: true,
             },
           }
         );
       });
 
-      // 6. Vertical architectural fading borders drawing top-to-bottom
+      // 6. Vertical architectural dividers drawing top-to-bottom
       const verticalBorders = container.querySelectorAll<HTMLElement>(
         '[data-gsap="border-draw-v"]'
       );
@@ -386,104 +295,46 @@ export function useGsapReveal(
           { scaleY: 0, transformOrigin: 'top center' },
           {
             scaleY: 1,
-            duration: 1.3,
-            delay: idx * 0.1,
+            duration: 0.85,
+            delay: idx * 0.08,
             ease: GSAP_EASE.luxury,
+            force3D: true,
             scrollTrigger: {
               trigger: vline,
               start: 'top 92%',
-              toggleActions: 'play none none reverse',
+              once: true,
             },
           }
         );
       });
 
-      // 7. Cinematic luxury media curtain + deep scroll-scrubbed parallax on photographs
+      // 7. Clean GPU-composited media reveal (no clipPath repaints or scroll-scrubbed parallax)
       const curtains = container.querySelectorAll<HTMLElement>('[data-gsap="media-curtain"]');
       curtains.forEach((frame) => {
         g.fromTo(
           frame,
-          {
-            opacity: 0,
-            clipPath: 'inset(14% 4% 14% 4% round 16px)',
-            y: 36,
-          },
+          { opacity: 0, y: 24, scale: 0.98 },
           {
             opacity: 1,
-            clipPath: 'inset(0% 0% 0% 0% round 12px)',
             y: 0,
-            duration: 1.3,
+            scale: 1,
+            duration: 0.8,
             ease: GSAP_EASE.luxury,
+            force3D: true,
+            clearProps: 'transform',
             scrollTrigger: {
               trigger: frame,
-              start: 'top 89%',
-              toggleActions: 'play none none reverse',
+              start: 'top 90%',
+              once: true,
             },
           }
         );
-
-        const parallaxImg = frame.querySelector<HTMLElement>('[data-gsap="parallax-img"]');
-        if (parallaxImg) {
-          g.fromTo(
-            parallaxImg,
-            { scale: 1.16, yPercent: -7 },
-            {
-              scale: 1.02,
-              yPercent: 7,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: frame,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: 0.95,
-              },
-            }
-          );
-        }
-      });
-
-      // 8. Interactive magnetic pull on [data-gsap="magnetic"] elements
-      const magneticEls = container.querySelectorAll<HTMLElement>('[data-gsap="magnetic"]');
-      magneticEls.forEach((el) => {
-        const xTo = g.quickTo(el, 'x', { duration: 0.45, ease: 'power3.out' });
-        const yTo = g.quickTo(el, 'y', { duration: 0.45, ease: 'power3.out' });
-
-        const onMove = (e: MouseEvent) => {
-          const rect = el.getBoundingClientRect();
-          const relX = e.clientX - (rect.left + rect.width / 2);
-          const relY = e.clientY - (rect.top + rect.height / 2);
-          xTo(relX * 0.2);
-          yTo(relY * 0.2);
-        };
-
-        const onLeave = () => {
-          g.to(el, { x: 0, y: 0, duration: 0.7, ease: 'elastic.out(1, 0.4)' });
-        };
-
-        el.addEventListener('mousemove', onMove);
-        el.addEventListener('mouseleave', onLeave);
-        cleanupListeners.push(() => {
-          el.removeEventListener('mousemove', onMove);
-          el.removeEventListener('mouseleave', onLeave);
-        });
       });
     }, container);
 
-    const rafId = window.requestAnimationFrame(() => {
-      ST.refresh();
-    });
-    const refreshTimer = window.setTimeout(() => {
-      ST.refresh();
-    }, 280);
-
-    const onLoad = () => ST.refresh();
-    window.addEventListener('load', onLoad);
+    scheduleScrollTriggerRefresh();
 
     return () => {
-      window.cancelAnimationFrame(rafId);
-      window.clearTimeout(refreshTimer);
-      window.removeEventListener('load', onLoad);
-      cleanupListeners.forEach((fn) => fn());
       ctx.revert();
     };
   }, [containerRef, refreshKey]);

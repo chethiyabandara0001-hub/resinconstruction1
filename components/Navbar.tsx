@@ -21,7 +21,7 @@ export function Navbar({ variant = 'solid' }: NavbarProps) {
       className={`w-full z-40 transition-colors ${
         isOverlay
           ? 'relative bg-transparent border-b border-white/20'
-          : 'sticky top-0 bg-[#FFFEFA]/95 backdrop-blur-md border-b border-[#D5EAE0]'
+          : 'sticky top-0 bg-[#FFFEFA]/98 border-b border-[#D5EAE0]'
       }`}
     >
       <div className="max-w-[1220px] mx-auto px-6 h-[82px] flex items-center justify-between gap-8">

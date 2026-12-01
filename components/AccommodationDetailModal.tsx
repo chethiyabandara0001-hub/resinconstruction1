@@ -79,7 +79,7 @@ export function AccommodationDetailModal({
                     alt={room.name}
                     fill
                     sizes="(max-width: 768px) 100vw, 450px"
-                    className="object-cover brightness-[1.1] saturate-[1.24] contrast-[1.04]"
+                    className="object-cover"
                   />
                 ) : (
                   <PropertyPhotoPlaceholder

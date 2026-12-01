@@ -17,6 +17,7 @@ export function TrendingCarousel() {
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
+  const [isInView, setIsInView] = useState(false);
 
   const dragStartXRef = useRef<number | null>(null);
   const draggedDistanceRef = useRef(0);
@@ -34,12 +35,23 @@ export function TrendingCarousel() {
   };
 
   useEffect(() => {
-    if (isPaused || isDragging) return;
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsInView(entry.isIntersecting),
+      { threshold: 0.1 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (isPaused || isDragging || !isInView) return;
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % total);
     }, 4400);
     return () => window.clearInterval(timer);
-  }, [isPaused, isDragging, total]);
+  }, [isPaused, isDragging, isInView, total]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if ((e.target as HTMLElement).closest('button')) return;
@@ -84,15 +96,82 @@ export function TrendingCarousel() {
     return diff;
   };
 
+  const airbnbPartner = siteContent.floatingChannels.find(
+    (ch) => ch.id === 'airbnb'
+  ) ?? {
+    label: 'Airbnb',
+    href: 'https://www.airbnb.com/s/Talalla--Sri-Lanka/homes',
+    logoSrc: '/images/logos/airbnb.svg',
+    badgeColor: '#FF385C',
+  };
+
+  const bookingPartner = siteContent.floatingChannels.find(
+    (ch) => ch.id === 'booking'
+  ) ?? {
+    label: 'Booking.com',
+    href: 'https://www.booking.com/searchresults.html?ss=Talalla+Beliatte+Villa+Sri+Lanka',
+    logoSrc: '/images/logos/booking.svg',
+    badgeColor: '#003580',
+  };
+
   return (
     <section
       ref={sectionRef}
       id="introduction"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="relative w-full bg-[#EDF6F2] border-b border-[#D5EAE0] py-16 md:py-24 overflow-hidden"
+      className="relative w-full bg-[#EDF6F2] border-b border-[#D5EAE0] pt-4 md:pt-6 pb-16 md:pb-24 overflow-hidden"
     >
       <div className="max-w-[1220px] mx-auto px-6">
+        {/* Booking Partners Logos positioned at the top of the section */}
+        <div
+          data-gsap="fade-up"
+          className="flex flex-col items-center text-center gap-3 mb-12 md:mb-16"
+        >
+          <span className="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#415F55]">
+            Our Booking Partners
+          </span>
+          <div className="flex items-center justify-center gap-4">
+            <a
+              href={airbnbPartner.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Book on Airbnb"
+              title={airbnbPartner.label || 'Airbnb'}
+              style={{ backgroundColor: airbnbPartner.badgeColor || '#FF385C' }}
+              className="w-14 h-14 rounded-full flex items-center justify-center ring-2 ring-white shadow-[0_6px_18px_rgba(20,51,42,0.14)] transition-all duration-200 hover:-translate-y-0.5 hover:scale-105"
+            >
+              <Image
+                src={airbnbPartner.logoSrc || '/images/logos/airbnb.svg'}
+                alt="Airbnb"
+                width={28}
+                height={28}
+                referrerPolicy="no-referrer"
+                className="w-7 h-7 object-contain"
+              />
+            </a>
+
+            <a
+              href={bookingPartner.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Book on Booking.com"
+              title={bookingPartner.label || 'Booking.com'}
+              style={{ backgroundColor: bookingPartner.badgeColor || '#003580' }}
+              className="w-14 h-14 rounded-full flex items-center justify-center ring-2 ring-white shadow-[0_6px_18px_rgba(20,51,42,0.14)] transition-all duration-200 hover:-translate-y-0.5 hover:scale-105"
+            >
+              <Image
+                src={bookingPartner.logoSrc || '/images/logos/booking.svg'}
+                alt="Booking.com"
+                width={28}
+                height={28}
+                referrerPolicy="no-referrer"
+                className="w-7 h-7 object-contain"
+              />
+            </a>
+          </div>
+        </div>
+
         {/* Introduction Section Copy */}
         <div
           data-gsap="stagger-group"
@@ -187,9 +266,10 @@ export function TrendingCarousel() {
                         src={item.image}
                         alt={item.alt}
                         fill
+                        loading="lazy"
                         draggable={false}
                         sizes="(max-width: 768px) 86vw, 580px"
-                        className="object-cover brightness-[1.1] saturate-[1.24] contrast-[1.04] transition-all duration-700 ease-out group-hover:scale-[1.03] group-hover:brightness-[1.14] group-hover:saturate-[1.3]"
+                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                       />
                       <div
                         aria-hidden="true"
@@ -218,9 +298,10 @@ export function TrendingCarousel() {
                         src={item.image}
                         alt={item.alt}
                         fill
+                        loading="lazy"
                         draggable={false}
                         sizes="(max-width: 768px) 60vw, 440px"
-                        className="object-cover brightness-[1.1] saturate-[1.24] contrast-[1.04]"
+                        className="object-cover"
                       />
                       <div
                         aria-hidden="true"

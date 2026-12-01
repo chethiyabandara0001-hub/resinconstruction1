@@ -6,6 +6,8 @@ import React, {
   useState,
   useCallback,
   useEffect,
+  useMemo,
+  useRef,
   useSyncExternalStore,
 } from 'react';
 import {
@@ -99,11 +101,12 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
     () => EMPTY_SAVED_RAW
   );
 
-  const savedIds = parseSavedIds(savedRaw);
+  const savedIds = useMemo(() => parseSavedIds(savedRaw), [savedRaw]);
 
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [inquiryAccommodation, setInquiryAccommodation] = useState<string | null>(null);
   const [legalDoc, setLegalDoc] = useState<'terms' | 'privacy' | null>(null);
+  const lastSnapshotJsonRef = useRef<string | null>(null);
 
   // Attach live Firestore onSnapshot listener
   useEffect(() => {
@@ -116,13 +119,15 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
         if (snapshot.exists()) {
           const data = snapshot.data() as Partial<SiteContent>;
           const sanitized = sanitizeSiteContent(data);
+          const serialized = JSON.stringify(sanitized);
+          if (serialized === lastSnapshotJsonRef.current) {
+            return;
+          }
+          lastSnapshotJsonRef.current = serialized;
           setSiteContent(sanitized);
           setLastSyncedAt(new Date().toLocaleTimeString());
           try {
-            window.localStorage.setItem(
-              STORAGE_CMS_CACHE_KEY,
-              JSON.stringify(sanitized)
-            );
+            window.localStorage.setItem(STORAGE_CMS_CACHE_KEY, serialized);
           } catch {
             // Ignore localStorage quota issue
           }
@@ -238,31 +243,49 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
     setLegalDoc(null);
   }, []);
 
+  const contextValue = useMemo<VillaContextValue>(
+    () => ({
+      siteContent,
+      saveSiteContent,
+      resetSiteContentToDefaults,
+      isSyncingFirestore,
+      lastSyncedAt,
+      savedIds,
+      isSaved,
+      toggleSaved,
+      openInquiryModal,
+      closeInquiryModal,
+      openLegalModal,
+      closeLegalModal,
+    }),
+    [
+      siteContent,
+      saveSiteContent,
+      resetSiteContentToDefaults,
+      isSyncingFirestore,
+      lastSyncedAt,
+      savedIds,
+      isSaved,
+      toggleSaved,
+      openInquiryModal,
+      closeInquiryModal,
+      openLegalModal,
+      closeLegalModal,
+    ]
+  );
+
   return (
-    <VillaContext.Provider
-      value={{
-        siteContent,
-        saveSiteContent,
-        resetSiteContentToDefaults,
-        isSyncingFirestore,
-        lastSyncedAt,
-        savedIds,
-        isSaved,
-        toggleSaved,
-        openInquiryModal,
-        closeInquiryModal,
-        openLegalModal,
-        closeLegalModal,
-      }}
-    >
+    <VillaContext.Provider value={contextValue}>
       {children}
       <FloatingBookingSpeedDial />
-      <ContactCallbackModal
-        isOpen={inquiryOpen}
-        accommodationName={inquiryAccommodation}
-        onClose={closeInquiryModal}
-      />
-      <LegalModal doc={legalDoc} onClose={closeLegalModal} />
+      {inquiryOpen && (
+        <ContactCallbackModal
+          isOpen={inquiryOpen}
+          accommodationName={inquiryAccommodation}
+          onClose={closeInquiryModal}
+        />
+      )}
+      {legalDoc && <LegalModal doc={legalDoc} onClose={closeLegalModal} />}
     </VillaContext.Provider>
   );
 }
