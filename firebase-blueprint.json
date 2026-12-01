@@ -1,0 +1,109 @@
+{
+  "entities": {
+    "SiteContentDocument": {
+      "title": "SiteContentDocument",
+      "description": "Primary CMS content document controlling all live text, accommodations, gallery items, experiences, facilities, floating links, and contact details for Talalla Beliatte Villa.",
+      "type": "object",
+      "properties": {
+        "brand": {
+          "type": "object",
+          "description": "Hero, story, and section headings and copy across the website."
+        },
+        "contact": {
+          "type": "object",
+          "description": "Verified contact details, phone, WhatsApp, email, address, and Google Maps link."
+        },
+        "crossSectionItems": {
+          "type": "array",
+          "description": "Three-column cross-section cards displayed below the hero."
+        },
+        "floatingChannels": {
+          "type": "array",
+          "description": "Floating speed-dial booking and contact channels (Airbnb, Booking.com, WhatsApp)."
+        },
+        "accommodations": {
+          "type": "array",
+          "description": "Accommodation rooms and suites shown on the website."
+        },
+        "facilities": {
+          "type": "array",
+          "description": "Property facilities and amenities shown on the website."
+        },
+        "experiences": {
+          "type": "array",
+          "description": "Nearby southern coast beaches and attractions."
+        },
+        "galleryItems": {
+          "type": "array",
+          "description": "Categorized gallery photographs and captions."
+        },
+        "adminEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Email address of the administrator who saved the content update.",
+          "minLength": 5,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$"
+        },
+        "adminAccessKey": {
+          "type": "string",
+          "description": "Admin authorization key verifying write access from the /admin panel.",
+          "minLength": 6,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest content update."
+        }
+      },
+      "required": [
+        "brand",
+        "contact",
+        "crossSectionItems",
+        "floatingChannels",
+        "accommodations",
+        "facilities",
+        "experiences",
+        "galleryItems",
+        "adminEmail",
+        "adminAccessKey",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Admin role assignment document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified admin email address.",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin record was created."
+        }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/site_content/{docId}": {
+      "schema": {
+        "$ref": "#/entities/SiteContentDocument"
+      },
+      "description": "Stores live CMS content documents (such as site_content/main) read by public visitors and updated from /admin."
+    },
+    "/admins/{adminUid}": {
+      "schema": {
+        "$ref": "#/entities/AdminRecord"
+      },
+      "description": "Trusted administrator lookup table keyed by user UID."
+    }
+  }
+}

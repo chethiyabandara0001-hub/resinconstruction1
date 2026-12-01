@@ -1,0 +1,276 @@
+'use client';
+
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useCallback,
+  useEffect,
+  useSyncExternalStore,
+} from 'react';
+import {
+  doc,
+  onSnapshot,
+  setDoc,
+  serverTimestamp,
+} from 'firebase/firestore';
+import { ContactCallbackModal } from '@/components/ContactCallbackModal';
+import { LegalModal } from '@/components/LegalModal';
+import { FloatingBookingSpeedDial } from '@/components/FloatingBookingSpeedDial';
+import { useSmoothScroll } from '@/lib/gsap';
+import {
+  db,
+  defaultDb,
+  handleFirestoreError,
+  OperationType,
+} from '@/lib/firebase';
+import {
+  ADMIN_EMAIL,
+  ADMIN_PASSWORD,
+  getDefaultSiteContent,
+  sanitizeSiteContent,
+  SiteContent,
+} from '@/lib/cms';
+
+interface VillaContextValue {
+  siteContent: SiteContent;
+  saveSiteContent: (nextContent: SiteContent) => Promise<void>;
+  resetSiteContentToDefaults: () => Promise<void>;
+  isSyncingFirestore: boolean;
+  lastSyncedAt: string | null;
+  savedIds: string[];
+  isSaved: (id: string) => boolean;
+  toggleSaved: (id: string) => void;
+  openInquiryModal: (accommodationName?: string | null) => void;
+  closeInquiryModal: () => void;
+  openLegalModal: (doc: 'terms' | 'privacy') => void;
+  closeLegalModal: () => void;
+}
+
+const VillaContext = createContext<VillaContextValue | null>(null);
+
+const STORAGE_SAVED_KEY = 'talalla_shortlist_v1';
+const STORAGE_CMS_CACHE_KEY = 'talalla_cms_cache_v1';
+const STORE_EVENT = 'talalla-shortlist-update';
+const EMPTY_SAVED_RAW = '[]';
+const SITE_CONTENT_PATH = 'site_content';
+const SITE_CONTENT_DOC_ID = 'main';
+
+function subscribeStorage(callback: () => void) {
+  window.addEventListener('storage', callback);
+  window.addEventListener(STORE_EVENT, callback);
+  return () => {
+    window.removeEventListener('storage', callback);
+    window.removeEventListener(STORE_EVENT, callback);
+  };
+}
+
+function getSavedSnapshot(): string {
+  try {
+    return window.localStorage.getItem(STORAGE_SAVED_KEY) ?? EMPTY_SAVED_RAW;
+  } catch {
+    return EMPTY_SAVED_RAW;
+  }
+}
+
+function parseSavedIds(raw: string): string[] {
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((item): item is string => typeof item === 'string')
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+export function VillaProvider({ children }: { children: React.ReactNode }) {
+  useSmoothScroll();
+
+  const [siteContent, setSiteContent] = useState<SiteContent>(() =>
+    getDefaultSiteContent()
+  );
+  const [isSyncingFirestore, setIsSyncingFirestore] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+
+  const savedRaw = useSyncExternalStore(
+    subscribeStorage,
+    getSavedSnapshot,
+    () => EMPTY_SAVED_RAW
+  );
+
+  const savedIds = parseSavedIds(savedRaw);
+
+  const [inquiryOpen, setInquiryOpen] = useState(false);
+  const [inquiryAccommodation, setInquiryAccommodation] = useState<string | null>(null);
+  const [legalDoc, setLegalDoc] = useState<'terms' | 'privacy' | null>(null);
+
+  // Attach live Firestore onSnapshot listener
+  useEffect(() => {
+    const docRef = doc(db, SITE_CONTENT_PATH, SITE_CONTENT_DOC_ID);
+    const fullPath = `${SITE_CONTENT_PATH}/${SITE_CONTENT_DOC_ID}`;
+
+    const unsubscribe = onSnapshot(
+      docRef,
+      (snapshot) => {
+        if (snapshot.exists()) {
+          const data = snapshot.data() as Partial<SiteContent>;
+          const sanitized = sanitizeSiteContent(data);
+          setSiteContent(sanitized);
+          setLastSyncedAt(new Date().toLocaleTimeString());
+          try {
+            window.localStorage.setItem(
+              STORAGE_CMS_CACHE_KEY,
+              JSON.stringify(sanitized)
+            );
+          } catch {
+            // Ignore localStorage quota issue
+          }
+        }
+      },
+      (error) => {
+        try {
+          handleFirestoreError(error, OperationType.GET, fullPath);
+        } catch {
+          // Logged by handleFirestoreError; continue rendering defaults/cache gracefully
+        }
+      }
+    );
+
+    return () => {
+      unsubscribe();
+    };
+  }, []);
+
+  const saveSiteContent = useCallback(async (nextContent: SiteContent) => {
+    const sanitized = sanitizeSiteContent(nextContent);
+    setSiteContent(sanitized);
+    setIsSyncingFirestore(true);
+
+    try {
+      window.localStorage.setItem(
+        STORAGE_CMS_CACHE_KEY,
+        JSON.stringify(sanitized)
+      );
+    } catch {
+      // Ignore storage error
+    }
+
+    const payload = {
+      brand: sanitized.brand,
+      contact: sanitized.contact,
+      crossSectionItems: sanitized.crossSectionItems,
+      floatingChannels: sanitized.floatingChannels,
+      accommodations: sanitized.accommodations,
+      facilities: sanitized.facilities,
+      experiences: sanitized.experiences,
+      galleryItems: sanitized.galleryItems,
+      adminEmail: ADMIN_EMAIL,
+      adminAccessKey: ADMIN_PASSWORD,
+      updatedAt: serverTimestamp(),
+    };
+
+    const fullPath = `${SITE_CONTENT_PATH}/${SITE_CONTENT_DOC_ID}`;
+
+    try {
+      await setDoc(doc(db, SITE_CONTENT_PATH, SITE_CONTENT_DOC_ID), payload);
+      setLastSyncedAt(new Date().toLocaleTimeString());
+
+      // Also mirror to (default) Firestore database when running in dual-database environments
+      if (defaultDb) {
+        setDoc(
+          doc(defaultDb, SITE_CONTENT_PATH, SITE_CONTENT_DOC_ID),
+          payload
+        ).catch(() => {
+          // Optional mirror to (default) database
+        });
+      }
+    } catch (error) {
+      setIsSyncingFirestore(false);
+      handleFirestoreError(error, OperationType.WRITE, fullPath);
+    }
+
+    setIsSyncingFirestore(false);
+  }, []);
+
+  const resetSiteContentToDefaults = useCallback(async () => {
+    const defaults = getDefaultSiteContent();
+    await saveSiteContent(defaults);
+  }, [saveSiteContent]);
+
+  const isSaved = useCallback((id: string) => savedIds.includes(id), [savedIds]);
+
+  const toggleSaved = useCallback(
+    (id: string) => {
+      try {
+        const current = parseSavedIds(getSavedSnapshot());
+        const validIds = new Set([
+          ...siteContent.accommodations.map((a) => a.id),
+          ...siteContent.experiences.map((e) => e.id),
+        ]);
+        if (!validIds.has(id)) return;
+        const next = current.includes(id)
+          ? current.filter((item) => item !== id)
+          : [...current, id];
+        window.localStorage.setItem(STORAGE_SAVED_KEY, JSON.stringify(next));
+        window.dispatchEvent(new Event(STORE_EVENT));
+      } catch {
+        // Ignore storage write issues
+      }
+    },
+    [siteContent.accommodations, siteContent.experiences]
+  );
+
+  const openInquiryModal = useCallback((accommodationName?: string | null) => {
+    setInquiryAccommodation(accommodationName ?? null);
+    setInquiryOpen(true);
+  }, []);
+
+  const closeInquiryModal = useCallback(() => {
+    setInquiryOpen(false);
+  }, []);
+
+  const openLegalModal = useCallback((docType: 'terms' | 'privacy') => {
+    setLegalDoc(docType);
+  }, []);
+
+  const closeLegalModal = useCallback(() => {
+    setLegalDoc(null);
+  }, []);
+
+  return (
+    <VillaContext.Provider
+      value={{
+        siteContent,
+        saveSiteContent,
+        resetSiteContentToDefaults,
+        isSyncingFirestore,
+        lastSyncedAt,
+        savedIds,
+        isSaved,
+        toggleSaved,
+        openInquiryModal,
+        closeInquiryModal,
+        openLegalModal,
+        closeLegalModal,
+      }}
+    >
+      {children}
+      <FloatingBookingSpeedDial />
+      <ContactCallbackModal
+        isOpen={inquiryOpen}
+        accommodationName={inquiryAccommodation}
+        onClose={closeInquiryModal}
+      />
+      <LegalModal doc={legalDoc} onClose={closeLegalModal} />
+    </VillaContext.Provider>
+  );
+}
+
+export function useVilla() {
+  const ctx = useContext(VillaContext);
+  if (!ctx) {
+    throw new Error('useVilla must be used within VillaProvider');
+  }
+  return ctx;
+}

@@ -1,0 +1,7 @@
+name = "talalla-beliatte-villa"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "out"
+
+[vars]
+NEXT_OUTPUT_EXPORT = "true"
+NEXT_PUBLIC_FIRESTORE_DATABASE_ID = "(default)"

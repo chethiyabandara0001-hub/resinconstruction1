@@ -1,0 +1,358 @@
+import {
+  ACCOMMODATIONS,
+  AccommodationSlot,
+  CROSS_SECTION_ITEMS,
+  CrossSectionItem,
+  EXPERIENCES,
+  ExperienceItem,
+  FACILITIES,
+  FacilityItem,
+  FLOATING_BOOKING_CHANNELS,
+  FloatingBookingChannel,
+  GALLERY_ITEMS,
+  GalleryItem,
+  PROPERTY_BRAND,
+  PROPERTY_CONTACT,
+  PropertyContactConfig,
+} from './propertyConfig';
+
+export const ADMIN_EMAIL = 'merlinfiverr0@gmail.com';
+export const ADMIN_PASSWORD = 'g2jabB80';
+
+export function verifyAdminCredentials(email: string, password: string): boolean {
+  return (
+    email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase() &&
+    password === ADMIN_PASSWORD
+  );
+}
+
+export interface SiteBrandConfig {
+  name: string;
+  tagline: string;
+  alternativeMessaging: string[];
+  hero: {
+    eyebrow: string;
+    heading: string;
+    description: string;
+    primaryCta: string;
+    secondaryCta: string;
+    heroImage: string;
+    heroImageAlt: string;
+  };
+  intro: {
+    eyebrow: string;
+    heading: string;
+    description: string;
+  };
+  about: {
+    label: string;
+    heading: string;
+    paragraphs: string[];
+  };
+  accommodationSection: {
+    label: string;
+    heading: string;
+    description: string;
+  };
+  facilitiesSection: {
+    heading: string;
+    description: string;
+  };
+  experiencesSection: {
+    label: string;
+    heading: string;
+    description: string;
+  };
+  gallerySection: {
+    heading: string;
+    description: string;
+  };
+  reservationsSection: {
+    heading: string;
+    description: string;
+  };
+  contactSection: {
+    heading: string;
+    description: string;
+  };
+  footerDescription: string;
+}
+
+export interface SiteContent {
+  brand: SiteBrandConfig;
+  contact: PropertyContactConfig;
+  crossSectionItems: CrossSectionItem[];
+  floatingChannels: FloatingBookingChannel[];
+  accommodations: AccommodationSlot[];
+  facilities: FacilityItem[];
+  experiences: ExperienceItem[];
+  galleryItems: GalleryItem[];
+}
+
+export function getDefaultSiteContent(): SiteContent {
+  return {
+    brand: {
+      name: PROPERTY_BRAND.name,
+      tagline: PROPERTY_BRAND.tagline,
+      alternativeMessaging: [...PROPERTY_BRAND.alternativeMessaging],
+      hero: { ...PROPERTY_BRAND.hero },
+      intro: { ...PROPERTY_BRAND.intro },
+      about: {
+        label: PROPERTY_BRAND.about.label,
+        heading: PROPERTY_BRAND.about.heading,
+        paragraphs: [...PROPERTY_BRAND.about.paragraphs],
+      },
+      accommodationSection: { ...PROPERTY_BRAND.accommodationSection },
+      facilitiesSection: { ...PROPERTY_BRAND.facilitiesSection },
+      experiencesSection: { ...PROPERTY_BRAND.experiencesSection },
+      gallerySection: { ...PROPERTY_BRAND.gallerySection },
+      reservationsSection: { ...PROPERTY_BRAND.reservationsSection },
+      contactSection: { ...PROPERTY_BRAND.contactSection },
+      footerDescription: PROPERTY_BRAND.footerDescription,
+    },
+    contact: {
+      ...PROPERTY_CONTACT,
+      socialLinks: PROPERTY_CONTACT.socialLinks.map((s) => ({ ...s })),
+    },
+    crossSectionItems: CROSS_SECTION_ITEMS.map((item) => ({ ...item })),
+    floatingChannels: FLOATING_BOOKING_CHANNELS.map((item) => ({ ...item })),
+    accommodations: ACCOMMODATIONS.map((item) => ({
+      ...item,
+      amenities: [...item.amenities],
+    })),
+    facilities: FACILITIES.map((item) => ({ ...item })),
+    experiences: EXPERIENCES.map((item) => ({ ...item })),
+    galleryItems: GALLERY_ITEMS.map((item) => ({ ...item })),
+  };
+}
+
+export function sanitizeSiteContent(
+  raw: Partial<SiteContent> | null | undefined
+): SiteContent {
+  const defaults = getDefaultSiteContent();
+  if (!raw || typeof raw !== 'object') {
+    return defaults;
+  }
+
+  const brand: SiteBrandConfig = {
+    ...defaults.brand,
+    ...(raw.brand || {}),
+    alternativeMessaging: Array.isArray(raw.brand?.alternativeMessaging)
+      ? raw.brand.alternativeMessaging.slice(0, 10)
+      : defaults.brand.alternativeMessaging,
+    hero: {
+      ...defaults.brand.hero,
+      ...(raw.brand?.hero || {}),
+    },
+    intro: {
+      ...defaults.brand.intro,
+      ...(raw.brand?.intro || {}),
+    },
+    about: {
+      ...defaults.brand.about,
+      ...(raw.brand?.about || {}),
+      paragraphs: Array.isArray(raw.brand?.about?.paragraphs)
+        ? raw.brand.about.paragraphs.slice(0, 15)
+        : defaults.brand.about.paragraphs,
+    },
+    accommodationSection: {
+      ...defaults.brand.accommodationSection,
+      ...(raw.brand?.accommodationSection || {}),
+    },
+    facilitiesSection: {
+      ...defaults.brand.facilitiesSection,
+      ...(raw.brand?.facilitiesSection || {}),
+    },
+    experiencesSection: {
+      ...defaults.brand.experiencesSection,
+      ...(raw.brand?.experiencesSection || {}),
+    },
+    gallerySection: {
+      ...defaults.brand.gallerySection,
+      ...(raw.brand?.gallerySection || {}),
+    },
+    reservationsSection: {
+      ...defaults.brand.reservationsSection,
+      ...(raw.brand?.reservationsSection || {}),
+    },
+    contactSection: {
+      ...defaults.brand.contactSection,
+      ...(raw.brand?.contactSection || {}),
+    },
+  };
+
+  const contact: PropertyContactConfig = {
+    ...defaults.contact,
+    ...(raw.contact || {}),
+    socialLinks: Array.isArray(raw.contact?.socialLinks)
+      ? raw.contact.socialLinks.slice(0, 10)
+      : defaults.contact.socialLinks,
+  };
+
+  return {
+    brand,
+    contact,
+    crossSectionItems: Array.isArray(raw.crossSectionItems)
+      ? raw.crossSectionItems.slice(0, 10)
+      : defaults.crossSectionItems,
+    floatingChannels: Array.isArray(raw.floatingChannels)
+      ? raw.floatingChannels.slice(0, 10)
+      : defaults.floatingChannels,
+    accommodations: Array.isArray(raw.accommodations)
+      ? raw.accommodations.slice(0, 50)
+      : defaults.accommodations,
+    facilities: Array.isArray(raw.facilities)
+      ? raw.facilities.slice(0, 50)
+      : defaults.facilities,
+    experiences: Array.isArray(raw.experiences)
+      ? raw.experiences.slice(0, 50)
+      : defaults.experiences,
+    galleryItems: Array.isArray(raw.galleryItems)
+      ? raw.galleryItems.slice(0, 100)
+      : defaults.galleryItems,
+  };
+}
+
+export function addAccommodation(
+  content: SiteContent,
+  item: AccommodationSlot
+): SiteContent {
+  return {
+    ...content,
+    accommodations: [...content.accommodations, item].slice(0, 50),
+  };
+}
+
+export function updateAccommodation(
+  content: SiteContent,
+  id: string,
+  patch: Partial<AccommodationSlot>
+): SiteContent {
+  return {
+    ...content,
+    accommodations: content.accommodations.map((room) =>
+      room.id === id ? { ...room, ...patch } : room
+    ),
+  };
+}
+
+export function removeAccommodation(content: SiteContent, id: string): SiteContent {
+  return {
+    ...content,
+    accommodations: content.accommodations.filter((room) => room.id !== id),
+  };
+}
+
+export function addGalleryItem(content: SiteContent, item: GalleryItem): SiteContent {
+  return {
+    ...content,
+    galleryItems: [item, ...content.galleryItems].slice(0, 100),
+  };
+}
+
+export function updateGalleryItem(
+  content: SiteContent,
+  id: string,
+  patch: Partial<GalleryItem>
+): SiteContent {
+  return {
+    ...content,
+    galleryItems: content.galleryItems.map((gal) =>
+      gal.id === id ? { ...gal, ...patch } : gal
+    ),
+  };
+}
+
+export function removeGalleryItem(content: SiteContent, id: string): SiteContent {
+  return {
+    ...content,
+    galleryItems: content.galleryItems.filter((gal) => gal.id !== id),
+  };
+}
+
+export function addExperience(content: SiteContent, item: ExperienceItem): SiteContent {
+  return {
+    ...content,
+    experiences: [...content.experiences, item].slice(0, 50),
+  };
+}
+
+export function updateExperience(
+  content: SiteContent,
+  id: string,
+  patch: Partial<ExperienceItem>
+): SiteContent {
+  return {
+    ...content,
+    experiences: content.experiences.map((exp) =>
+      exp.id === id ? { ...exp, ...patch } : exp
+    ),
+  };
+}
+
+export function removeExperience(content: SiteContent, id: string): SiteContent {
+  return {
+    ...content,
+    experiences: content.experiences.filter((exp) => exp.id !== id),
+  };
+}
+
+export function addFacility(content: SiteContent, item: FacilityItem): SiteContent {
+  return {
+    ...content,
+    facilities: [...content.facilities, item].slice(0, 50),
+  };
+}
+
+export function updateFacility(
+  content: SiteContent,
+  id: string,
+  patch: Partial<FacilityItem>
+): SiteContent {
+  return {
+    ...content,
+    facilities: content.facilities.map((fac) =>
+      fac.id === id ? { ...fac, ...patch } : fac
+    ),
+  };
+}
+
+export function removeFacility(content: SiteContent, id: string): SiteContent {
+  return {
+    ...content,
+    facilities: content.facilities.filter((fac) => fac.id !== id),
+  };
+}
+
+export function addCrossSectionItem(
+  content: SiteContent,
+  item: CrossSectionItem
+): SiteContent {
+  return {
+    ...content,
+    crossSectionItems: [...content.crossSectionItems, item].slice(0, 10),
+  };
+}
+
+export function updateCrossSectionItem(
+  content: SiteContent,
+  id: string,
+  patch: Partial<CrossSectionItem>
+): SiteContent {
+  return {
+    ...content,
+    crossSectionItems: content.crossSectionItems.map((item) =>
+      item.id === id ? { ...item, ...patch } : item
+    ),
+  };
+}
+
+export function removeCrossSectionItem(
+  content: SiteContent,
+  id: string
+): SiteContent {
+  return {
+    ...content,
+    crossSectionItems: content.crossSectionItems.filter((item) => item.id !== id),
+  };
+}

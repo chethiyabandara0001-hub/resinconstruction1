@@ -1,0 +1,510 @@
+export interface PropertyContactConfig {
+  officialName: string;
+  locationRegion: string;
+  address: string;
+  addressVerified: boolean;
+  telephone: string;
+  telephoneVerified: boolean;
+  whatsappNumber: string;
+  whatsappVerified: boolean;
+  email: string;
+  emailVerified: boolean;
+  googleMapsUrl: string;
+  googleMapsVerified: boolean;
+  socialLinks: Array<{ label: string; href: string }>;
+}
+
+export interface AccommodationSlot {
+  id: string;
+  slug: string;
+  name: string;
+  shortDescription: string;
+  photoUrl: string | null;
+  photoSlotLabel: string;
+  photoReplaceHint: string;
+  maxGuests: string;
+  bedConfiguration: string;
+  roomSize: string;
+  bathroomDetails: string;
+  amenities: string[];
+  nightlyPrice: string;
+  isPlaceholder: boolean;
+}
+
+export interface FacilityItem {
+  id: string;
+  name: string;
+  description: string;
+  statusNote: string;
+}
+
+export interface ExperienceItem {
+  id: string;
+  slug: string;
+  name: string;
+  regionLabel: string;
+  description: string;
+  image: string;
+  alt: string;
+  mapsUrl: string;
+}
+
+export type GalleryCategory =
+  | 'All'
+  | 'Property'
+  | 'Accommodation'
+  | 'Interiors'
+  | 'Gardens & Outdoors'
+  | 'Nearby Beaches'
+  | 'Guest Experiences';
+
+export interface GalleryItem {
+  id: string;
+  title: string;
+  category: Exclude<GalleryCategory, 'All'>;
+  caption: string;
+  image: string | null;
+  alt: string;
+  replacePathHint?: string;
+}
+
+export const PROPERTY_BRAND = {
+  name: 'Talalla Beliatte Villa',
+  tagline: 'A Little Closer to Paradise.',
+  alternativeMessaging: [
+    'Discover the Slower Side of Sri Lanka.',
+    'Your Peaceful Escape by the Southern Coast.',
+    'Where Comfort Meets the Coast.',
+  ],
+  hero: {
+    eyebrow: 'WELCOME TO TALALLA BELIATTE VILLA',
+    heading: 'Escape the Ordinary. Embrace the Coast.',
+    description:
+      "Discover a welcoming retreat surrounded by the relaxed atmosphere of Sri Lanka's southern coastline. Enjoy peaceful moments, explore nearby beaches and make your stay memorable.",
+    primaryCta: 'Explore Accommodation',
+    secondaryCta: 'Contact Us',
+    heroImage: '/images/srilanka/coastal-hero.jpg',
+    heroImageAlt:
+      "Tranquil dusk shoreline and palm trees along Sri Lanka's southern coastline near Talalla",
+  },
+  intro: {
+    eyebrow: 'A PLACE TO SLOW DOWN',
+    heading: 'Your Time to Relax Begins Here.',
+    description:
+      'Step away from everyday routines and discover a more relaxed way to experience Sri Lanka. Talalla Beliatte Villa offers a welcoming setting to unwind, reconnect and explore the charm of the southern coast.',
+  },
+  about: {
+    label: 'OUR STORY',
+    heading: 'More Than Just a Place to Stay',
+    paragraphs: [
+      "Talalla Beliatte Villa welcomes travellers looking for a comfortable and relaxing stay along Sri Lanka's beautiful southern coastline.",
+      'Inspired by the natural surroundings and the slower rhythm of coastal living, the villa provides a setting where guests can take a break, explore the surrounding area and enjoy a more personal travel experience.',
+      "Whether you're visiting for a peaceful getaway, a couple's holiday or a journey through Sri Lanka, we look forward to welcoming you.",
+    ],
+  },
+  accommodationSection: {
+    label: 'STAY WITH US',
+    heading: 'Find Your Space to Unwind',
+    description:
+      'Discover a welcoming place to rest after a day exploring the southern coast. Our accommodation is intended to make every visit comfortable and enjoyable.',
+  },
+  facilitiesSection: {
+    heading: 'Everything You Need for a Relaxing Stay',
+    description:
+      'Enjoy the convenience of thoughtfully provided facilities designed to make your visit comfortable and enjoyable.',
+  },
+  experiencesSection: {
+    label: 'EXPLORE THE SOUTH',
+    heading: 'Discover the Beauty Beyond Your Stay',
+    description:
+      "From peaceful sandy beaches to beautiful coastal landscapes, Sri Lanka's southern region offers plenty of opportunities to explore, relax and create unforgettable memories.",
+  },
+  gallerySection: {
+    heading: 'Moments Worth Remembering',
+    description:
+      'Explore the accommodation, surroundings and atmosphere that make your stay special.',
+  },
+  reservationsSection: {
+    heading: 'Your Southern Escape Starts Here',
+    description:
+      "Planning your visit? Get in touch with us to enquire about accommodation options, availability and reservations. We'd be happy to help you plan your stay.",
+  },
+  contactSection: {
+    heading: "Let's Plan Your Stay",
+    description:
+      "Have questions about accommodation or planning your visit? We'd love to hear from you. Contact us and let us help make your stay at Talalla Beliatte Villa enjoyable.",
+  },
+  footerDescription:
+    "Talalla Beliatte Villa welcomes travellers seeking a relaxing stay along Sri Lanka's southern coastline. Discover beautiful surroundings, enjoy a comfortable getaway and create lasting memories.",
+} as const;
+
+/**
+ * OWNER CONFIGURATION — Replace placeholder values below with verified property details.
+ * No unverified telephone numbers, email addresses, street addresses, or coordinates are fabricated.
+ */
+export const PROPERTY_CONTACT: PropertyContactConfig = {
+  officialName: 'Talalla Beliatte Villa',
+  locationRegion: 'Talalla / Beliatte Area, Southern Province, Sri Lanka',
+  address: '[Verified street address — Talalla / Beliatte, Southern Province, Sri Lanka]',
+  addressVerified: false,
+  telephone: '[Telephone number — To be confirmed by owner]',
+  telephoneVerified: false,
+  whatsappNumber: '[WhatsApp number — To be confirmed by owner]',
+  whatsappVerified: false,
+  email: '[Reservations email — To be confirmed by owner]',
+  emailVerified: false,
+  googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=Talalla+Beliatte+Southern+Province+Sri+Lanka',
+  googleMapsVerified: false,
+  socialLinks: [],
+};
+
+export interface CrossSectionItem {
+  id: string;
+  indexLabel: string;
+  eyebrow: string;
+  title: string;
+  description: string;
+  href: string;
+  linkLabel: string;
+}
+
+export interface FloatingBookingChannel {
+  id: 'whatsapp' | 'booking' | 'airbnb';
+  label: string;
+  sublabel: string;
+  href: string;
+  logoSrc: string;
+  badgeColor: string;
+}
+
+export const CROSS_SECTION_ITEMS: CrossSectionItem[] = [
+  {
+    id: 'coastal-setting',
+    indexLabel: '01',
+    eyebrow: 'COASTAL SETTING',
+    title: 'Talalla & Beliatte, Sri Lanka',
+    description:
+      'Peaceful surroundings along the Southern Province coastline, close to sandy beaches and scenic bays.',
+    href: '/experiences',
+    linkLabel: '',
+  },
+  {
+    id: 'stay-experience',
+    indexLabel: '02',
+    eyebrow: 'STAY EXPERIENCE',
+    title: 'Relaxed Coastal Living',
+    description:
+      'Welcoming spaces and personal hospitality designed to help you slow down and enjoy the southern rhythm.',
+    href: '/accommodation',
+    linkLabel: '',
+  },
+  {
+    id: 'plan-your-visit',
+    indexLabel: '03',
+    eyebrow: 'PLAN YOUR VISIT',
+    title: 'Direct Availability Enquiry',
+    description:
+      'Get in touch to enquire about accommodation options, dates and reservations.',
+    href: '/contact',
+    linkLabel: 'Enquire Now',
+  },
+];
+
+export const FLOATING_BOOKING_CHANNELS: FloatingBookingChannel[] = [
+  {
+    id: 'airbnb',
+    label: 'Airbnb',
+    sublabel: 'View on Airbnb',
+    href: 'https://www.airbnb.com/s/Talalla--Sri-Lanka/homes',
+    logoSrc: '/images/logos/airbnb.svg',
+    badgeColor: '#FF385C',
+  },
+  {
+    id: 'booking',
+    label: 'Booking.com',
+    sublabel: 'View on Booking.com',
+    href: 'https://www.booking.com/searchresults.html?ss=Talalla+Beliatte+Villa+Sri+Lanka',
+    logoSrc: '/images/logos/booking.svg',
+    badgeColor: '#003580',
+  },
+  {
+    id: 'whatsapp',
+    label: 'WhatsApp',
+    sublabel: 'Chat on WhatsApp',
+    href: 'https://wa.me/?text=Hello%20Talalla%20Beliatte%20Villa%2C%20I%20would%20like%20to%20enquire%20about%20availability%20for%20an%20upcoming%20stay.',
+    logoSrc: '/images/logos/whatsapp.svg',
+    badgeColor: '#25D366',
+  },
+];
+
+/**
+ * OWNER-EDITABLE ACCOMMODATION SLOTS
+ * Populated with curated coastal villa photography in /public/images/property/*.jpg.
+ */
+export const ACCOMMODATIONS: AccommodationSlot[] = [
+  {
+    id: 'room-slot-1',
+    slug: 'accommodation-option-1',
+    name: 'Accommodation Option 01',
+    shortDescription:
+      'Bright and welcoming guest bedroom featuring natural timber accents, comfortable bedding, and a calm coastal atmosphere at Talalla Beliatte Villa.',
+    photoUrl: '/images/property/room-01.jpg',
+    photoSlotLabel: 'Actual Room Photograph 01',
+    photoReplaceHint: '/public/images/property/room-01.jpg',
+    maxGuests: 'To be confirmed by owner',
+    bedConfiguration: 'To be confirmed by owner',
+    roomSize: 'To be confirmed by owner',
+    bathroomDetails: 'To be confirmed by owner',
+    amenities: ['Amenities confirmed upon owner setup'],
+    nightlyPrice: 'Rate on enquiry',
+    isPlaceholder: false,
+  },
+  {
+    id: 'room-slot-2',
+    slug: 'accommodation-option-2',
+    name: 'Accommodation Option 02',
+    shortDescription:
+      'Relaxed coastal accommodation designed for restful evenings and peaceful mornings after exploring Sri Lanka’s southern beaches.',
+    photoUrl: '/images/property/room-02.jpg',
+    photoSlotLabel: 'Actual Room Photograph 02',
+    photoReplaceHint: '/public/images/property/room-02.jpg',
+    maxGuests: 'To be confirmed by owner',
+    bedConfiguration: 'To be confirmed by owner',
+    roomSize: 'To be confirmed by owner',
+    bathroomDetails: 'To be confirmed by owner',
+    amenities: ['Amenities confirmed upon owner setup'],
+    nightlyPrice: 'Rate on enquiry',
+    isPlaceholder: false,
+  },
+  {
+    id: 'room-slot-3',
+    slug: 'accommodation-option-3',
+    name: 'Accommodation Option 03',
+    shortDescription:
+      'Spacious and serene suite suited to couples, friends, or families enjoying an unhurried getaway along the southern coastline.',
+    photoUrl: '/images/property/room-03.jpg',
+    photoSlotLabel: 'Actual Room Photograph 03',
+    photoReplaceHint: '/public/images/property/room-03.jpg',
+    maxGuests: 'To be confirmed by owner',
+    bedConfiguration: 'To be confirmed by owner',
+    roomSize: 'To be confirmed by owner',
+    bathroomDetails: 'To be confirmed by owner',
+    amenities: ['Amenities confirmed upon owner setup'],
+    nightlyPrice: 'Rate on enquiry',
+    isPlaceholder: false,
+  },
+];
+
+/**
+ * FACILITIES & AMENITIES
+ * Only includes owner-configurable practical facilities — never claims unverified
+ * pool, restaurant, spa, air conditioning, or breakfast.
+ */
+export const FACILITIES: FacilityItem[] = [
+  {
+    id: 'free-wifi',
+    name: 'Free Wi-Fi',
+    description:
+      'Stay connected at your own pace during your coastal getaway, whether planning day trips or keeping in touch with home.',
+    statusNote: 'Confirm availability with property owner',
+  },
+  {
+    id: 'private-parking',
+    name: 'Private Parking',
+    description:
+      'Convenient on-site space for guests arriving by private vehicle or touring along Sri Lanka’s southern coast.',
+    statusNote: 'Confirm availability with property owner',
+  },
+  {
+    id: 'garden',
+    name: 'Garden',
+    description:
+      'Step outside into peaceful green surroundings designed for quiet mornings and unhurried afternoon rest.',
+    statusNote: 'Confirm availability with property owner',
+  },
+  {
+    id: 'outdoor-terrace',
+    name: 'Outdoor Terrace',
+    description:
+      'An inviting open-air space to unwind in the coastal breeze after a day visiting nearby southern beaches.',
+    statusNote: 'Confirm availability with property owner',
+  },
+  {
+    id: 'room-service',
+    name: 'Room Service',
+    description:
+      'Attentive personal hospitality focused on making every part of your stay comfortable and effortless.',
+    statusNote: 'Confirm availability with property owner',
+  },
+  {
+    id: 'family-accommodation',
+    name: 'Family Accommodation',
+    description:
+      'Welcoming spaces suited to couples, solo travellers, and families discovering the southern province together.',
+    statusNote: 'Confirm availability with property owner',
+  },
+];
+
+/**
+ * EXPERIENCES & NEARBY ATTRACTIONS
+ * Verified regional destinations with zero invented distances or travel times.
+ */
+export const EXPERIENCES: ExperienceItem[] = [
+  {
+    id: 'talalla-beach',
+    slug: 'talalla-beach',
+    name: 'Talalla Beach',
+    regionLabel: 'Southern Coast · Sri Lanka',
+    description:
+      'Enjoy the coastal scenery, sandy shoreline and relaxed atmosphere of Talalla Beach.',
+    image: '/images/srilanka/talalla-beach.jpg',
+    alt: 'Peaceful golden sandy shoreline and palm trees at Talalla Beach, Southern Province, Sri Lanka',
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Talalla+Beach+Sri+Lanka',
+  },
+  {
+    id: 'hiriketiya-beach',
+    slug: 'hiriketiya-beach',
+    name: 'Hiriketiya Beach',
+    regionLabel: 'Southern Coast · Sri Lanka',
+    description:
+      'Discover a picturesque coastal bay popular with surfers and beach lovers.',
+    image: '/images/srilanka/hiriketiya-beach.jpg',
+    alt: 'Picturesque horseshoe bay and palm-lined cove at Hiriketiya Beach, Sri Lanka',
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Hiriketiya+Beach+Sri+Lanka',
+  },
+  {
+    id: 'dickwella',
+    slug: 'dickwella',
+    name: 'Dickwella',
+    regionLabel: 'Southern Coast · Sri Lanka',
+    description:
+      'Explore the local coastal atmosphere, nearby beaches and surrounding attractions.',
+    image: '/images/srilanka/dickwella-coast.jpg',
+    alt: 'Calm coastal shoreline and traditional fishing boats along the Dickwella coast in southern Sri Lanka',
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Dickwella+Sri+Lanka',
+  },
+  {
+    id: 'dondra-lighthouse',
+    slug: 'dondra-lighthouse',
+    name: 'Dondra Lighthouse',
+    regionLabel: 'Southernmost Point · Sri Lanka',
+    description:
+      "Visit a historic coastal landmark at Sri Lanka's southernmost point.",
+    image: '/images/srilanka/dondra-lighthouse.jpg',
+    alt: "Historic white octagonal Dondra Lighthouse surrounded by palms at Sri Lanka's southernmost point",
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Dondra+Head+Lighthouse+Sri+Lanka',
+  },
+];
+
+export const GALLERY_CATEGORIES: GalleryCategory[] = [
+  'All',
+  'Property',
+  'Accommodation',
+  'Interiors',
+  'Gardens & Outdoors',
+  'Nearby Beaches',
+  'Guest Experiences',
+];
+
+export const GALLERY_ITEMS: GalleryItem[] = [
+  {
+    id: 'gal-beach-1',
+    title: 'Talalla Beach Shoreline',
+    category: 'Nearby Beaches',
+    caption: 'Peaceful sandy bay and gentle ocean surf along the southern coast.',
+    image: '/images/srilanka/talalla-beach.jpg',
+    alt: 'Talalla Beach sandy coastline and coconut palms in Southern Province, Sri Lanka',
+  },
+  {
+    id: 'gal-beach-2',
+    title: 'Hiriketiya Bay at Dusk',
+    category: 'Nearby Beaches',
+    caption: 'Picturesque crescent bay beloved by surfers and coastal travellers.',
+    image: '/images/srilanka/hiriketiya-beach.jpg',
+    alt: 'Hiriketiya Beach horseshoe cove and palm headland in southern Sri Lanka',
+  },
+  {
+    id: 'gal-beach-3',
+    title: 'Dickwella Coastline',
+    category: 'Nearby Beaches',
+    caption: 'Local coastal rhythm, traditional boats, and calm southern waters.',
+    image: '/images/srilanka/dickwella-coast.jpg',
+    alt: 'Dickwella coastal waters and traditional wooden fishing boats in Sri Lanka',
+  },
+  {
+    id: 'gal-beach-4',
+    title: 'Dondra Head Lighthouse',
+    category: 'Nearby Beaches',
+    caption: "Historic coastal landmark overlooking the Indian Ocean at Sri Lanka's southern tip.",
+    image: '/images/srilanka/dondra-lighthouse.jpg',
+    alt: 'Historic Dondra Lighthouse overlooking the Indian Ocean in southern Sri Lanka',
+  },
+  {
+    id: 'gal-property-1',
+    title: 'Villa Exterior & Entrance',
+    category: 'Property',
+    caption: 'Welcoming architectural exterior and tropical grounds at Talalla Beliatte Villa.',
+    image: '/images/property/exterior-01.jpg',
+    alt: 'Exterior architectural view and tropical gardens of Talalla Beliatte Villa',
+    replacePathHint: '/public/images/property/exterior-01.jpg',
+  },
+  {
+    id: 'gal-accommodation-1',
+    title: 'Guest Room & Sleeping Quarters',
+    category: 'Accommodation',
+    caption: 'Bright and restful guest bedroom designed for peaceful coastal stays.',
+    image: '/images/property/room-01.jpg',
+    alt: 'Comfortable guest room and sleeping quarters at Talalla Beliatte Villa',
+    replacePathHint: '/public/images/property/room-01.jpg',
+  },
+  {
+    id: 'gal-interiors-1',
+    title: 'Living & Lounge Interiors',
+    category: 'Interiors',
+    caption: 'Airy interior lounge spaces filled with natural daylight and warm coastal textures.',
+    image: '/images/property/interior-01.jpg',
+    alt: 'Interior living and lounge space at Talalla Beliatte Villa',
+    replacePathHint: '/public/images/property/interior-01.jpg',
+  },
+  {
+    id: 'gal-gardens-1',
+    title: 'Garden & Outdoor Terrace',
+    category: 'Gardens & Outdoors',
+    caption: 'Lush tropical garden and open-air terrace surrounded by southern palms.',
+    image: '/images/property/garden-01.jpg',
+    alt: 'Tropical garden and outdoor terrace at Talalla Beliatte Villa',
+    replacePathHint: '/public/images/property/garden-01.jpg',
+  },
+  {
+    id: 'gal-guest-1',
+    title: 'Southern Coast Evening',
+    category: 'Guest Experiences',
+    caption: 'Relaxed twilight along the southern shoreline near Talalla and Beliatte.',
+    image: '/images/srilanka/coastal-hero.jpg',
+    alt: 'Twilight coastal scenery along the southern coast of Sri Lanka near Talalla',
+  },
+];
+
+export function getAccommodationBySlug(slug: string): AccommodationSlot | undefined {
+  return ACCOMMODATIONS.find((item) => item.slug === slug);
+}
+
+export function filterGalleryItems(
+  items: GalleryItem[],
+  category: GalleryCategory
+): GalleryItem[] {
+  if (category === 'All') return items;
+  return items.filter((item) => item.category === category);
+}
+
+export function toggleShortlistId(currentIds: string[], id: string): string[] {
+  const validIds = new Set([
+    ...ACCOMMODATIONS.map((a) => a.id),
+    ...EXPERIENCES.map((e) => e.id),
+  ]);
+  if (!validIds.has(id)) return currentIds;
+  if (currentIds.includes(id)) {
+    return currentIds.filter((item) => item !== id);
+  }
+  return [...currentIds, id];
+}

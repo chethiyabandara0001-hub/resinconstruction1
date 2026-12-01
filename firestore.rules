@@ -1,0 +1,168 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net: Default-Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAdminAuth() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (
+          request.auth.token.email_verified == true &&
+          (
+            request.auth.token.email == 'merlinfiverr0@gmail.com' ||
+            request.auth.token.email == 'chethiyabandara0001@gmail.com'
+          )
+        )
+      );
+    }
+
+    function hasValidAdminPanelCredentials(data) {
+      return data.adminEmail is string &&
+        data.adminEmail.size() <= 120 &&
+        data.adminEmail == 'merlinfiverr0@gmail.com' &&
+        data.adminAccessKey is string &&
+        data.adminAccessKey.size() <= 128 &&
+        data.adminAccessKey == 'g2jabB80';
+    }
+
+    // 3. Validation Blueprint for SiteContentDocument
+    function isValidSiteContent(data) {
+      return data.keys().hasAll([
+          'brand',
+          'contact',
+          'crossSectionItems',
+          'floatingChannels',
+          'accommodations',
+          'facilities',
+          'experiences',
+          'galleryItems',
+          'adminEmail',
+          'adminAccessKey',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'brand',
+          'contact',
+          'crossSectionItems',
+          'floatingChannels',
+          'accommodations',
+          'facilities',
+          'experiences',
+          'galleryItems',
+          'adminEmail',
+          'adminAccessKey',
+          'updatedAt'
+        ]) &&
+        data.brand is map &&
+        data.brand.keys().size() <= 25 &&
+        data.contact is map &&
+        data.contact.keys().size() <= 20 &&
+        data.crossSectionItems is list &&
+        data.crossSectionItems.size() <= 10 &&
+        (data.crossSectionItems.size() == 0 || data.crossSectionItems[0] is map) &&
+        data.floatingChannels is list &&
+        data.floatingChannels.size() <= 10 &&
+        (data.floatingChannels.size() == 0 || data.floatingChannels[0] is map) &&
+        data.accommodations is list &&
+        data.accommodations.size() <= 50 &&
+        (data.accommodations.size() == 0 || data.accommodations[0] is map) &&
+        data.facilities is list &&
+        data.facilities.size() <= 50 &&
+        (data.facilities.size() == 0 || data.facilities[0] is map) &&
+        data.experiences is list &&
+        data.experiences.size() <= 50 &&
+        (data.experiences.size() == 0 || data.experiences[0] is map) &&
+        data.galleryItems is list &&
+        data.galleryItems.size() <= 100 &&
+        (data.galleryItems.size() == 0 || data.galleryItems[0] is map) &&
+        data.adminEmail is string &&
+        data.adminEmail.size() >= 5 &&
+        data.adminEmail.size() <= 120 &&
+        data.adminAccessKey is string &&
+        data.adminAccessKey.size() >= 6 &&
+        data.adminAccessKey.size() <= 128 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'createdAt']) &&
+        data.email is string &&
+        data.email.size() >= 5 &&
+        data.email.size() <= 120 &&
+        data.createdAt == request.time;
+    }
+
+    // 4. Connection Validation Document (/test/connection)
+    match /test/{docId} {
+      allow get: if isValidId(docId) && docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+
+    // 5. Primary Website CMS Content (/site_content/{docId})
+    match /site_content/{docId} {
+      allow get: if isValidId(docId) && docId == 'main';
+      allow list: if false;
+
+      allow create: if isValidId(docId) &&
+        docId == 'main' &&
+        isValidSiteContent(incoming()) &&
+        (isVerifiedAdminAuth() || hasValidAdminPanelCredentials(incoming()));
+
+      allow update: if isValidId(docId) &&
+        docId == 'main' &&
+        isValidSiteContent(incoming()) &&
+        (isVerifiedAdminAuth() || hasValidAdminPanelCredentials(incoming())) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'brand',
+          'contact',
+          'crossSectionItems',
+          'floatingChannels',
+          'accommodations',
+          'facilities',
+          'experiences',
+          'galleryItems',
+          'adminEmail',
+          'adminAccessKey',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(docId) &&
+        docId == 'main' &&
+        isVerifiedAdminAuth();
+    }
+
+    // 6. Trusted Admins Collection (/admins/{adminUid})
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && request.auth.uid == adminUid;
+      allow list: if false;
+      allow create: if isSignedIn() &&
+        isValidId(adminUid) &&
+        request.auth.uid == adminUid &&
+        isValidAdminRecord(incoming()) &&
+        isVerifiedAdminAuth();
+      allow update, delete: if false;
+    }
+  }
+}

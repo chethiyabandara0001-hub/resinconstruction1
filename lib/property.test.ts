@@ -1,0 +1,231 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  PROPERTY_BRAND,
+  PROPERTY_CONTACT,
+  ACCOMMODATIONS,
+  FACILITIES,
+  EXPERIENCES,
+  GALLERY_ITEMS,
+  CROSS_SECTION_ITEMS,
+  FLOATING_BOOKING_CHANNELS,
+  filterGalleryItems,
+  toggleShortlistId,
+} from './propertyConfig';
+import {
+  validateBookingInquiry,
+  calculateNights,
+  formatInquirySummary,
+  buildWhatsAppUrl,
+} from './booking';
+import { buildLodgingBusinessJsonLd } from './seo';
+import {
+  ADMIN_EMAIL,
+  ADMIN_PASSWORD,
+  verifyAdminCredentials,
+  getDefaultSiteContent,
+  sanitizeSiteContent,
+  addAccommodation,
+  updateAccommodation,
+  removeAccommodation,
+  addGalleryItem,
+  removeGalleryItem,
+} from './cms';
+
+test('brand identity uses exact spelling Talalla Beliatte Villa with zero legacy branding or fabricated claims', () => {
+  const serialized = JSON.stringify({
+    PROPERTY_BRAND,
+    PROPERTY_CONTACT,
+    ACCOMMODATIONS,
+    FACILITIES,
+    EXPERIENCES,
+    GALLERY_ITEMS,
+    CROSS_SECTION_ITEMS,
+    FLOATING_BOOKING_CHANNELS,
+  });
+
+  assert.equal(PROPERTY_BRAND.name, 'Talalla Beliatte Villa');
+  assert.equal(PROPERTY_CONTACT.officialName, 'Talalla Beliatte Villa');
+  assert.equal(/enclavio/i.test(serialized), false);
+  assert.equal(/beliwatte/i.test(serialized), false);
+
+  // Never claim unverified pool, restaurant, spa, air conditioning, or breakfast in facilities
+  const facilityNames = FACILITIES.map((f) => f.name.toLowerCase()).join(' ');
+  assert.equal(/pool|restaurant|spa|air conditioning|breakfast/.test(facilityNames), false);
+});
+
+test('all accommodation slots and gallery items have populated web images and cross-section + floating channels are configured', () => {
+  assert.ok(ACCOMMODATIONS.every((room) => typeof room.photoUrl === 'string' && room.photoUrl.startsWith('/images/')));
+  assert.ok(GALLERY_ITEMS.every((item) => typeof item.image === 'string' && item.image.startsWith('/images/')));
+
+  assert.equal(CROSS_SECTION_ITEMS.length, 3);
+  assert.deepEqual(
+    CROSS_SECTION_ITEMS.map((item) => item.indexLabel),
+    ['01', '02', '03']
+  );
+
+  assert.deepEqual(
+    FLOATING_BOOKING_CHANNELS.map((ch) => ch.id),
+    ['airbnb', 'booking', 'whatsapp']
+  );
+  assert.ok(FLOATING_BOOKING_CHANNELS.every((ch) => ch.logoSrc.endsWith('.svg') && ch.href.startsWith('https://')));
+});
+
+test('booking inquiry validation rejects past dates, invalid checkout dates, and missing fields', () => {
+  const today = '2026-11-30';
+
+  const pastCheckIn = validateBookingInquiry(
+    {
+      fullName: 'Amaya Perera',
+      email: 'amaya@example.com',
+      contactNumber: '+94 77 123 4567',
+      checkIn: '2026-11-29',
+      checkOut: '2026-12-03',
+      guests: '2',
+      specialRequests: '',
+    },
+    today
+  );
+  assert.equal(pastCheckIn.valid, false);
+  assert.ok(pastCheckIn.errors.checkIn);
+
+  const sameDayCheckout = validateBookingInquiry(
+    {
+      fullName: 'Amaya Perera',
+      email: 'amaya@example.com',
+      contactNumber: '+94 77 123 4567',
+      checkIn: '2026-12-10',
+      checkOut: '2026-12-10',
+      guests: '2',
+      specialRequests: '',
+    },
+    today
+  );
+  assert.equal(sameDayCheckout.valid, false);
+  assert.ok(sameDayCheckout.errors.checkOut);
+
+  const validStay = validateBookingInquiry(
+    {
+      fullName: 'Amaya Perera',
+      email: 'amaya@example.com',
+      contactNumber: '+94 77 123 4567',
+      checkIn: '2026-12-10',
+      checkOut: '2026-12-14',
+      guests: '3',
+      accommodationName: 'Accommodation Option 01',
+      specialRequests: 'Late afternoon arrival.',
+    },
+    today
+  );
+  assert.equal(validStay.valid, true);
+  assert.equal(validStay.nights, 4);
+  assert.equal(calculateNights('2026-12-10', '2026-12-14'), 4);
+
+  const summary = formatInquirySummary(
+    {
+      fullName: 'Amaya Perera',
+      email: 'amaya@example.com',
+      contactNumber: '+94 77 123 4567',
+      checkIn: '2026-12-10',
+      checkOut: '2026-12-14',
+      guests: '3',
+      accommodationName: 'Accommodation Option 01',
+      specialRequests: 'Late afternoon arrival.',
+    },
+    validStay.nights
+  );
+  assert.ok(summary.includes('Talalla Beliatte Villa'));
+  assert.ok(summary.includes('4 nights'));
+});
+
+test('WhatsApp URL helper returns null when placeholder is unverified and valid URL when verified', () => {
+  assert.equal(buildWhatsAppUrl(PROPERTY_CONTACT, 'Hello'), null);
+  const verifiedUrl = buildWhatsAppUrl(
+    { ...PROPERTY_CONTACT, whatsappVerified: true, whatsappNumber: '+94 77 000 1111' },
+    'Hello'
+  );
+  assert.equal(verifiedUrl, 'https://wa.me/94770001111?text=Hello');
+});
+
+test('gallery filtering and shortlist toggling work deterministically', () => {
+  const beaches = filterGalleryItems(GALLERY_ITEMS, 'Nearby Beaches');
+  assert.equal(beaches.length, 4);
+  assert.ok(beaches.every((i) => i.image !== null));
+
+  const propertySlots = filterGalleryItems(GALLERY_ITEMS, 'Property');
+  assert.equal(propertySlots.length, 1);
+
+  let saved: string[] = [];
+  saved = toggleShortlistId(saved, 'room-slot-1');
+  assert.deepEqual(saved, ['room-slot-1']);
+  saved = toggleShortlistId(saved, 'room-slot-1');
+  assert.deepEqual(saved, []);
+  saved = toggleShortlistId(saved, 'invalid-id');
+  assert.deepEqual(saved, []);
+});
+
+test('LodgingBusiness structured data omits fabricated reviews, ratings, and prices', () => {
+  const jsonLd = buildLodgingBusinessJsonLd();
+  assert.equal(jsonLd['@type'], 'LodgingBusiness');
+  assert.equal(jsonLd.name, 'Talalla Beliatte Villa');
+  assert.equal('aggregateRating' in jsonLd, false);
+  assert.equal('review' in jsonLd, false);
+  assert.equal('priceRange' in jsonLd, false);
+});
+
+test('admin panel credentials and Firestore CMS CRUD operations add, update, and remove site content deterministically', () => {
+  assert.equal(ADMIN_EMAIL, 'merlinfiverr0@gmail.com');
+  assert.equal(ADMIN_PASSWORD, 'g2jabB80');
+  assert.equal(verifyAdminCredentials('merlinfiverr0@gmail.com', 'g2jabB80'), true);
+  assert.equal(verifyAdminCredentials('MERLINFIVERR0@GMAIL.COM ', 'g2jabB80'), true);
+  assert.equal(verifyAdminCredentials('merlinfiverr0@gmail.com', 'wrongpass'), false);
+
+  let content = getDefaultSiteContent();
+  assert.equal(content.accommodations.length, 3);
+
+  content = addAccommodation(content, {
+    id: 'room-slot-4',
+    slug: 'ocean-suite-4',
+    name: 'Ocean Breeze Suite',
+    shortDescription: 'Spacious ocean suite.',
+    photoUrl: '/images/property/room-01.jpg',
+    photoSlotLabel: 'Ocean Suite Photo',
+    photoReplaceHint: '/images/property/room-01.jpg',
+    maxGuests: '4 Guests',
+    bedConfiguration: '2 Queen Beds',
+    roomSize: '48 m²',
+    bathroomDetails: 'Private bathroom',
+    amenities: ['Free Wi-Fi'],
+    nightlyPrice: '$120 / night',
+    isPlaceholder: false,
+  });
+  assert.equal(content.accommodations.length, 4);
+
+  content = updateAccommodation(content, 'room-slot-4', {
+    name: 'Deluxe Ocean Breeze Suite',
+  });
+  assert.equal(
+    content.accommodations.find((r) => r.id === 'room-slot-4')?.name,
+    'Deluxe Ocean Breeze Suite'
+  );
+
+  content = removeAccommodation(content, 'room-slot-4');
+  assert.equal(content.accommodations.length, 3);
+
+  const initialGalleryCount = content.galleryItems.length;
+  content = addGalleryItem(content, {
+    id: 'gal-test-99',
+    title: 'Sunset Terrace View',
+    category: 'Property',
+    caption: 'Golden hour at Talalla Beliatte Villa.',
+    image: '/images/property/exterior-01.jpg',
+    alt: 'Sunset terrace',
+  });
+  assert.equal(content.galleryItems.length, initialGalleryCount + 1);
+  content = removeGalleryItem(content, 'gal-test-99');
+  assert.equal(content.galleryItems.length, initialGalleryCount);
+
+  const sanitized = sanitizeSiteContent(null);
+  assert.equal(sanitized.brand.name, 'Talalla Beliatte Villa');
+});
+
