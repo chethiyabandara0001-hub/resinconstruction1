@@ -85,9 +85,9 @@ export function BookingInquiryForm({
     setCopied(false);
   };
 
-  const labelClass = 'block text-[13px] font-medium text-[#26352E] mb-1.5';
+  const labelClass = 'block text-[13px] font-medium text-[#14332A] mb-1.5';
   const inputClass =
-    'w-full h-11 px-3.5 rounded-lg border border-[#E6E9E2] bg-[#FAFAF7] text-[#26352E] text-[14px] placeholder:text-[#747D76] focus:outline-none focus:bg-white focus:border-[#52745C] focus:ring-2 focus:ring-[#52745C]/15 transition-colors';
+    'w-full h-11 px-3.5 rounded-lg border border-[#D5EAE0] bg-[#FFFEFA] text-[#14332A] text-[14px] placeholder:text-[#5F7B71] focus:outline-none focus:bg-white focus:border-[#178563] focus:ring-2 focus:ring-[#178563]/15 transition-colors';
   const errorClass = 'mt-1 text-[12px] text-red-700';
 
   if (submittedSummary) {
@@ -101,21 +101,21 @@ export function BookingInquiryForm({
     return (
       <div
         data-testid="booking-inquiry-confirmation"
-        className="py-6 flex flex-col items-center text-center gap-4 text-[#26352E]"
+        className="py-6 flex flex-col items-center text-center gap-4 text-[#14332A]"
       >
-        <div className="w-12 h-12 rounded-full bg-[#F1F3EE] text-[#52745C] flex items-center justify-center">
+        <div className="w-12 h-12 rounded-full bg-[#E0F4EC] text-[#178563] flex items-center justify-center">
           <CheckCircle2 className="w-7 h-7 stroke-[1.7]" />
         </div>
         <h3
           id="inquiry-modal-title"
-          className="font-display font-semibold text-[26px] sm:text-[28px] leading-tight text-[#26352E]"
+          className="font-display font-semibold text-[26px] sm:text-[28px] leading-tight text-[#14332A]"
         >
           Enquiry Received for Review
         </h3>
-        <p className="text-[14px] max-w-[460px] leading-relaxed text-[#5A655E]">
-          Thank you, <span className="font-semibold text-[#26352E]">{fullName.trim()}</span>. Your
+        <p className="text-[14px] max-w-[460px] leading-relaxed text-[#415F55]">
+          Thank you, <span className="font-semibold text-[#14332A]">{fullName.trim()}</span>. Your
           stay enquiry for{' '}
-          <span className="tabular-nums font-medium text-[#26352E]">
+          <span className="tabular-nums font-medium text-[#14332A]">
             {checkIn} to {checkOut}
             {submittedNights
               ? ` (${submittedNights} ${submittedNights === 1 ? 'night' : 'nights'})`
@@ -125,7 +125,7 @@ export function BookingInquiryForm({
           confirmation—{PROPERTY_BRAND.name} confirms availability and rates directly.
         </p>
 
-        <pre className="w-full text-left text-[13px] leading-relaxed whitespace-pre-wrap p-4 rounded-xl bg-[#FAFAF7] border border-[#E6E9E2] text-[#26352E]">
+        <pre className="w-full text-left text-[13px] leading-relaxed whitespace-pre-wrap p-4 rounded-xl bg-[#FFFEFA] border border-[#D5EAE0] text-[#14332A]">
           {submittedSummary}
         </pre>
 
@@ -133,7 +133,7 @@ export function BookingInquiryForm({
           <button
             type="button"
             onClick={handleCopy}
-            className="inline-flex items-center gap-2 text-[14px] font-medium px-5 py-2.5 rounded-lg bg-[#52745C] hover:bg-[#43614C] text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 text-[14px] font-medium px-5 py-2.5 rounded-lg bg-[#178563] hover:bg-[#116B4F] text-white transition-colors cursor-pointer"
           >
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
             {copied ? 'Enquiry Copied' : 'Copy Enquiry Details'}
@@ -144,9 +144,9 @@ export function BookingInquiryForm({
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-[14px] font-medium px-5 py-2.5 rounded-lg bg-white border border-[#E6E9E2] hover:border-[#52745C] text-[#26352E] transition-colors"
+              className="inline-flex items-center gap-2 text-[14px] font-medium px-5 py-2.5 rounded-lg bg-white border border-[#D5EAE0] hover:border-[#178563] text-[#14332A] transition-colors"
             >
-              <MessageCircle className="w-4 h-4 text-[#52745C]" />
+              <MessageCircle className="w-4 h-4 text-[#178563]" />
               Send via WhatsApp
             </a>
           )}
@@ -154,16 +154,16 @@ export function BookingInquiryForm({
           {mailtoHref && (
             <a
               href={mailtoHref}
-              className="inline-flex items-center gap-2 text-[14px] font-medium px-5 py-2.5 rounded-lg bg-white border border-[#E6E9E2] hover:border-[#52745C] text-[#26352E] transition-colors"
+              className="inline-flex items-center gap-2 text-[14px] font-medium px-5 py-2.5 rounded-lg bg-white border border-[#D5EAE0] hover:border-[#178563] text-[#14332A] transition-colors"
             >
-              <Mail className="w-4 h-4 text-[#52745C]" />
+              <Mail className="w-4 h-4 text-[#178563]" />
               Send via Email
             </a>
           )}
         </div>
 
         {!whatsappHref && !mailtoHref && (
-          <p className="text-[12px] max-w-[440px] leading-relaxed text-[#747D76]">
+          <p className="text-[12px] max-w-[440px] leading-relaxed text-[#5F7B71]">
             Direct email and WhatsApp dispatch links activate automatically once the property owner
             adds verified contact details in the site configuration.
           </p>
@@ -173,7 +173,7 @@ export function BookingInquiryForm({
           <button
             type="button"
             onClick={handleReset}
-            className="text-[13px] font-medium text-[#52745C] hover:text-[#26352E] underline underline-offset-4 cursor-pointer"
+            className="text-[13px] font-semibold text-[#178563] hover:text-[#116B4F] underline underline-offset-4 cursor-pointer"
           >
             Edit Enquiry
           </button>
@@ -181,7 +181,7 @@ export function BookingInquiryForm({
             <button
               type="button"
               onClick={onClose}
-              className="text-[13px] font-medium text-[#5A655E] hover:text-[#26352E] underline underline-offset-4 cursor-pointer"
+              className="text-[13px] font-medium text-[#415F55] hover:text-[#14332A] underline underline-offset-4 cursor-pointer"
             >
               Close
             </button>
@@ -297,7 +297,7 @@ export function BookingInquiryForm({
       </div>
 
       {liveNights && (
-        <p className="text-[13px] font-medium text-[#52745C] tabular-nums">
+        <p className="text-[13px] font-semibold text-[#178563] tabular-nums">
           Selected stay duration: {liveNights} {liveNights === 1 ? 'night' : 'nights'}
         </p>
       )}
@@ -333,16 +333,16 @@ export function BookingInquiryForm({
           value={specialRequests}
           onChange={(e) => setSpecialRequests(e.target.value)}
           placeholder="Share arrival timing, room preferences, or any questions about your stay..."
-          className="w-full p-3.5 rounded-lg border border-[#E6E9E2] bg-[#FAFAF7] text-[#26352E] text-[14px] leading-relaxed placeholder:text-[#747D76] focus:outline-none focus:bg-white focus:border-[#52745C] focus:ring-2 focus:ring-[#52745C]/15 transition-colors resize-y"
+          className="w-full p-3.5 rounded-lg border border-[#D5EAE0] bg-[#FFFEFA] text-[#14332A] text-[14px] leading-relaxed placeholder:text-[#5F7B71] focus:outline-none focus:bg-white focus:border-[#178563] focus:ring-2 focus:ring-[#178563]/15 transition-colors resize-y"
         />
       </div>
 
-      <p className="text-[13px] leading-relaxed text-[#5A655E]">
+      <p className="text-[13px] leading-relaxed text-[#415F55]">
         By sending an enquiry you agree to our{' '}
         <button
           type="button"
           onClick={() => openLegalModal('privacy')}
-          className="text-[#52745C] font-medium hover:underline underline-offset-2 cursor-pointer"
+          className="text-[#178563] font-semibold hover:underline underline-offset-2 cursor-pointer"
         >
           Privacy Policy
         </button>{' '}
@@ -350,7 +350,7 @@ export function BookingInquiryForm({
         <button
           type="button"
           onClick={() => openLegalModal('terms')}
-          className="text-[#52745C] font-medium hover:underline underline-offset-2 cursor-pointer"
+          className="text-[#178563] font-semibold hover:underline underline-offset-2 cursor-pointer"
         >
           Terms &amp; Conditions
         </button>
@@ -360,7 +360,7 @@ export function BookingInquiryForm({
       <div className="pt-1">
         <button
           type="submit"
-          className="bg-[#52745C] hover:bg-[#43614C] text-white text-[15px] font-medium px-7 py-3 rounded-lg transition-colors cursor-pointer"
+          className="bg-[#178563] hover:bg-[#116B4F] text-white text-[15px] font-medium px-7 py-3 rounded-lg transition-colors cursor-pointer shadow-[0_4px_14px_rgba(23,133,99,0.24)]"
         >
           Send Availability Enquiry
         </button>

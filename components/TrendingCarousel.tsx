@@ -90,7 +90,7 @@ export function TrendingCarousel() {
       id="introduction"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className="relative w-full bg-[#F1F3EE] border-b border-[#E6E9E2] py-16 md:py-24 overflow-hidden"
+      className="relative w-full bg-[#EDF6F2] border-b border-[#D5EAE0] py-16 md:py-24 overflow-hidden"
     >
       <div className="max-w-[1220px] mx-auto px-6">
         {/* Introduction Section Copy */}
@@ -100,19 +100,19 @@ export function TrendingCarousel() {
         >
           <p
             data-gsap="stagger-item"
-            className="text-[13px] font-medium text-[#52745C] tracking-[0.04em] mb-2.5"
+            className="text-[13px] font-semibold text-[#178563] tracking-[0.05em] mb-2.5"
           >
             {PROPERTY_BRAND.intro.eyebrow}
           </p>
           <h2
             data-gsap="stagger-item"
-            className="font-display font-semibold text-[30px] sm:text-[36px] md:text-[40px] leading-[1.18] tracking-[-0.02em] text-[#26352E] text-balance"
+            className="font-display font-semibold text-[30px] sm:text-[36px] md:text-[40px] leading-[1.18] tracking-[-0.02em] text-[#14332A] text-balance"
           >
             {PROPERTY_BRAND.intro.heading}
           </h2>
           <p
             data-gsap="stagger-item"
-            className="text-[15px] md:text-[16px] text-[#5A655E] leading-[1.7] mt-4 max-w-[600px]"
+            className="text-[15px] md:text-[16px] text-[#415F55] leading-[1.7] mt-4 max-w-[600px]"
           >
             {PROPERTY_BRAND.intro.description}
           </p>
@@ -135,7 +135,7 @@ export function TrendingCarousel() {
             type="button"
             onClick={goPrev}
             aria-label="Previous coastal destination"
-            className="hidden sm:inline-flex items-center justify-center w-11 h-11 rounded-full bg-white border border-[#E6E9E2] text-[#26352E] hover:border-[#52745C] hover:text-[#52745C] shadow-sm transition-colors absolute left-2 md:left-4 z-30 cursor-pointer"
+            className="hidden sm:inline-flex items-center justify-center w-11 h-11 rounded-full bg-white border border-[#D5EAE0] text-[#14332A] hover:border-[#178563] hover:text-[#178563] shadow-sm transition-colors absolute left-2 md:left-4 z-30 cursor-pointer"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -150,7 +150,7 @@ export function TrendingCarousel() {
 
               const xPercent = rel * 86;
               const scale = isCenter ? 1 : abs === 1 ? 0.78 : 0.6;
-              const opacity = isCenter ? 1 : abs === 1 ? 0.85 : 0;
+              const opacity = isCenter ? 1 : abs === 1 ? 0.94 : 0;
               const zIndex = isCenter ? 20 : abs === 1 ? 10 : 1;
 
               return (
@@ -170,7 +170,7 @@ export function TrendingCarousel() {
                   style={{
                     pointerEvents: isVisible ? 'auto' : 'none',
                   }}
-                  className="absolute w-[86%] sm:w-[64%] md:w-[48%] lg:w-[46%] max-w-[580px] h-[330px] sm:h-[390px] md:h-[430px] rounded-xl overflow-hidden bg-white border border-[#E6E9E2] shadow-[0_14px_34px_rgba(38,53,46,0.12)]"
+                  className="absolute w-[86%] sm:w-[64%] md:w-[48%] lg:w-[46%] max-w-[580px] h-[330px] sm:h-[390px] md:h-[430px] rounded-xl overflow-hidden bg-white border border-[#D5EAE0] shadow-[0_16px_38px_rgba(20,51,42,0.14)]"
                 >
                   {isCenter ? (
                     <Link
@@ -181,7 +181,7 @@ export function TrendingCarousel() {
                           e.preventDefault();
                         }
                       }}
-                      className="group block w-full h-full relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52745C]"
+                      className="group block w-full h-full relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#178563]"
                     >
                       <Image
                         src={item.image}
@@ -189,20 +189,20 @@ export function TrendingCarousel() {
                         fill
                         draggable={false}
                         sizes="(max-width: 768px) 86vw, 580px"
-                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                        className="object-cover brightness-[1.1] saturate-[1.24] contrast-[1.04] transition-all duration-700 ease-out group-hover:scale-[1.03] group-hover:brightness-[1.14] group-hover:saturate-[1.3]"
                       />
                       <div
                         aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0 h-[48%] bg-gradient-to-t from-[#1A2620]/85 via-[#1A2620]/40 to-transparent"
+                        className="absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t from-[#0D2E25]/72 via-[#0D2E25]/24 to-transparent"
                       />
                       <div className="absolute inset-x-0 bottom-0 px-6 pb-5 flex flex-col justify-end text-left">
-                        <span className="text-[12px] font-medium text-[#FAFAF7]/85">
+                        <span className="text-[12px] font-medium text-[#FFE8B6] drop-shadow-[0_1px_4px_rgba(0,0,0,0.4)]">
                           {item.regionLabel}
                         </span>
-                        <span className="font-display font-semibold text-[22px] md:text-[24px] leading-tight text-white mt-0.5">
+                        <span className="font-display font-semibold text-[22px] md:text-[24px] leading-tight text-white mt-0.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
                           {item.name}
                         </span>
-                        <span className="text-[13px] text-white/90 mt-1 line-clamp-2">
+                        <span className="text-[13px] text-white/95 mt-1 line-clamp-2 drop-shadow-[0_1px_6px_rgba(0,0,0,0.35)]">
                           {item.description}
                         </span>
                       </div>
@@ -212,7 +212,7 @@ export function TrendingCarousel() {
                       type="button"
                       onClick={() => setActiveIndex(idx)}
                       aria-label={`Focus ${item.name}`}
-                      className="block w-full h-full relative text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52745C]"
+                      className="block w-full h-full relative text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#178563]"
                     >
                       <Image
                         src={item.image}
@@ -220,14 +220,14 @@ export function TrendingCarousel() {
                         fill
                         draggable={false}
                         sizes="(max-width: 768px) 60vw, 440px"
-                        className="object-cover"
+                        className="object-cover brightness-[1.1] saturate-[1.24] contrast-[1.04]"
                       />
                       <div
                         aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0 h-[46%] bg-gradient-to-t from-[#1A2620]/80 via-[#1A2620]/35 to-transparent"
+                        className="absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-t from-[#0D2E25]/68 via-[#0D2E25]/22 to-transparent"
                       />
                       <div className="absolute inset-x-0 bottom-0 px-5 pb-4 flex flex-col justify-end">
-                        <span className="text-[12px] text-white/80">
+                        <span className="text-[12px] text-[#FFE8B6]">
                           {item.regionLabel}
                         </span>
                         <span className="font-display font-semibold text-[19px] leading-tight text-white mt-0.5 truncate">
@@ -246,7 +246,7 @@ export function TrendingCarousel() {
             type="button"
             onClick={goNext}
             aria-label="Next coastal destination"
-            className="hidden sm:inline-flex items-center justify-center w-11 h-11 rounded-full bg-white border border-[#E6E9E2] text-[#26352E] hover:border-[#52745C] hover:text-[#52745C] shadow-sm transition-colors absolute right-2 md:right-4 z-30 cursor-pointer"
+            className="hidden sm:inline-flex items-center justify-center w-11 h-11 rounded-full bg-white border border-[#D5EAE0] text-[#14332A] hover:border-[#178563] hover:text-[#178563] shadow-sm transition-colors absolute right-2 md:right-4 z-30 cursor-pointer"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -258,7 +258,7 @@ export function TrendingCarousel() {
             type="button"
             onClick={goPrev}
             aria-label="Previous destination"
-            className="sm:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-white border border-[#E6E9E2] text-[#26352E]"
+            className="sm:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-white border border-[#D5EAE0] text-[#14332A]"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -278,8 +278,8 @@ export function TrendingCarousel() {
                 onClick={() => setActiveIndex(idx)}
                 className={`h-2 rounded-full transition-all cursor-pointer ${
                   idx === activeIndex
-                    ? 'w-6 bg-[#52745C]'
-                    : 'w-2 bg-[#A9B99E]/65 hover:bg-[#52745C]/70'
+                    ? 'w-7 bg-[#178563]'
+                    : 'w-2 bg-[#95C9B5] hover:bg-[#178563]/75'
                 }`}
               />
             ))}
@@ -289,7 +289,7 @@ export function TrendingCarousel() {
             type="button"
             onClick={goNext}
             aria-label="Next destination"
-            className="sm:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-white border border-[#E6E9E2] text-[#26352E]"
+            className="sm:hidden inline-flex items-center justify-center w-10 h-10 rounded-full bg-white border border-[#D5EAE0] text-[#14332A]"
           >
             <ChevronRight className="w-4 h-4" />
           </button>

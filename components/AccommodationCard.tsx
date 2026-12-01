@@ -22,15 +22,15 @@ export function AccommodationCard({
   const saved = isSaved(room.id);
 
   return (
-    <article className="group bg-white border border-[#E6E9E2] rounded-xl overflow-hidden flex flex-col justify-between shadow-[0_2px_8px_rgba(38,53,46,0.04)] hover:border-[#A9B99E] transition-colors h-full">
+    <article className="group bg-white border border-[#D5EAE0] rounded-xl overflow-hidden flex flex-col justify-between shadow-[0_2px_10px_rgba(20,51,42,0.05)] hover:border-[#178563]/50 transition-colors h-full">
       <div>
         {/* Image Frame with Save Button */}
-        <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#F1F3EE] border-b border-[#E6E9E2]">
+        <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#EDF6F2] border-b border-[#D5EAE0]">
           <button
             type="button"
             onClick={() => onSelectRoom?.(room)}
             aria-label={`View details for ${room.name}`}
-            className="block w-full h-full relative text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52745C]"
+            className="block w-full h-full relative text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#178563]"
           >
             {room.photoUrl ? (
               <Image
@@ -39,7 +39,7 @@ export function AccommodationCard({
                 fill
                 priority={priority}
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                className="object-cover brightness-[1.1] saturate-[1.24] contrast-[1.04] transition-all duration-500 ease-out group-hover:scale-[1.03] group-hover:brightness-[1.14] group-hover:saturate-[1.3]"
               />
             ) : (
               <PropertyPhotoPlaceholder
@@ -56,11 +56,11 @@ export function AccommodationCard({
             onClick={() => toggleSaved(room.id)}
             aria-pressed={saved}
             aria-label={saved ? `Remove ${room.name} from shortlist` : `Save ${room.name} to shortlist`}
-            className="absolute top-3.5 right-3.5 z-10 w-10 h-10 rounded-full bg-white border border-[#E6E9E2] text-[#26352E] shadow-sm flex items-center justify-center hover:border-[#52745C] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52745C]"
+            className="absolute top-3.5 right-3.5 z-10 w-10 h-10 rounded-full bg-white border border-[#D5EAE0] text-[#14332A] shadow-sm flex items-center justify-center hover:border-[#178563] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#178563]"
           >
             <Heart
               className={`w-5 h-5 stroke-[1.6] transition-colors ${
-                saved ? 'fill-[#52745C] text-[#52745C]' : 'text-[#5A655E]'
+                saved ? 'fill-[#178563] text-[#178563]' : 'text-[#415F55]'
               }`}
             />
           </button>
@@ -69,33 +69,33 @@ export function AccommodationCard({
         {/* Room Heading & Specs */}
         <div className="p-6 flex flex-col gap-3">
           <div className="flex items-baseline justify-between gap-2">
-            <h3 className="font-display font-semibold text-[19px] text-[#26352E] leading-snug">
+            <h3 className="font-display font-semibold text-[19px] text-[#14332A] leading-snug">
               {room.name}
             </h3>
-            <span className="text-[13px] font-medium text-[#52745C] whitespace-nowrap shrink-0 tabular-nums">
+            <span className="text-[13px] font-semibold text-[#178563] whitespace-nowrap shrink-0 tabular-nums">
               {room.nightlyPrice}
             </span>
           </div>
 
-          <p className="text-[14px] text-[#5A655E] leading-relaxed">
+          <p className="text-[14px] text-[#415F55] leading-relaxed">
             {room.shortDescription}
           </p>
 
-          <dl className="w-full grid grid-cols-2 gap-x-4 gap-y-2.5 pt-3 mt-1 border-t border-[#E6E9E2] text-[12px] text-[#5A655E]">
+          <dl className="w-full grid grid-cols-2 gap-x-4 gap-y-2.5 pt-3 mt-1 border-t border-[#D5EAE0] text-[12px] text-[#415F55]">
             <div className="flex items-center gap-1.5">
-              <Users className="w-3.5 h-3.5 text-[#52745C] shrink-0" />
+              <Users className="w-3.5 h-3.5 text-[#178563] shrink-0" />
               <span className="truncate">Guests: {room.maxGuests}</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <BedDouble className="w-3.5 h-3.5 text-[#52745C] shrink-0" />
+              <BedDouble className="w-3.5 h-3.5 text-[#178563] shrink-0" />
               <span className="truncate">Beds: {room.bedConfiguration}</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <Maximize2 className="w-3.5 h-3.5 text-[#52745C] shrink-0" />
+              <Maximize2 className="w-3.5 h-3.5 text-[#178563] shrink-0" />
               <span className="truncate">Size: {room.roomSize}</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <Bath className="w-3.5 h-3.5 text-[#52745C] shrink-0" />
+              <Bath className="w-3.5 h-3.5 text-[#178563] shrink-0" />
               <span className="truncate">Bath: {room.bathroomDetails}</span>
             </div>
           </dl>
@@ -108,7 +108,7 @@ export function AccommodationCard({
           type="button"
           onClick={() => openInquiryModal(room.name)}
           aria-label={`Send booking enquiry for ${room.name}`}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#52745C] hover:bg-[#43614C] text-white text-[13px] font-medium transition-colors cursor-pointer whitespace-nowrap"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#178563] hover:bg-[#116B4F] text-white text-[13px] font-medium transition-colors cursor-pointer whitespace-nowrap shadow-[0_3px_10px_rgba(23,133,99,0.2)]"
         >
           <Mail className="w-4 h-4 stroke-[1.7]" />
           Booking Enquiry
@@ -118,7 +118,7 @@ export function AccommodationCard({
           <button
             type="button"
             onClick={() => onSelectRoom(room)}
-            className="text-[13px] font-medium text-[#52745C] hover:text-[#26352E] transition-colors cursor-pointer whitespace-nowrap"
+            className="text-[13px] font-semibold text-[#178563] hover:text-[#116B4F] transition-colors cursor-pointer whitespace-nowrap"
           >
             View Details
           </button>

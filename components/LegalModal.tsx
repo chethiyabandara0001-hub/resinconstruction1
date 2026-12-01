@@ -32,7 +32,7 @@ export function LegalModal({ doc, onClose }: LegalModalProps) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-[#26352E]/45 backdrop-blur-[2px] flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0E2E26]/45 backdrop-blur-[2px] flex items-center justify-center p-4"
         >
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -40,26 +40,26 @@ export function LegalModal({ doc, onClose }: LegalModalProps) {
             exit={{ opacity: 0, y: 8 }}
             transition={{ duration: 0.2 }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[560px] bg-white border border-[#E6E9E2] rounded-2xl text-[#26352E] px-8 sm:px-10 py-9 shadow-2xl"
+            className="relative w-full max-w-[560px] bg-white border border-[#D5EAE0] rounded-2xl text-[#14332A] px-8 sm:px-10 py-9 shadow-2xl"
           >
             <button
               type="button"
               onClick={onClose}
               aria-label="Close legal dialog"
-              className="absolute top-5 right-5 w-10 h-10 rounded-lg inline-flex items-center justify-center text-[#5A655E] hover:text-[#26352E] hover:bg-[#F1F3EE] transition-colors cursor-pointer"
+              className="absolute top-5 right-5 w-10 h-10 rounded-lg inline-flex items-center justify-center text-[#415F55] hover:text-[#14332A] hover:bg-[#EDF6F2] transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
             <h2
               id="legal-modal-title"
-              className="font-display font-semibold text-[26px] leading-tight text-[#26352E] mb-4"
+              className="font-display font-semibold text-[26px] leading-tight text-[#14332A] mb-4"
             >
               {doc === 'terms' ? 'Terms & Conditions' : 'Privacy Policy'}
             </h2>
 
             {doc === 'terms' ? (
-              <div className="space-y-4 text-[14px] text-[#5A655E] leading-relaxed">
+              <div className="space-y-4 text-[14px] text-[#415F55] leading-relaxed">
                 <p>
                   Enquiries submitted through the {PROPERTY_BRAND.name} website are requests for
                   room availability, rates, and travel information. Submitting an enquiry does not
@@ -76,7 +76,7 @@ export function LegalModal({ doc, onClose }: LegalModalProps) {
                 </p>
               </div>
             ) : (
-              <div className="space-y-4 text-[14px] text-[#5A655E] leading-relaxed">
+              <div className="space-y-4 text-[14px] text-[#415F55] leading-relaxed">
                 <p>
                   {PROPERTY_BRAND.name} respects your privacy. Personal details entered into our
                   booking enquiry and contact forms—such as your name, email address, contact
@@ -94,7 +94,7 @@ export function LegalModal({ doc, onClose }: LegalModalProps) {
               <button
                 type="button"
                 onClick={onClose}
-                className="bg-[#52745C] hover:bg-[#43614C] text-white text-[14px] font-medium px-6 py-2.5 rounded-lg transition-colors cursor-pointer"
+                className="bg-[#178563] hover:bg-[#116B4F] text-white text-[14px] font-medium px-6 py-2.5 rounded-lg transition-colors cursor-pointer"
               >
                 Close
               </button>

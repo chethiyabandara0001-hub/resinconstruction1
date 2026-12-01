@@ -62,7 +62,7 @@ export function GalleryView() {
   }, [lightboxItem]);
 
   return (
-    <div className="min-h-screen bg-[#FAFAF7] text-[#26352E] flex flex-col">
+    <div className="min-h-screen bg-[#FFFEFA] text-[#14332A] flex flex-col">
       <Navbar variant="solid" />
 
       <main className="flex-1">
@@ -74,19 +74,19 @@ export function GalleryView() {
           <div className="max-w-[740px]">
             <p
               data-gsap="hero-item"
-              className="text-[13px] font-medium text-[#52745C] tracking-[0.04em] mb-2"
+              className="text-[13px] font-semibold text-[#178563] tracking-[0.05em] mb-2"
             >
               Gallery
             </p>
             <h1
               data-gsap="hero-item"
-              className="font-display font-semibold text-[34px] sm:text-[42px] md:text-[46px] leading-[1.14] tracking-[-0.02em] text-[#26352E] text-balance"
+              className="font-display font-semibold text-[34px] sm:text-[42px] md:text-[46px] leading-[1.14] tracking-[-0.02em] text-[#14332A] text-balance"
             >
               {PROPERTY_BRAND.gallerySection.heading}
             </h1>
             <p
               data-gsap="hero-item"
-              className="text-[15px] md:text-[16px] text-[#5A655E] leading-[1.75] mt-4"
+              className="text-[15px] md:text-[16px] text-[#415F55] leading-[1.75] mt-4"
             >
               {PROPERTY_BRAND.gallerySection.description}
             </p>
@@ -109,8 +109,8 @@ export function GalleryView() {
                   onClick={() => setActiveCategory(category)}
                   className={`text-[13px] sm:text-[14px] font-medium px-4 py-2 rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
                     selected
-                      ? 'bg-[#52745C] text-white border-[#52745C]'
-                      : 'bg-white text-[#5A655E] border-[#E6E9E2] hover:border-[#52745C] hover:text-[#26352E]'
+                      ? 'bg-[#178563] text-white border-[#178563] shadow-[0_3px_10px_rgba(23,133,99,0.22)]'
+                      : 'bg-white text-[#415F55] border-[#D5EAE0] hover:border-[#178563] hover:text-[#14332A]'
                   }`}
                 >
                   {category}
@@ -121,31 +121,31 @@ export function GalleryView() {
         </section>
 
         {/* Gallery Grid */}
-        <section className="w-full bg-[#F1F3EE] border-y border-[#E6E9E2] py-16 md:py-24 px-6">
+        <section className="w-full bg-[#EDF6F2] border-y border-[#D5EAE0] py-16 md:py-24 px-6">
           <div className="max-w-[1220px] mx-auto">
             <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
               {visibleItems.map((item) => (
                 <article
                   key={item.id}
                   data-gallery-card
-                  className="group bg-white border border-[#E6E9E2] rounded-xl overflow-hidden flex flex-col shadow-[0_1px_4px_rgba(38,53,46,0.04)] hover:border-[#A9B99E] transition-colors"
+                  className="group bg-white border border-[#D5EAE0] rounded-xl overflow-hidden flex flex-col shadow-[0_2px_10px_rgba(20,51,42,0.05)] hover:border-[#178563]/50 transition-colors"
                 >
-                  <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#F1F3EE] border-b border-[#E6E9E2]">
+                  <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#EDF6F2] border-b border-[#D5EAE0]">
                     {item.image ? (
                       <button
                         type="button"
                         onClick={() => setLightboxItem(item)}
                         aria-label={`Inspect ${item.title}`}
-                        className="block w-full h-full relative text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52745C]"
+                        className="block w-full h-full relative text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#178563]"
                       >
                         <Image
                           src={item.image}
                           alt={item.alt}
                           fill
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                          className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                          className="object-cover brightness-[1.1] saturate-[1.24] contrast-[1.04] transition-all duration-500 ease-out group-hover:scale-[1.03] group-hover:brightness-[1.14] group-hover:saturate-[1.3]"
                         />
-                        <span className="absolute top-3.5 right-3.5 w-9 h-9 rounded-lg bg-white/90 border border-[#E6E9E2] text-[#26352E] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
+                        <span className="absolute top-3.5 right-3.5 w-9 h-9 rounded-lg bg-white/95 border border-[#D5EAE0] text-[#14332A] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
                           <Expand className="w-4 h-4" />
                         </span>
                       </button>
@@ -159,13 +159,13 @@ export function GalleryView() {
                   </div>
 
                   <div className="p-5 flex flex-col gap-1">
-                    <p className="text-[12px] font-medium text-[#52745C]">
+                    <p className="text-[12px] font-semibold text-[#178563]">
                       {item.category}
                     </p>
-                    <h2 className="font-display font-semibold text-[18px] text-[#26352E] leading-snug">
+                    <h2 className="font-display font-semibold text-[18px] text-[#14332A] leading-snug">
                       {item.title}
                     </h2>
-                    <p className="text-[13px] text-[#5A655E] leading-relaxed mt-0.5">
+                    <p className="text-[13px] text-[#415F55] leading-relaxed mt-0.5">
                       {item.caption}
                     </p>
                   </div>
@@ -189,42 +189,42 @@ export function GalleryView() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setLightboxItem(null)}
-            className="fixed inset-0 z-50 bg-[#26352E]/55 backdrop-blur-[2px] flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-[#0E2E26]/50 backdrop-blur-[2px] flex items-center justify-center p-4"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.96 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-[920px] bg-white border border-[#E6E9E2] rounded-2xl overflow-hidden shadow-2xl"
+              className="relative w-full max-w-[920px] bg-white border border-[#D5EAE0] rounded-2xl overflow-hidden shadow-2xl"
             >
               <button
                 type="button"
                 onClick={() => setLightboxItem(null)}
                 aria-label="Close photograph lightbox"
-                className="absolute top-4 right-4 z-20 w-10 h-10 rounded-lg bg-white/90 border border-[#E6E9E2] text-[#26352E] hover:bg-[#F1F3EE] inline-flex items-center justify-center transition-colors cursor-pointer"
+                className="absolute top-4 right-4 z-20 w-10 h-10 rounded-lg bg-white/95 border border-[#D5EAE0] text-[#14332A] hover:bg-[#EDF6F2] inline-flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
-              <div className="relative w-full aspect-[16/10] bg-[#F1F3EE]">
+              <div className="relative w-full aspect-[16/10] bg-[#EDF6F2]">
                 <Image
                   src={lightboxItem.image}
                   alt={lightboxItem.alt}
                   fill
                   sizes="920px"
-                  className="object-cover"
+                  className="object-cover brightness-[1.1] saturate-[1.24] contrast-[1.04]"
                 />
               </div>
               <div className="px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <p className="text-[12px] font-medium text-[#52745C]">
+                  <p className="text-[12px] font-semibold text-[#178563]">
                     {lightboxItem.category}
                   </p>
-                  <p className="font-display font-semibold text-[20px] text-[#26352E] mt-0.5">
+                  <p className="font-display font-semibold text-[20px] text-[#14332A] mt-0.5">
                     {lightboxItem.title}
                   </p>
                 </div>
-                <p className="text-[13px] text-[#5A655E] max-w-[420px]">
+                <p className="text-[13px] text-[#415F55] max-w-[420px]">
                   {lightboxItem.caption}
                 </p>
               </div>

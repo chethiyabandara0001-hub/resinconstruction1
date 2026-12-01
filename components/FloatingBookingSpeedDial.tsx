@@ -136,10 +136,10 @@ export function FloatingBookingSpeedDial() {
         }
         data-testid="floating-booking-trigger"
         onClick={handleTriggerClick}
-        className={`group relative w-14 h-14 rounded-full border-2 border-white shadow-[0_8px_24px_rgba(38,53,46,0.22)] flex items-center justify-center transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#52745C] ${
+        className={`group relative w-14 h-14 rounded-full border-2 border-white shadow-[0_8px_24px_rgba(20,51,42,0.24)] flex items-center justify-center transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#178563] ${
           isOpen
-            ? 'bg-[#26352E] text-white'
-            : 'bg-[#52745C] hover:bg-[#43614C] text-white'
+            ? 'bg-[#14332A] text-white'
+            : 'bg-[#178563] hover:bg-[#116B4F] text-white'
         }`}
       >
         {isOpen ? (

@@ -7,7 +7,7 @@ import { Footer } from '@/components/Footer';
 
 export default function HomePage() {
   return (
-    <main className="relative min-h-screen bg-[#FAFAF7] text-[#26352E]">
+    <main className="relative min-h-screen bg-[#FFFEFA] text-[#14332A]">
       <HomeHero />
       <HeroCrossSection />
       <TrendingCarousel />

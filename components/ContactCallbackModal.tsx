@@ -38,7 +38,7 @@ export function ContactCallbackModal({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.18 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-[#26352E]/45 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-[#0E2E26]/45 backdrop-blur-[2px] flex items-center justify-center p-4 overflow-y-auto"
         >
           <motion.div
             initial={{ opacity: 0, y: 18, scale: 0.98 }}
@@ -46,28 +46,28 @@ export function ContactCallbackModal({
             exit={{ opacity: 0, y: 10, scale: 0.98 }}
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[600px] bg-white text-[#26352E] border border-[#E6E9E2] rounded-2xl px-7 sm:px-10 py-8 sm:py-10 shadow-2xl my-8"
+            className="relative w-full max-w-[600px] bg-white text-[#14332A] border border-[#D5EAE0] rounded-2xl px-7 sm:px-10 py-8 sm:py-10 shadow-2xl my-8"
           >
             <button
               type="button"
               onClick={onClose}
               aria-label="Close booking enquiry modal"
-              className="absolute top-5 right-5 w-10 h-10 rounded-lg inline-flex items-center justify-center text-[#5A655E] hover:text-[#26352E] hover:bg-[#F1F3EE] transition-colors cursor-pointer"
+              className="absolute top-5 right-5 w-10 h-10 rounded-lg inline-flex items-center justify-center text-[#415F55] hover:text-[#14332A] hover:bg-[#EDF6F2] transition-colors cursor-pointer"
             >
               <X className="w-5 h-5 stroke-[1.7]" />
             </button>
 
             <div className="mb-6 pr-8">
-              <p className="text-[13px] font-medium text-[#52745C] mb-1">
+              <p className="text-[13px] font-semibold text-[#178563] mb-1">
                 {PROPERTY_BRAND.name}
               </p>
               <h2
                 id="inquiry-modal-title"
-                className="font-display font-semibold text-[26px] sm:text-[30px] leading-tight text-[#26352E]"
+                className="font-display font-semibold text-[26px] sm:text-[30px] leading-tight text-[#14332A]"
               >
                 Booking &amp; Availability Enquiry
               </h2>
-              <p className="text-[14px] text-[#5A655E] leading-relaxed mt-2">
+              <p className="text-[14px] text-[#415F55] leading-relaxed mt-2">
                 Share your preferred dates and guest details to enquire about availability at{' '}
                 {PROPERTY_BRAND.name}.
               </p>

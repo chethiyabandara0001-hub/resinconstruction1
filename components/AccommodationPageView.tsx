@@ -37,7 +37,7 @@ export function AccommodationPageView() {
   );
 
   return (
-    <div ref={pageRef} className="min-h-screen bg-[#FAFAF7] text-[#26352E] flex flex-col">
+    <div ref={pageRef} className="min-h-screen bg-[#FFFEFA] text-[#14332A] flex flex-col">
       <Navbar variant="solid" />
 
       <main className="flex-1">
@@ -46,19 +46,19 @@ export function AccommodationPageView() {
           <div className="max-w-[740px]">
             <p
               data-gsap="hero-item"
-              className="text-[13px] font-medium text-[#52745C] tracking-[0.04em] mb-2"
+              className="text-[13px] font-semibold text-[#178563] tracking-[0.05em] mb-2"
             >
               {PROPERTY_BRAND.accommodationSection.label}
             </p>
             <h1
               data-gsap="hero-item"
-              className="font-display font-semibold text-[34px] sm:text-[42px] md:text-[46px] leading-[1.14] tracking-[-0.02em] text-[#26352E] text-balance"
+              className="font-display font-semibold text-[34px] sm:text-[42px] md:text-[46px] leading-[1.14] tracking-[-0.02em] text-[#14332A] text-balance"
             >
               {PROPERTY_BRAND.accommodationSection.heading}
             </h1>
             <p
               data-gsap="hero-item"
-              className="text-[15px] md:text-[16px] text-[#5A655E] leading-[1.75] mt-4 max-w-[620px]"
+              className="text-[15px] md:text-[16px] text-[#415F55] leading-[1.75] mt-4 max-w-[620px]"
             >
               {PROPERTY_BRAND.accommodationSection.description}
             </p>
@@ -66,15 +66,15 @@ export function AccommodationPageView() {
         </section>
 
         {/* 3-Column Accommodation Grid */}
-        <section className="w-full bg-[#F1F3EE] border-y border-[#E6E9E2] py-16 md:py-24 px-6">
+        <section className="w-full bg-[#EDF6F2] border-y border-[#D5EAE0] py-16 md:py-24 px-6">
           <div className="max-w-[1220px] mx-auto space-y-20">
             <div>
-              <div className="mb-10 pb-6 border-b border-[#E6E9E2] flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="mb-10 pb-6 border-b border-[#D5EAE0] flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
-                  <h2 className="font-display font-semibold text-[24px] sm:text-[28px] leading-tight text-[#26352E]">
+                  <h2 className="font-display font-semibold text-[24px] sm:text-[28px] leading-tight text-[#14332A]">
                     Accommodation Showcase
                   </h2>
-                  <p className="text-[13px] text-[#5A655E] mt-2 max-w-[620px]">
+                  <p className="text-[13px] text-[#415F55] mt-2 max-w-[620px]">
                     Room names, photographs, guest capacities, bed configurations, room sizes,
                     bathroom details, and nightly rates below are editable owner slots awaiting
                     verified property details.
@@ -83,7 +83,7 @@ export function AccommodationPageView() {
                 <button
                   type="button"
                   onClick={() => openInquiryModal(null)}
-                  className="inline-flex items-center justify-center gap-2 bg-[#52745C] hover:bg-[#43614C] text-white text-[14px] font-medium px-6 py-2.5 rounded-lg transition-colors whitespace-nowrap w-fit cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 bg-[#178563] hover:bg-[#116B4F] text-white text-[14px] font-medium px-6 py-2.5 rounded-lg transition-colors whitespace-nowrap w-fit cursor-pointer shadow-[0_4px_14px_rgba(23,133,99,0.24)]"
                 >
                   <Calendar className="w-4 h-4" />
                   Enquire About Availability
@@ -107,15 +107,15 @@ export function AccommodationPageView() {
             </div>
 
             {/* Facilities & Amenities */}
-            <div className="pt-14 border-t border-[#E6E9E2]">
+            <div className="pt-14 border-t border-[#D5EAE0]">
               <div data-gsap="fade-up" className="max-w-[640px] mb-10">
-                <p className="text-[13px] font-medium text-[#52745C] mb-2">
+                <p className="text-[13px] font-semibold text-[#178563] mb-2">
                   Facilities &amp; Amenities
                 </p>
-                <h2 className="font-display font-semibold text-[28px] sm:text-[34px] leading-[1.18] tracking-[-0.02em] text-[#26352E]">
+                <h2 className="font-display font-semibold text-[28px] sm:text-[34px] leading-[1.18] tracking-[-0.02em] text-[#14332A]">
                   {PROPERTY_BRAND.facilitiesSection.heading}
                 </h2>
-                <p className="text-[15px] text-[#5A655E] leading-[1.7] mt-3">
+                <p className="text-[15px] text-[#415F55] leading-[1.7] mt-3">
                   {PROPERTY_BRAND.facilitiesSection.description}
                 </p>
               </div>
@@ -130,15 +130,15 @@ export function AccommodationPageView() {
                     <div
                       key={facility.id}
                       data-gsap="stagger-item"
-                      className="bg-white border border-[#E6E9E2] rounded-xl p-6 sm:p-7 flex flex-col gap-3 shadow-[0_1px_3px_rgba(38,53,46,0.04)] hover:border-[#A9B99E] transition-colors"
+                      className="bg-white border border-[#D5EAE0] rounded-xl p-6 sm:p-7 flex flex-col gap-3 shadow-[0_2px_8px_rgba(20,51,42,0.04)] hover:border-[#178563]/45 transition-colors"
                     >
-                      <div className="w-10 h-10 rounded-lg bg-[#F1F3EE] text-[#52745C] flex items-center justify-center mb-1">
-                        <Icon className="w-5 h-5 stroke-[1.6]" />
+                      <div className="w-10 h-10 rounded-lg bg-[#E0F4EC] text-[#178563] flex items-center justify-center mb-1">
+                        <Icon className="w-5 h-5 stroke-[1.8]" />
                       </div>
-                      <h3 className="font-display font-semibold text-[18px] text-[#26352E]">
+                      <h3 className="font-display font-semibold text-[18px] text-[#14332A]">
                         {facility.name}
                       </h3>
-                      <p className="text-[14px] text-[#5A655E] leading-[1.7]">
+                      <p className="text-[14px] text-[#415F55] leading-[1.7]">
                         {facility.description}
                       </p>
                     </div>
@@ -148,24 +148,24 @@ export function AccommodationPageView() {
             </div>
 
             {/* Reservations CTA */}
-            <div className="bg-white border border-[#E6E9E2] rounded-2xl px-7 sm:px-12 py-12 text-center flex flex-col items-center shadow-[0_2px_10px_rgba(38,53,46,0.04)]">
-              <h2 className="font-display font-semibold text-[28px] sm:text-[34px] leading-tight text-[#26352E]">
+            <div className="bg-white border border-[#D5EAE0] rounded-2xl px-7 sm:px-12 py-12 text-center flex flex-col items-center shadow-[0_6px_22px_rgba(20,51,42,0.05)]">
+              <h2 className="font-display font-semibold text-[28px] sm:text-[34px] leading-tight text-[#14332A]">
                 {PROPERTY_BRAND.reservationsSection.heading}
               </h2>
-              <p className="text-[15px] text-[#5A655E] leading-[1.75] max-w-[580px] mt-3.5">
+              <p className="text-[15px] text-[#415F55] leading-[1.75] max-w-[580px] mt-3.5">
                 {PROPERTY_BRAND.reservationsSection.description}
               </p>
               <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
                 <button
                   type="button"
                   onClick={() => openInquiryModal(null)}
-                  className="inline-flex items-center justify-center gap-2 bg-[#52745C] hover:bg-[#43614C] text-white text-[14px] font-medium px-6 py-3 rounded-lg transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 bg-[#178563] hover:bg-[#116B4F] text-white text-[14px] font-medium px-6 py-3 rounded-lg transition-colors cursor-pointer shadow-[0_4px_14px_rgba(23,133,99,0.24)]"
                 >
                   Check Availability
                 </button>
                 <Link
                   href="/contact#enquiry"
-                  className="inline-flex items-center justify-center gap-2 bg-white border border-[#E6E9E2] hover:border-[#52745C] text-[#26352E] text-[14px] font-medium px-6 py-3 rounded-lg transition-colors"
+                  className="inline-flex items-center justify-center gap-2 bg-white border border-[#D5EAE0] hover:border-[#178563] text-[#14332A] text-[14px] font-medium px-6 py-3 rounded-lg transition-colors"
                 >
                   Reserve Your Stay
                 </Link>
@@ -174,18 +174,18 @@ export function AccommodationPageView() {
                     href={whatsappHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 bg-[#F1F3EE] border border-[#E6E9E2] hover:border-[#52745C] text-[#26352E] text-[14px] font-medium px-6 py-3 rounded-lg transition-colors"
+                    className="inline-flex items-center justify-center gap-2 bg-[#E0F4EC] border border-[#C6E8DA] hover:border-[#178563] text-[#14332A] text-[14px] font-medium px-6 py-3 rounded-lg transition-colors"
                   >
-                    <MessageCircle className="w-4 h-4 text-[#52745C]" />
+                    <MessageCircle className="w-4 h-4 text-[#178563]" />
                     Contact on WhatsApp
                   </a>
                 ) : (
                   <button
                     type="button"
                     onClick={() => openInquiryModal(null)}
-                    className="inline-flex items-center justify-center gap-2 bg-[#F1F3EE] border border-[#E6E9E2] hover:border-[#52745C] text-[#26352E] text-[14px] font-medium px-6 py-3 rounded-lg transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2 bg-[#E0F4EC] border border-[#C6E8DA] hover:border-[#178563] text-[#14332A] text-[14px] font-medium px-6 py-3 rounded-lg transition-colors cursor-pointer"
                   >
-                    <MessageCircle className="w-4 h-4 text-[#52745C]" />
+                    <MessageCircle className="w-4 h-4 text-[#178563]" />
                     Contact on WhatsApp
                   </button>
                 )}

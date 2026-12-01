@@ -15,7 +15,7 @@ export function Footer({ stickyReveal = false }: FooterProps) {
 
   return (
     <footer
-      className={`w-full bg-[#F1F3EE] text-[#26352E] pt-16 pb-12 px-6 md:px-12 border-t border-[#E6E9E2] ${
+      className={`w-full bg-[#EDF6F2] text-[#14332A] pt-16 pb-12 px-6 md:px-12 border-t border-[#D5EAE0] ${
         stickyReveal ? 'relative z-10' : 'relative z-10'
       }`}
     >
@@ -25,51 +25,51 @@ export function Footer({ stickyReveal = false }: FooterProps) {
           <div>
             <Link
               href="/"
-              className="font-display font-semibold text-[24px] leading-tight tracking-[-0.02em] text-[#26352E] hover:text-[#52745C] transition-colors inline-block w-fit"
+              className="font-display font-semibold text-[24px] leading-tight tracking-[-0.02em] text-[#14332A] hover:text-[#178563] transition-colors inline-block w-fit"
             >
               {PROPERTY_BRAND.name}
             </Link>
-            <p className="text-[14px] text-[#5A655E] leading-[1.7] mt-3.5 max-w-[440px]">
+            <p className="text-[14px] text-[#415F55] leading-[1.7] mt-3.5 max-w-[440px]">
               {PROPERTY_BRAND.footerDescription}
             </p>
           </div>
-          <p className="text-[13px] text-[#747D76]">
+          <p className="text-[13px] text-[#5F7B71]">
             © All Rights Reserved. {PROPERTY_BRAND.name}.
           </p>
         </div>
 
         {/* Explore Column */}
         <div className="flex flex-col gap-3">
-          <h3 className="font-display text-[15px] font-semibold text-[#26352E] mb-1">
+          <h3 className="font-display text-[15px] font-semibold text-[#14332A] mb-1">
             Explore
           </h3>
           <Link
             href="/"
-            className="text-[14px] text-[#5A655E] hover:text-[#52745C] transition-colors w-fit"
+            className="text-[14px] text-[#415F55] hover:text-[#178563] transition-colors w-fit"
           >
             Home
           </Link>
           <Link
             href="/about"
-            className="text-[14px] text-[#5A655E] hover:text-[#52745C] transition-colors w-fit"
+            className="text-[14px] text-[#415F55] hover:text-[#178563] transition-colors w-fit"
           >
             About Us
           </Link>
           <Link
             href="/accommodation"
-            className="text-[14px] text-[#5A655E] hover:text-[#52745C] transition-colors w-fit"
+            className="text-[14px] text-[#415F55] hover:text-[#178563] transition-colors w-fit"
           >
             Accommodation
           </Link>
           <Link
             href="/gallery"
-            className="text-[14px] text-[#5A655E] hover:text-[#52745C] transition-colors w-fit"
+            className="text-[14px] text-[#415F55] hover:text-[#178563] transition-colors w-fit"
           >
             Gallery
           </Link>
           <Link
             href="/experiences"
-            className="text-[14px] text-[#5A655E] hover:text-[#52745C] transition-colors w-fit"
+            className="text-[14px] text-[#415F55] hover:text-[#178563] transition-colors w-fit"
           >
             Experiences
           </Link>
@@ -77,32 +77,32 @@ export function Footer({ stickyReveal = false }: FooterProps) {
 
         {/* Information Column */}
         <div className="flex flex-col gap-3">
-          <h3 className="font-display text-[15px] font-semibold text-[#26352E] mb-1">
+          <h3 className="font-display text-[15px] font-semibold text-[#14332A] mb-1">
             Information
           </h3>
           <Link
             href="/contact"
-            className="text-[14px] text-[#5A655E] hover:text-[#52745C] transition-colors w-fit"
+            className="text-[14px] text-[#415F55] hover:text-[#178563] transition-colors w-fit"
           >
             Contact
           </Link>
           <Link
             href="/saved"
-            className="text-[14px] text-[#5A655E] hover:text-[#52745C] transition-colors w-fit"
+            className="text-[14px] text-[#415F55] hover:text-[#178563] transition-colors w-fit"
           >
             Shortlist
           </Link>
           <button
             type="button"
             onClick={() => openLegalModal('privacy')}
-            className="text-left text-[14px] text-[#5A655E] hover:text-[#52745C] transition-colors w-fit cursor-pointer"
+            className="text-left text-[14px] text-[#415F55] hover:text-[#178563] transition-colors w-fit cursor-pointer"
           >
             Privacy Policy
           </button>
           <button
             type="button"
             onClick={() => openLegalModal('terms')}
-            className="text-left text-[14px] text-[#5A655E] hover:text-[#52745C] transition-colors w-fit cursor-pointer"
+            className="text-left text-[14px] text-[#415F55] hover:text-[#178563] transition-colors w-fit cursor-pointer"
           >
             Terms &amp; Conditions
           </button>
@@ -114,7 +114,7 @@ export function Footer({ stickyReveal = false }: FooterProps) {
                   href={social.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[14px] font-medium text-[#52745C] hover:text-[#26352E] transition-colors"
+                  className="text-[14px] font-semibold text-[#178563] hover:text-[#14332A] transition-colors"
                 >
                   {social.label}
                 </a>

@@ -100,7 +100,7 @@ export function HomeHero() {
   return (
     <div
       ref={wrapperRef}
-      className="relative w-full min-h-screen h-screen flex flex-col justify-between overflow-hidden bg-[#1A2620]"
+      className="relative w-full min-h-screen h-screen flex flex-col justify-between overflow-hidden bg-[#0E332B]"
     >
       {/* Full-bleed Southern Sri Lanka Coastal Backdrop behind Header & Hero */}
       <div
@@ -114,11 +114,11 @@ export function HomeHero() {
           priority
           referrerPolicy="no-referrer"
           sizes="100vw"
-          className="object-cover object-center brightness-[0.84]"
+          className="object-cover object-center brightness-[1.12] saturate-[1.28] contrast-[1.05]"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[#16231C]/50 via-[#16231C]/35 to-[#16231C]/65"
+          className="absolute inset-0 bg-gradient-to-b from-[#0C2F27]/30 via-[#0F3B31]/14 to-[#0C2B24]/42"
         />
       </div>
 
@@ -133,21 +133,21 @@ export function HomeHero() {
         <div className="flex-1 flex flex-col items-center justify-center text-center max-w-[820px] mx-auto">
           <p
             data-hero-reveal
-            className="text-[12px] sm:text-[13px] font-semibold tracking-[0.2em] text-white/90 uppercase mb-4"
+            className="text-[12px] sm:text-[13px] font-semibold tracking-[0.2em] text-[#FFE8B6] uppercase mb-4 drop-shadow-[0_1px_8px_rgba(10,36,28,0.5)]"
           >
             {PROPERTY_BRAND.hero.eyebrow}
           </p>
 
           <h1
             data-hero-reveal
-            className="font-display font-semibold text-[38px] sm:text-[50px] md:text-[58px] leading-[1.1] tracking-[-0.02em] text-white text-balance"
+            className="font-display font-semibold text-[38px] sm:text-[50px] md:text-[58px] leading-[1.1] tracking-[-0.02em] text-white text-balance drop-shadow-[0_3px_16px_rgba(10,36,28,0.45)]"
           >
             {PROPERTY_BRAND.hero.heading}
           </h1>
 
           <p
             data-hero-reveal
-            className="text-[15px] sm:text-[17px] text-white/90 leading-[1.7] max-w-[600px] mt-5 mb-8"
+            className="text-[15px] sm:text-[17px] text-white/95 leading-[1.7] max-w-[600px] mt-5 mb-8 drop-shadow-[0_2px_10px_rgba(10,36,28,0.45)]"
           >
             {PROPERTY_BRAND.hero.description}
           </p>
@@ -158,13 +158,13 @@ export function HomeHero() {
           >
             <Link
               href="/accommodation"
-              className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#52745C] hover:bg-[#43614C] text-white text-[15px] font-medium inline-flex items-center justify-center transition-colors duration-200 whitespace-nowrap shadow-sm"
+              className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#178563] hover:bg-[#116B4F] text-white text-[15px] font-medium inline-flex items-center justify-center transition-colors duration-200 whitespace-nowrap shadow-[0_6px_20px_rgba(14,74,56,0.35)]"
             >
               {PROPERTY_BRAND.hero.primaryCta}
             </Link>
             <Link
               href="/contact"
-              className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white hover:bg-[#F1F3EE] text-[#26352E] text-[15px] font-medium inline-flex items-center justify-center transition-colors duration-200 whitespace-nowrap shadow-sm"
+              className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white hover:bg-[#EDF6F2] text-[#14332A] text-[15px] font-medium inline-flex items-center justify-center transition-colors duration-200 whitespace-nowrap shadow-[0_6px_18px_rgba(10,36,28,0.2)]"
             >
               {PROPERTY_BRAND.hero.secondaryCta}
             </Link>
@@ -175,7 +175,7 @@ export function HomeHero() {
         <div className="flex flex-col items-center gap-3.5 pt-6">
           <p
             data-hero-reveal
-            className="text-[13px] sm:text-[14px] font-medium tracking-[0.04em] text-white/90"
+            className="text-[13px] sm:text-[14px] font-medium tracking-[0.04em] text-white drop-shadow-[0_1px_8px_rgba(10,36,28,0.5)]"
           >
             {PROPERTY_BRAND.tagline}
           </p>
@@ -185,7 +185,7 @@ export function HomeHero() {
             type="button"
             onClick={scrollToIntro}
             aria-label="Scroll to next section"
-            className="w-11 h-11 rounded-full border border-white/35 bg-white/10 hover:bg-white/20 backdrop-blur-xs text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+            className="w-11 h-11 rounded-full border border-white/45 bg-white/15 hover:bg-white/25 backdrop-blur-xs text-white inline-flex items-center justify-center transition-colors cursor-pointer"
           >
             <ChevronDown className="w-5 h-5 stroke-[1.7]" />
           </button>
