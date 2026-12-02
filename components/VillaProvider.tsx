@@ -42,6 +42,10 @@ import {
   ReservationStatus,
   sanitizeReservationRecord,
 } from '@/lib/booking';
+import {
+  computeFirestoreMediaId,
+  FIRESTORE_MEDIA_PREFIX,
+} from '@/lib/imageUpload';
 
 interface VillaContextValue {
   siteContent: SiteContent;
@@ -79,6 +83,7 @@ const STORE_EVENT = 'talalla-shortlist-update';
 const EMPTY_SAVED_RAW = '[]';
 const SITE_CONTENT_PATH = 'site_content';
 const SITE_CONTENT_DOC_ID = 'main';
+const SITE_MEDIA_PATH = 'site_media';
 const RESERVATIONS_PATH = 'reservations';
 
 function subscribeStorage(callback: () => void) {
@@ -115,6 +120,155 @@ function sortReservationsNewestFirst(list: ReservationRecord[]): ReservationReco
   );
 }
 
+/**
+* Hydrates any `firestore-media://{mediaId}` pointers in a SiteContent tree
+* back into their actual `data:image/...` strings loaded from `/site_media`.
+*/
+function hydrateSiteContentMedia(
+  content: SiteContent,
+  mediaMap: Record<string, string>
+): SiteContent {
+  const resolveRef = (val: string | null | undefined): string => {
+    if (!val || typeof val !== 'string') return '';
+    const trimmed = val.trim();
+    if (trimmed.startsWith(FIRESTORE_MEDIA_PREFIX)) {
+      const mediaId = trimmed.slice(FIRESTORE_MEDIA_PREFIX.length);
+      return mediaMap[mediaId] ?? trimmed;
+    }
+    return trimmed;
+  };
+
+  const resolvedHeroImages = content.brand.hero.heroImages
+    .map((img) => resolveRef(img))
+    .filter(Boolean);
+  const resolvedPrimaryHero =
+    resolveRef(content.brand.hero.heroImage) || resolvedHeroImages[0] || '';
+
+  return {
+    ...content,
+    brand: {
+      ...content.brand,
+      hero: {
+        ...content.brand.hero,
+        heroImages:
+          resolvedHeroImages.length > 0
+            ? resolvedHeroImages
+            : resolvedPrimaryHero
+              ? [resolvedPrimaryHero]
+              : [],
+        heroImage: resolvedPrimaryHero,
+      },
+      sectionImages: {
+        homeStoryImage: resolveRef(content.brand.sectionImages.homeStoryImage),
+        homeAccommodationImage: resolveRef(
+          content.brand.sectionImages.homeAccommodationImage
+        ),
+        homeExperiencesImage: resolveRef(
+          content.brand.sectionImages.homeExperiencesImage
+        ),
+        homeContactImage: resolveRef(content.brand.sectionImages.homeContactImage),
+        aboutStoryImage: resolveRef(content.brand.sectionImages.aboutStoryImage),
+        aboutCoastlineImage: resolveRef(
+          content.brand.sectionImages.aboutCoastlineImage
+        ),
+      },
+    },
+    accommodations: content.accommodations.map((acc) => {
+      const resolved = resolveRef(acc.photoUrl);
+      return {
+        ...acc,
+        photoUrl: resolved || null,
+      };
+    }),
+    experiences: content.experiences.map((exp) => ({
+      ...exp,
+      image: resolveRef(exp.image),
+    })),
+    galleryItems: content.galleryItems.map((gal) => {
+      const resolved = resolveRef(gal.image);
+      return {
+        ...gal,
+        image: resolved || null,
+      };
+    }),
+  };
+}
+
+/**
+* Extracts all `data:image/...` strings from a SiteContent object into a media dictionary
+* and replaces them with compact `firestore-media://{mediaId}` references so `site_content/main`
+* never exceeds a few kilobytes regardless of how many Full-HD hero or gallery images are added.
+*/
+function dehydrateSiteContentMedia(content: SiteContent): {
+  compactContent: SiteContent;
+  extractedMedia: Record<string, string>;
+} {
+  const extractedMedia: Record<string, string> = {};
+
+  const toPointer = (val: string | null | undefined): string => {
+    if (!val || typeof val !== 'string') return '';
+    const trimmed = val.trim();
+    if (trimmed.startsWith('data:image/')) {
+      const mediaId = computeFirestoreMediaId(trimmed);
+      extractedMedia[mediaId] = trimmed;
+      return `${FIRESTORE_MEDIA_PREFIX}${mediaId}`;
+    }
+    return trimmed;
+  };
+
+  const heroPointers = content.brand.hero.heroImages
+    .map((img) => toPointer(img))
+    .filter(Boolean);
+  const primaryHeroPointer =
+    heroPointers[0] || toPointer(content.brand.hero.heroImage) || '';
+
+  const compactContent: SiteContent = {
+    ...content,
+    brand: {
+      ...content.brand,
+      hero: {
+        ...content.brand.hero,
+        heroImages: heroPointers,
+        heroImage: primaryHeroPointer,
+      },
+      sectionImages: {
+        homeStoryImage: toPointer(content.brand.sectionImages.homeStoryImage),
+        homeAccommodationImage: toPointer(
+          content.brand.sectionImages.homeAccommodationImage
+        ),
+        homeExperiencesImage: toPointer(
+          content.brand.sectionImages.homeExperiencesImage
+        ),
+        homeContactImage: toPointer(content.brand.sectionImages.homeContactImage),
+        aboutStoryImage: toPointer(content.brand.sectionImages.aboutStoryImage),
+        aboutCoastlineImage: toPointer(
+          content.brand.sectionImages.aboutCoastlineImage
+        ),
+      },
+    },
+    accommodations: content.accommodations.map((acc) => {
+      const ptr = toPointer(acc.photoUrl);
+      return {
+        ...acc,
+        photoUrl: ptr || null,
+      };
+    }),
+    experiences: content.experiences.map((exp) => ({
+      ...exp,
+      image: toPointer(exp.image),
+    })),
+    galleryItems: content.galleryItems.map((gal) => {
+      const ptr = toPointer(gal.image);
+      return {
+        ...gal,
+        image: ptr || null,
+      };
+    }),
+  };
+
+  return { compactContent, extractedMedia };
+}
+
 export function VillaProvider({ children }: { children: React.ReactNode }) {
   useSmoothScroll();
   const router = useRouter();
@@ -137,7 +291,27 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
 
   const [inquiryAccommodation, setInquiryAccommodation] = useState<string | null>(null);
   const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
+
+  const rawFirestoreContentRef = useRef<SiteContent | null>(null);
+  const mediaMapRef = useRef<Record<string, string>>({});
+  const uploadedMediaIdsRef = useRef<Set<string>>(new Set());
   const lastSnapshotJsonRef = useRef<string | null>(null);
+
+  const syncHydratedState = useCallback(() => {
+    const base = rawFirestoreContentRef.current;
+    if (!base) return;
+    const hydrated = hydrateSiteContentMedia(base, mediaMapRef.current);
+    const serialized = JSON.stringify(hydrated);
+    if (serialized === lastSnapshotJsonRef.current) return;
+    lastSnapshotJsonRef.current = serialized;
+    setSiteContent(hydrated);
+    setLastSyncedAt(new Date().toLocaleTimeString());
+    try {
+      window.localStorage.setItem(STORAGE_CMS_CACHE_KEY, serialized);
+    } catch {
+      // Ignore localStorage quota error when large images are present
+    }
+  }, []);
 
   useEffect(() => {
     const onQuotaExceeded = () => setGmpQuotaExceeded(true);
@@ -145,7 +319,7 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
   }, []);
 
-  // Attach live Firestore onSnapshot listener for site_content/main and reservations
+  // Attach live Firestore onSnapshot listeners for site_media, site_content/main, and reservations
   useEffect(() => {
     queueMicrotask(() => {
       try {
@@ -208,6 +382,36 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
     };
     window.addEventListener('storage', onStorageSync);
 
+    // 1. Listen to /site_media documents so high-resolution photos are always ready
+    const mediaQuery = query(
+      collection(db, SITE_MEDIA_PATH),
+      where('adminAccessKey', '==', ADMIN_PASSWORD)
+    );
+
+    const unsubscribeMedia = onSnapshot(
+      mediaQuery,
+      (snapshot) => {
+        const nextMedia: Record<string, string> = { ...mediaMapRef.current };
+        snapshot.forEach((docSnap) => {
+          const data = docSnap.data() as { id?: string; dataUrl?: string };
+          if (typeof data?.dataUrl === 'string' && data.dataUrl.startsWith('data:image/')) {
+            nextMedia[docSnap.id] = data.dataUrl;
+            uploadedMediaIdsRef.current.add(docSnap.id);
+          }
+        });
+        mediaMapRef.current = nextMedia;
+        syncHydratedState();
+      },
+      (error) => {
+        try {
+          handleFirestoreError(error, OperationType.LIST, SITE_MEDIA_PATH);
+        } catch {
+          // Logged by handleFirestoreError
+        }
+      }
+    );
+
+    // 2. Listen to /site_content/main
     const docRef = doc(db, SITE_CONTENT_PATH, SITE_CONTENT_DOC_ID);
     const fullPath = `${SITE_CONTENT_PATH}/${SITE_CONTENT_DOC_ID}`;
 
@@ -218,17 +422,8 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
         if (snapshot.exists()) {
           const rawData = snapshot.data() as Partial<SiteContent>;
           const sanitized = sanitizeSiteContent(rawData);
-          const serialized = JSON.stringify(sanitized);
-          if (serialized !== lastSnapshotJsonRef.current) {
-            lastSnapshotJsonRef.current = serialized;
-            setSiteContent(sanitized);
-            setLastSyncedAt(new Date().toLocaleTimeString());
-            try {
-              window.localStorage.setItem(STORAGE_CMS_CACHE_KEY, serialized);
-            } catch {
-              // Ignore localStorage quota issue
-            }
-          }
+          rawFirestoreContentRef.current = sanitized;
+          syncHydratedState();
         }
       },
       (error) => {
@@ -241,6 +436,7 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
       }
     );
 
+    // 3. Listen to /reservations
     const reservationsQuery = query(
       collection(db, RESERVATIONS_PATH),
       where('adminKey', '==', ADMIN_PASSWORD)
@@ -281,45 +477,69 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       window.removeEventListener('storage', onStorageSync);
+      unsubscribeMedia();
       unsubscribeSiteContent();
       unsubscribeReservations();
     };
-  }, []);
+  }, [syncHydratedState]);
 
   const saveSiteContent = useCallback(async (nextContent: SiteContent) => {
     const sanitized = sanitizeSiteContent(nextContent);
-    const serialized = JSON.stringify(sanitized);
+
+    // Separate large data:image/* strings into individual /site_media/{mediaId} documents
+    // so site_content/main stays tiny (~15KB) and never hits the 1 MiB document size limit
+    const { compactContent, extractedMedia } = dehydrateSiteContentMedia(sanitized);
+
+    // Update local in-memory media dictionary and hydrated React state immediately
+    mediaMapRef.current = {
+      ...mediaMapRef.current,
+      ...extractedMedia,
+    };
+    rawFirestoreContentRef.current = compactContent;
+    const hydrated = hydrateSiteContentMedia(compactContent, mediaMapRef.current);
+    const serialized = JSON.stringify(hydrated);
     lastSnapshotJsonRef.current = serialized;
-    setSiteContent(sanitized);
+    setSiteContent(hydrated);
     setIsSyncingFirestore(true);
 
     try {
       window.localStorage.setItem(STORAGE_CMS_CACHE_KEY, serialized);
     } catch {
-      // Ignore storage error
+      // Ignore localStorage quota error
     }
 
-    const compactBrand = {
-      ...sanitized.brand,
-      hero: {
-        ...sanitized.brand.hero,
-        heroImage:
-          sanitized.brand.hero.heroImages.length > 0 &&
-          sanitized.brand.hero.heroImages[0]?.startsWith('data:image/')
-            ? ''
-            : sanitized.brand.hero.heroImage,
-      },
-    };
+    // 1. Save each new image asset into its own /site_media/{mediaId} Firestore document
+    const mediaEntries = Object.entries(extractedMedia);
+    for (const [mediaId, dataUrl] of mediaEntries) {
+      if (uploadedMediaIdsRef.current.has(mediaId)) {
+        continue;
+      }
+      const mediaPath = `${SITE_MEDIA_PATH}/${mediaId}`;
+      try {
+        await setDoc(doc(db, SITE_MEDIA_PATH, mediaId), {
+          id: mediaId,
+          dataUrl,
+          adminEmail: ADMIN_EMAIL,
+          adminAccessKey: ADMIN_PASSWORD,
+          updatedAt: serverTimestamp(),
+        });
+        uploadedMediaIdsRef.current.add(mediaId);
+      } catch (error) {
+        setIsSyncingFirestore(false);
+        handleFirestoreError(error, OperationType.WRITE, mediaPath);
+      }
+    }
 
+    // 2. Save the lightweight site_content/main document referencing the media IDs
     const payload = {
-      brand: compactBrand,
-      contact: sanitized.contact,
-      crossSectionItems: sanitized.crossSectionItems,
-      floatingChannels: sanitized.floatingChannels,
-      accommodations: sanitized.accommodations,
-      facilities: sanitized.facilities,
-      experiences: sanitized.experiences,
-      galleryItems: sanitized.galleryItems,
+      brand: compactContent.brand,
+      contact: compactContent.contact,
+      crossSectionItems: compactContent.crossSectionItems,
+      floatingChannels: compactContent.floatingChannels,
+      accommodations: compactContent.accommodations,
+      facilities: compactContent.facilities,
+      experiences: compactContent.experiences,
+      galleryItems: compactContent.galleryItems,
       adminEmail: ADMIN_EMAIL,
       adminAccessKey: ADMIN_PASSWORD,
       updatedAt: serverTimestamp(),
@@ -328,20 +548,7 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
     const fullPath = `${SITE_CONTENT_PATH}/${SITE_CONTENT_DOC_ID}`;
 
     try {
-      await Promise.race([
-        setDoc(doc(db, SITE_CONTENT_PATH, SITE_CONTENT_DOC_ID), payload),
-        new Promise<never>((_, reject) =>
-          window.setTimeout(
-            () =>
-              reject(
-                new Error(
-                  'Quota exceeded. Free daily write units per project (free tier database) limit reached for today.'
-                )
-              ),
-            6500
-          )
-        ),
-      ]);
+      await setDoc(doc(db, SITE_CONTENT_PATH, SITE_CONTENT_DOC_ID), payload);
       setLastSyncedAt(new Date().toLocaleTimeString());
     } catch (error) {
       setIsSyncingFirestore(false);
@@ -402,7 +609,6 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
         createdAtIso,
       };
 
-      // Optimistically update local reservations state and localStorage cache
       setReservations((prev) => {
         const next = sortReservationsNewestFirst([
           record,

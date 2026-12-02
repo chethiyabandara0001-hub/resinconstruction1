@@ -382,15 +382,47 @@ export function AdminPanelView() {
         ? [draft.brand.hero.heroImage]
         : [];
 
-  const handleAddHeroImageFromDevice = async (file: File | undefined) => {
-    if (!file) return;
-    await handleDeviceImageUpload(
-      'hero-new',
-      file,
-      (prev, dataUrl) => addHeroImage(prev, dataUrl),
-      'Uploaded new Full-HD hero image from device to Firestore and synced live.',
-      { preset: 'hero' }
-    );
+  const handleAddHeroImageFromDevice = async (
+    filesInput: FileList | File[] | File | undefined | null
+  ) => {
+    if (!filesInput) return;
+    const files: File[] =
+      filesInput instanceof File
+        ? [filesInput]
+        : Array.from(filesInput).filter((f) => f && f.type.startsWith('image/'));
+    if (files.length === 0) return;
+
+    setUploadingSlotId('hero-new');
+    setErrorMessage(null);
+    try {
+      let nextContent = draft;
+      let addedCount = 0;
+      for (const file of files) {
+        const currentCount = nextContent.brand.hero.heroImages?.length || 0;
+        if (currentCount >= 12) break;
+        const dataUrl = await readDeviceImageAsFirestoreDataUrl(file, {
+          preset: 'hero',
+        });
+        nextContent = addHeroImage(nextContent, dataUrl);
+        addedCount += 1;
+      }
+      if (addedCount > 0) {
+        await persistDraft(
+          nextContent,
+          addedCount === 1
+            ? 'Uploaded new Full-HD hero image from device to Firestore and synced live.'
+            : `Uploaded ${addedCount} Full-HD hero images from device to Firestore and synced live.`
+        );
+      }
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : 'Could not upload hero image(s) from device storage.'
+      );
+    } finally {
+      setUploadingSlotId(null);
+    }
   };
 
   const handleRemoveHeroImage = async (index: number) => {
@@ -1249,13 +1281,14 @@ export function AdminPanelView() {
                   <input
                     type="file"
                     accept="image/*"
+                    multiple
                     disabled={
                       resolvedHeroImages.length >= 12 || uploadingSlotId === 'hero-new'
                     }
                     onChange={(e) => {
-                      const file = e.target.files?.[0];
+                      const files = e.target.files ? Array.from(e.target.files) : [];
                       e.target.value = '';
-                      void handleAddHeroImageFromDevice(file);
+                      void handleAddHeroImageFromDevice(files);
                     }}
                     className="sr-only"
                   />
@@ -2758,13 +2791,14 @@ export function AdminPanelView() {
                     <input
                       type="file"
                       accept="image/*"
+                      multiple
                       disabled={
                         resolvedHeroImages.length >= 12 || uploadingSlotId === 'hero-new'
                       }
                       onChange={(e) => {
-                        const file = e.target.files?.[0];
+                        const files = e.target.files ? Array.from(e.target.files) : [];
                         e.target.value = '';
-                        void handleAddHeroImageFromDevice(file);
+                        void handleAddHeroImageFromDevice(files);
                       }}
                       className="sr-only"
                     />

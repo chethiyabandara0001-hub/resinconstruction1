@@ -105,6 +105,38 @@ service cloud.firestore {
         data.updatedAt == request.time;
     }
 
+    // 4. Validation Blueprint for SiteMediaDocument (/site_media/{mediaId})
+    function isValidSiteMedia(data) {
+      return data.keys().hasAll([
+          'id',
+          'dataUrl',
+          'adminEmail',
+          'adminAccessKey',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'dataUrl',
+          'adminEmail',
+          'adminAccessKey',
+          'updatedAt'
+        ]) &&
+        data.id is string &&
+        data.id.size() >= 1 &&
+        data.id.size() <= 128 &&
+        data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.dataUrl is string &&
+        data.dataUrl.size() >= 16 &&
+        data.dataUrl.size() <= 900000 &&
+        data.adminEmail is string &&
+        data.adminEmail.size() >= 5 &&
+        data.adminEmail.size() <= 120 &&
+        data.adminAccessKey is string &&
+        data.adminAccessKey.size() >= 6 &&
+        data.adminAccessKey.size() <= 128 &&
+        data.updatedAt == request.time;
+    }
+
     function isValidReservation(data) {
       return data.keys().hasAll([
           'id',
@@ -207,13 +239,13 @@ service cloud.firestore {
         data.createdAt == request.time;
     }
 
-    // 4. Connection Validation Document (/test/connection)
+    // 5. Connection Validation Document (/test/connection)
     match /test/{docId} {
       allow get: if isValidId(docId) && docId == 'connection';
       allow list, create, update, delete: if false;
     }
 
-    // 5. Primary Website CMS Content (/site_content/{docId})
+    // 6. Primary Website CMS Content (/site_content/{docId})
     match /site_content/{docId} {
       allow get: if isValidId(docId) && docId == 'main';
       allow list: if false;
@@ -246,7 +278,32 @@ service cloud.firestore {
         isVerifiedAdminAuth();
     }
 
-    // 6. Guest Reservations Collection (/reservations/{reservationId})
+    // 7. Sharded High-Resolution Website Media Assets (/site_media/{mediaId})
+    match /site_media/{mediaId} {
+      allow get: if isValidId(mediaId);
+      allow list: if resource.data.adminAccessKey == 'g2jabB80';
+
+      allow create: if isValidId(mediaId) &&
+        isValidSiteMedia(incoming()) &&
+        incoming().id == mediaId &&
+        (isVerifiedAdminAuth() || hasValidAdminPanelCredentials(incoming()));
+
+      allow update: if isValidId(mediaId) &&
+        isValidSiteMedia(incoming()) &&
+        incoming().id == existing().id &&
+        (isVerifiedAdminAuth() || hasValidAdminPanelCredentials(incoming())) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'dataUrl',
+          'adminEmail',
+          'adminAccessKey',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(mediaId) &&
+        (isVerifiedAdminAuth() || existing().adminAccessKey == 'g2jabB80');
+    }
+
+    // 8. Guest Reservations Collection (/reservations/{reservationId})
     match /reservations/{reservationId} {
       allow get: if isValidId(reservationId) &&
         (isVerifiedAdminAuth() || resource.data.adminKey == 'g2jabB80');
@@ -278,7 +335,7 @@ service cloud.firestore {
         (isVerifiedAdminAuth() || existing().adminKey == 'g2jabB80');
     }
 
-    // 7. Trusted Admins Collection (/admins/{adminUid})
+    // 9. Trusted Admins Collection (/admins/{adminUid})
     match /admins/{adminUid} {
       allow get: if isSignedIn() && isValidId(adminUid) && request.auth.uid == adminUid;
       allow list: if false;

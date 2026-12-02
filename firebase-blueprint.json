@@ -71,6 +71,51 @@
         "updatedAt"
       ]
     },
+    "SiteMediaDocument": {
+      "title": "SiteMediaDocument",
+      "description": "Individual high-resolution image asset uploaded from the Admin Panel and stored in its own Firestore document so multiple Full-HD hero, gallery, room, and section photos never exceed the 1 MiB single-document limit.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique media identifier matching document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dataUrl": {
+          "type": "string",
+          "description": "Encoded data:image/* string for the uploaded photograph.",
+          "minLength": 16,
+          "maxLength": 900000
+        },
+        "adminEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "Administrator email address.",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "adminAccessKey": {
+          "type": "string",
+          "description": "Admin authorization key verifying write access from the /admin panel.",
+          "minLength": 6,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the media document was saved."
+        }
+      },
+      "required": [
+        "id",
+        "dataUrl",
+        "adminEmail",
+        "adminAccessKey",
+        "updatedAt"
+      ]
+    },
     "ReservationRecord": {
       "title": "ReservationRecord",
       "description": "Guest reservation and availability enquiry submitted from the booking page and managed in the Admin Panel.",
@@ -230,6 +275,12 @@
         "$ref": "#/entities/SiteContentDocument"
       },
       "description": "Stores live CMS content documents (such as site_content/main) read by public visitors and updated from /admin."
+    },
+    "/site_media/{mediaId}": {
+      "schema": {
+        "$ref": "#/entities/SiteMediaDocument"
+      },
+      "description": "Stores individual uploaded photographs in dedicated documents so multiple Full-HD hero, gallery, room, and section images never exceed Firestore's 1 MiB document size limit."
     },
     "/reservations/{reservationId}": {
       "schema": {
