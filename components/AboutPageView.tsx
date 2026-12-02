@@ -15,6 +15,22 @@ export function AboutPageView() {
   const pageRef = useRef<HTMLDivElement | null>(null);
   useGsapReveal(pageRef);
 
+  const exteriorPhotoSrc =
+    siteContent.galleryItems.find(
+      (g) => g.category === 'Property' && Boolean(g.image)
+    )?.image ??
+    siteContent.galleryItems.find((g) => Boolean(g.image))?.image ??
+    '/images/property/exterior-01.jpg';
+
+  const coastlinePhotoSrc =
+    siteContent.experiences.find((e) => e.slug === 'talalla-beach' && Boolean(e.image))
+      ?.image ??
+    siteContent.galleryItems.find(
+      (g) => g.category === 'Nearby Beaches' && Boolean(g.image)
+    )?.image ??
+    siteContent.experiences.find((e) => Boolean(e.image))?.image ??
+    '/images/srilanka/talalla-beach.jpg';
+
   return (
     <div ref={pageRef} className="min-h-screen bg-[#FFFEFA] text-[#14332A] flex flex-col">
       <Navbar variant="solid" />
@@ -50,8 +66,8 @@ export function AboutPageView() {
                 className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-white border border-[#D5EAE0] shadow-[0_12px_32px_rgba(20,51,42,0.08)]"
               >
                 <Image
-                  src="/images/property/exterior-01.jpg"
-                  alt="Talalla Beliatte Villa exterior and tropical garden grounds"
+                  src={exteriorPhotoSrc}
+                  alt="Talalla Beliwatta Resort exterior and tropical garden grounds"
                   fill
                   referrerPolicy="no-referrer"
                   sizes="(max-width: 1024px) 100vw, 580px"
@@ -98,7 +114,7 @@ export function AboutPageView() {
             >
               {PROPERTY_BRAND.alternativeMessaging.map((headline, idx) => {
                 const descriptions = [
-                  'Set within the tranquil Talalla and Beliatte region, away from crowded tourist strips, allowing you to travel at your own unhurried pace.',
+                  'Set within the tranquil Talalla and Beliwatta region, away from crowded tourist strips, allowing you to travel at your own unhurried pace.',
                   'A warm, welcoming base close to Sri Lanka’s sandy southern shoreline, scenic bays, and coastal landmarks.',
                   'Thoughtful, grounded hospitality shaped for peaceful getaways, couples’ holidays, and memorable journeys along the south coast.',
                 ];
@@ -153,7 +169,7 @@ export function AboutPageView() {
               className="relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-[#EDF6F2] border border-[#D5EAE0] shadow-[0_12px_32px_rgba(20,51,42,0.08)]"
             >
                 <Image
-                  src="/images/srilanka/talalla-beach.jpg"
+                  src={coastlinePhotoSrc}
                   alt="Peaceful sandy shoreline at Talalla Beach, Sri Lanka"
                   fill
                   loading="lazy"

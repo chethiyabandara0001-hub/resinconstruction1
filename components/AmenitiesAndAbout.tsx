@@ -16,6 +16,7 @@ import {
 import { GalleryItem } from '@/lib/propertyConfig';
 import { useVilla } from '@/components/VillaProvider';
 import { useGsapReveal } from '@/lib/gsap';
+import { ResortMapSection } from '@/components/ResortMapSection';
 
 const FACILITY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   'free-wifi': Wifi,
@@ -33,6 +34,33 @@ export function AmenitiesAndAbout() {
   const galleryPreviewItems = siteContent.galleryItems
     .filter((item): item is GalleryItem & { image: string } => Boolean(item.image))
     .slice(0, 6);
+
+  const storyImageSrc =
+    siteContent.galleryItems.find(
+      (g) => g.category === 'Property' && Boolean(g.image)
+    )?.image ??
+    galleryPreviewItems[0]?.image ??
+    '/images/property/exterior-01.jpg';
+
+  const accommodationHighlightSrc =
+    siteContent.accommodations.find((room) => Boolean(room.photoUrl))?.photoUrl ??
+    siteContent.galleryItems.find(
+      (g) => g.category === 'Accommodation' && Boolean(g.image)
+    )?.image ??
+    '/images/property/room-01.jpg';
+
+  const experiencesHighlightSrc =
+    siteContent.experiences.find((e) => e.slug === 'hiriketiya-beach' && Boolean(e.image))
+      ?.image ??
+    siteContent.experiences.find((e) => Boolean(e.image))?.image ??
+    '/images/srilanka/hiriketiya-beach.jpg';
+
+  const contactHighlightSrc =
+    siteContent.experiences.find((e) => e.slug === 'dondra-lighthouse' && Boolean(e.image))
+      ?.image ??
+    siteContent.experiences[siteContent.experiences.length - 1]?.image ??
+    '/images/srilanka/dondra-lighthouse.jpg';
+
   const [lightboxItem, setLightboxItem] = useState<
     (GalleryItem & { image: string }) | null
   >(null);
@@ -62,8 +90,8 @@ export function AmenitiesAndAbout() {
           >
             <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EDF6F2] border border-[#D5EAE0] shadow-[0_14px_36px_rgba(20,51,42,0.09)]">
               <Image
-                src="/images/property/exterior-01.jpg"
-                alt="Talalla Beliatte Villa exterior and tropical garden surroundings"
+                src={storyImageSrc}
+                alt="Talalla Beliwatta Resort exterior and tropical garden surroundings"
                 fill
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -139,8 +167,8 @@ export function AmenitiesAndAbout() {
 
             <div className="order-1 lg:order-2 relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EDF6F2] border border-[#D5EAE0] shadow-[0_14px_36px_rgba(20,51,42,0.09)]">
               <Image
-                src="/images/property/room-01.jpg"
-                alt="Guest accommodation interior at Talalla Beliatte Villa"
+                src={accommodationHighlightSrc}
+                alt="Guest accommodation interior at Talalla Beliwatta Resort"
                 fill
                 loading="lazy"
                 referrerPolicy="no-referrer"
@@ -157,7 +185,7 @@ export function AmenitiesAndAbout() {
           >
             <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EDF6F2] border border-[#D5EAE0] shadow-[0_14px_36px_rgba(20,51,42,0.09)]">
               <Image
-                src="/images/srilanka/hiriketiya-beach.jpg"
+                src={experiencesHighlightSrc}
                 alt="Picturesque palm-fringed bay at Hiriketiya Beach along Sri Lanka's southern coast"
                 fill
                 loading="lazy"
@@ -322,7 +350,7 @@ export function AmenitiesAndAbout() {
               className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EDF6F2] border border-[#D5EAE0] shadow-[0_14px_36px_rgba(20,51,42,0.09)]"
             >
               <Image
-                src="/images/srilanka/dondra-lighthouse.jpg"
+                src={contactHighlightSrc}
                 alt="Historic Dondra Lighthouse surrounded by palms near Talalla in southern Sri Lanka"
                 fill
                 loading="lazy"
@@ -334,6 +362,9 @@ export function AmenitiesAndAbout() {
           </div>
         </div>
       </section>
+
+      {/* Full-width Map Section next to the Contact & Gallery section (no added text) */}
+      <ResortMapSection />
 
       {/* Photo Lightbox Modal */}
       {lightboxItem && (

@@ -69,7 +69,7 @@ export interface GalleryItem {
 }
 
 export const PROPERTY_BRAND = {
-  name: 'Talalla Beliatte Villa',
+  name: 'Talalla Beliwatta Resort',
   tagline: 'A Little Closer to Paradise.',
   alternativeMessaging: [
     'Discover the Slower Side of Sri Lanka.',
@@ -77,7 +77,7 @@ export const PROPERTY_BRAND = {
     'Where Comfort Meets the Coast.',
   ],
   hero: {
-    eyebrow: 'WELCOME TO TALALLA BELIATTE VILLA',
+    eyebrow: 'WELCOME TO TALALLA BELIWATTA RESORT',
     heading: 'Escape the Ordinary. Embrace the Coast.',
     description:
       "Discover a welcoming retreat surrounded by the relaxed atmosphere of Sri Lanka's southern coastline. Enjoy peaceful moments, explore nearby beaches and make your stay memorable.",
@@ -96,14 +96,14 @@ export const PROPERTY_BRAND = {
     eyebrow: 'A PLACE TO SLOW DOWN',
     heading: 'Your Time to Relax Begins Here.',
     description:
-      'Step away from everyday routines and discover a more relaxed way to experience Sri Lanka. Talalla Beliatte Villa offers a welcoming setting to unwind, reconnect and explore the charm of the southern coast.',
+      'Step away from everyday routines and discover a more relaxed way to experience Sri Lanka. Talalla Beliwatta Resort offers a welcoming setting to unwind, reconnect and explore the charm of the southern coast.',
   },
   about: {
     label: 'OUR STORY',
     heading: 'More Than Just a Place to Stay',
     paragraphs: [
-      "Talalla Beliatte Villa welcomes travellers looking for a comfortable and relaxing stay along Sri Lanka's beautiful southern coastline.",
-      'Inspired by the natural surroundings and the slower rhythm of coastal living, the villa provides a setting where guests can take a break, explore the surrounding area and enjoy a more personal travel experience.',
+      "Talalla Beliwatta Resort welcomes travellers looking for a comfortable and relaxing stay along Sri Lanka's beautiful southern coastline.",
+      'Inspired by the natural surroundings and the slower rhythm of coastal living, the resort provides a setting where guests can take a break, explore the surrounding area and enjoy a more personal travel experience.',
       "Whether you're visiting for a peaceful getaway, a couple's holiday or a journey through Sri Lanka, we look forward to welcoming you.",
     ],
   },
@@ -137,10 +137,10 @@ export const PROPERTY_BRAND = {
   contactSection: {
     heading: "Let's Plan Your Stay",
     description:
-      "Have questions about accommodation or planning your visit? We'd love to hear from you. Contact us and let us help make your stay at Talalla Beliatte Villa enjoyable.",
+      "Have questions about accommodation or planning your visit? We'd love to hear from you. Contact us and let us help make your stay at Talalla Beliwatta Resort enjoyable.",
   },
   footerDescription:
-    "Talalla Beliatte Villa welcomes travellers seeking a relaxing stay along Sri Lanka's southern coastline. Discover beautiful surroundings, enjoy a comfortable getaway and create lasting memories.",
+    "Talalla Beliwatta Resort welcomes travellers seeking a relaxing stay along Sri Lanka's southern coastline. Discover beautiful surroundings, enjoy a comfortable getaway and create lasting memories.",
 } as const;
 
 /**
@@ -148,9 +148,9 @@ export const PROPERTY_BRAND = {
  * No unverified telephone numbers, email addresses, street addresses, or coordinates are fabricated.
  */
 export const PROPERTY_CONTACT: PropertyContactConfig = {
-  officialName: 'Talalla Beliatte Villa',
-  locationRegion: 'Talalla / Beliatte Area, Southern Province, Sri Lanka',
-  address: '[Verified street address — Talalla / Beliatte, Southern Province, Sri Lanka]',
+  officialName: 'Talalla Beliwatta Resort',
+  locationRegion: 'Talalla / Beliwatta Area, Southern Province, Sri Lanka',
+  address: '[Verified street address — Talalla / Beliwatta, Southern Province, Sri Lanka]',
   addressVerified: false,
   telephone: '[Telephone number — To be confirmed by owner]',
   telephoneVerified: false,
@@ -158,8 +158,8 @@ export const PROPERTY_CONTACT: PropertyContactConfig = {
   whatsappVerified: false,
   email: '[Reservations email — To be confirmed by owner]',
   emailVerified: false,
-  googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=Talalla+Beliatte+Southern+Province+Sri+Lanka',
-  googleMapsVerified: false,
+  googleMapsUrl: 'https://maps.app.goo.gl/b7rT9CvvuckEwffz7',
+  googleMapsVerified: true,
   socialLinks: [],
 };
 
@@ -187,7 +187,7 @@ export const CROSS_SECTION_ITEMS: CrossSectionItem[] = [
     id: 'coastal-setting',
     indexLabel: '01',
     eyebrow: 'COASTAL SETTING',
-    title: 'Talalla & Beliatte, Sri Lanka',
+    title: 'Talalla & Beliwatta, Sri Lanka',
     description:
       'Peaceful surroundings along the Southern Province coastline, close to sandy beaches and scenic bays.',
     href: '/experiences',
@@ -228,7 +228,7 @@ export const FLOATING_BOOKING_CHANNELS: FloatingBookingChannel[] = [
     id: 'booking',
     label: 'Booking.com',
     sublabel: 'View on Booking.com',
-    href: 'https://www.booking.com/searchresults.html?ss=Talalla+Beliatte+Villa+Sri+Lanka',
+    href: 'https://www.booking.com/searchresults.html?ss=Talalla+Beliwatta+Resort+Sri+Lanka',
     logoSrc: '/images/logos/booking.svg',
     badgeColor: '#003580',
   },
@@ -236,7 +236,7 @@ export const FLOATING_BOOKING_CHANNELS: FloatingBookingChannel[] = [
     id: 'whatsapp',
     label: 'WhatsApp',
     sublabel: 'Chat on WhatsApp',
-    href: 'https://wa.me/?text=Hello%20Talalla%20Beliatte%20Villa%2C%20I%20would%20like%20to%20enquire%20about%20availability%20for%20an%20upcoming%20stay.',
+    href: 'https://wa.me/?text=Hello%20Talalla%20Beliwatta%20Resort%2C%20I%20would%20like%20to%20enquire%20about%20availability%20for%20an%20upcoming%20stay.',
     logoSrc: '/images/logos/whatsapp.svg',
     badgeColor: '#25D366',
   },
@@ -244,7 +244,7 @@ export const FLOATING_BOOKING_CHANNELS: FloatingBookingChannel[] = [
 
 /**
  * OWNER-EDITABLE ACCOMMODATION SLOTS
- * Populated with curated coastal villa photography in /public/images/property/*.jpg.
+ * Populated with curated coastal resort photography in /public/images/property/*.jpg.
  */
 export const ACCOMMODATIONS: AccommodationSlot[] = [
   {
@@ -252,7 +252,7 @@ export const ACCOMMODATIONS: AccommodationSlot[] = [
     slug: 'accommodation-option-1',
     name: 'Accommodation Option 01',
     shortDescription:
-      'Bright and welcoming guest bedroom featuring natural timber accents, comfortable bedding, and a calm coastal atmosphere at Talalla Beliatte Villa.',
+      'Bright and welcoming guest bedroom featuring natural timber accents, comfortable bedding, and a calm coastal atmosphere at Talalla Beliwatta Resort.',
     photoUrl: '/images/property/room-01.jpg',
     photoSlotLabel: 'Actual Room Photograph 01',
     photoReplaceHint: '/public/images/property/room-01.jpg',
@@ -446,11 +446,11 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: 'gal-property-1',
-    title: 'Villa Exterior & Entrance',
+    title: 'Resort Exterior & Entrance',
     category: 'Property',
-    caption: 'Welcoming architectural exterior and tropical grounds at Talalla Beliatte Villa.',
+    caption: 'Welcoming architectural exterior and tropical grounds at Talalla Beliwatta Resort.',
     image: '/images/property/exterior-01.jpg',
-    alt: 'Exterior architectural view and tropical gardens of Talalla Beliatte Villa',
+    alt: 'Exterior architectural view and tropical gardens of Talalla Beliwatta Resort',
     replacePathHint: '/public/images/property/exterior-01.jpg',
   },
   {
@@ -459,7 +459,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     category: 'Accommodation',
     caption: 'Bright and restful guest bedroom designed for peaceful coastal stays.',
     image: '/images/property/room-01.jpg',
-    alt: 'Comfortable guest room and sleeping quarters at Talalla Beliatte Villa',
+    alt: 'Comfortable guest room and sleeping quarters at Talalla Beliwatta Resort',
     replacePathHint: '/public/images/property/room-01.jpg',
   },
   {
@@ -468,7 +468,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     category: 'Interiors',
     caption: 'Airy interior lounge spaces filled with natural daylight and warm coastal textures.',
     image: '/images/property/interior-01.jpg',
-    alt: 'Interior living and lounge space at Talalla Beliatte Villa',
+    alt: 'Interior living and lounge space at Talalla Beliwatta Resort',
     replacePathHint: '/public/images/property/interior-01.jpg',
   },
   {
@@ -477,14 +477,14 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     category: 'Gardens & Outdoors',
     caption: 'Lush tropical garden and open-air terrace surrounded by southern palms.',
     image: '/images/property/garden-01.jpg',
-    alt: 'Tropical garden and outdoor terrace at Talalla Beliatte Villa',
+    alt: 'Tropical garden and outdoor terrace at Talalla Beliwatta Resort',
     replacePathHint: '/public/images/property/garden-01.jpg',
   },
   {
     id: 'gal-guest-1',
     title: 'Southern Coast Evening',
     category: 'Guest Experiences',
-    caption: 'Relaxed twilight along the southern shoreline near Talalla and Beliatte.',
+    caption: 'Relaxed twilight along the southern shoreline near Talalla and Beliwatta.',
     image: '/images/srilanka/coastal-hero.jpg',
     alt: 'Twilight coastal scenery along the southern coast of Sri Lanka near Talalla',
   },

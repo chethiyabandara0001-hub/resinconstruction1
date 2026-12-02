@@ -130,6 +130,16 @@ export function getDefaultSiteContent(): SiteContent {
   };
 }
 
+function normalizeLegacyBrandText(text: string): string {
+  return text
+    .replace(/Talalla\s+Beliatte\s+Villa/gi, 'Talalla Beliwatta Resort')
+    .replace(/TALALLA\s+BELIATTE\s+VILLA/g, 'TALALLA BELIWATTA RESORT')
+    .replace(/Talalla\s*&\s*Beliatte/gi, 'Talalla & Beliwatta')
+    .replace(/Talalla\s*\/\s*Beliatte/gi, 'Talalla / Beliwatta')
+    .replace(/Talalla\+Beliatte\+Villa/gi, 'Talalla+Beliwatta+Resort')
+    .replace(/Talalla%20Beliatte%20Villa/gi, 'Talalla%20Beliwatta%20Resort');
+}
+
 export function sanitizeSiteContent(
   raw: Partial<SiteContent> | null | undefined
 ): SiteContent {
@@ -138,14 +148,25 @@ export function sanitizeSiteContent(
     return defaults;
   }
 
+  const rawBrand = raw.brand;
+  const normalizedName =
+    typeof rawBrand?.name === 'string' && rawBrand.name.trim()
+      ? normalizeLegacyBrandText(rawBrand.name)
+      : defaults.brand.name;
+
   const brand: SiteBrandConfig = {
     ...defaults.brand,
-    ...(raw.brand || {}),
-    alternativeMessaging: Array.isArray(raw.brand?.alternativeMessaging)
-      ? raw.brand.alternativeMessaging.slice(0, 10)
+    ...(rawBrand || {}),
+    name: normalizedName,
+    footerDescription:
+      typeof rawBrand?.footerDescription === 'string' && rawBrand.footerDescription.trim()
+        ? normalizeLegacyBrandText(rawBrand.footerDescription)
+        : defaults.brand.footerDescription,
+    alternativeMessaging: Array.isArray(rawBrand?.alternativeMessaging)
+      ? rawBrand.alternativeMessaging.slice(0, 10)
       : defaults.brand.alternativeMessaging,
     hero: (() => {
-      const rawHero = raw.brand?.hero;
+      const rawHero = rawBrand?.hero;
       const cleanedImages = Array.isArray(rawHero?.heroImages)
         ? rawHero.heroImages
             .filter((img): img is string => typeof img === 'string')
@@ -162,50 +183,77 @@ export function sanitizeSiteContent(
       return {
         ...defaults.brand.hero,
         ...(rawHero || {}),
+        eyebrow:
+          typeof rawHero?.eyebrow === 'string' && rawHero.eyebrow.trim()
+            ? normalizeLegacyBrandText(rawHero.eyebrow)
+            : defaults.brand.hero.eyebrow,
         heroImages: resolvedImages,
         heroImage: resolvedImages[0] ?? defaults.brand.hero.heroImage,
       };
     })(),
     intro: {
       ...defaults.brand.intro,
-      ...(raw.brand?.intro || {}),
+      ...(rawBrand?.intro || {}),
+      description:
+        typeof rawBrand?.intro?.description === 'string' && rawBrand.intro.description.trim()
+          ? normalizeLegacyBrandText(rawBrand.intro.description)
+          : defaults.brand.intro.description,
     },
     about: {
       ...defaults.brand.about,
-      ...(raw.brand?.about || {}),
-      paragraphs: Array.isArray(raw.brand?.about?.paragraphs)
-        ? raw.brand.about.paragraphs.slice(0, 15)
+      ...(rawBrand?.about || {}),
+      paragraphs: Array.isArray(rawBrand?.about?.paragraphs)
+        ? rawBrand.about.paragraphs.slice(0, 15).map((p) =>
+            typeof p === 'string' ? normalizeLegacyBrandText(p) : p
+          )
         : defaults.brand.about.paragraphs,
     },
     accommodationSection: {
       ...defaults.brand.accommodationSection,
-      ...(raw.brand?.accommodationSection || {}),
+      ...(rawBrand?.accommodationSection || {}),
     },
     facilitiesSection: {
       ...defaults.brand.facilitiesSection,
-      ...(raw.brand?.facilitiesSection || {}),
+      ...(rawBrand?.facilitiesSection || {}),
     },
     experiencesSection: {
       ...defaults.brand.experiencesSection,
-      ...(raw.brand?.experiencesSection || {}),
+      ...(rawBrand?.experiencesSection || {}),
     },
     gallerySection: {
       ...defaults.brand.gallerySection,
-      ...(raw.brand?.gallerySection || {}),
+      ...(rawBrand?.gallerySection || {}),
     },
     reservationsSection: {
       ...defaults.brand.reservationsSection,
-      ...(raw.brand?.reservationsSection || {}),
+      ...(rawBrand?.reservationsSection || {}),
     },
     contactSection: {
       ...defaults.brand.contactSection,
-      ...(raw.brand?.contactSection || {}),
+      ...(rawBrand?.contactSection || {}),
+      description:
+        typeof rawBrand?.contactSection?.description === 'string' &&
+        rawBrand.contactSection.description.trim()
+          ? normalizeLegacyBrandText(rawBrand.contactSection.description)
+          : defaults.brand.contactSection.description,
     },
   };
 
   const contact: PropertyContactConfig = {
     ...defaults.contact,
     ...(raw.contact || {}),
+    officialName:
+      typeof raw.contact?.officialName === 'string' && raw.contact.officialName.trim()
+        ? normalizeLegacyBrandText(raw.contact.officialName)
+        : defaults.contact.officialName,
+    locationRegion:
+      typeof raw.contact?.locationRegion === 'string' && raw.contact.locationRegion.trim()
+        ? normalizeLegacyBrandText(raw.contact.locationRegion)
+        : defaults.contact.locationRegion,
+    address:
+      typeof raw.contact?.address === 'string' && raw.contact.address.trim()
+        ? normalizeLegacyBrandText(raw.contact.address)
+        : defaults.contact.address,
     socialLinks: Array.isArray(raw.contact?.socialLinks)
       ? raw.contact.socialLinks.slice(0, 10)
       : defaults.contact.socialLinks,
@@ -215,13 +263,28 @@ export function sanitizeSiteContent(
     brand,
     contact,
     crossSectionItems: Array.isArray(raw.crossSectionItems)
-      ? raw.crossSectionItems.slice(0, 10)
+      ? raw.crossSectionItems.slice(0, 10).map((item) => ({
+          ...item,
+          title:
+            typeof item.title === 'string'
+              ? normalizeLegacyBrandText(item.title)
+              : item.title,
+        }))
       : defaults.crossSectionItems,
     floatingChannels: Array.isArray(raw.floatingChannels)
-      ? raw.floatingChannels.slice(0, 10)
+      ? raw.floatingChannels.slice(0, 10).map((ch) => ({
+          ...ch,
+          href: typeof ch.href === 'string' ? normalizeLegacyBrandText(ch.href) : ch.href,
+        }))
       : defaults.floatingChannels,
     accommodations: Array.isArray(raw.accommodations)
-      ? raw.accommodations.slice(0, 50)
+      ? raw.accommodations.slice(0, 50).map((acc) => ({
+          ...acc,
+          shortDescription:
+            typeof acc.shortDescription === 'string'
+              ? normalizeLegacyBrandText(acc.shortDescription)
+              : acc.shortDescription,
+        }))
       : defaults.accommodations,
     facilities: Array.isArray(raw.facilities)
       ? raw.facilities.slice(0, 50)
@@ -230,7 +293,17 @@ export function sanitizeSiteContent(
       ? raw.experiences.slice(0, 50)
       : defaults.experiences,
     galleryItems: Array.isArray(raw.galleryItems)
-      ? raw.galleryItems.slice(0, 100)
+      ? raw.galleryItems.slice(0, 100).map((gal) => ({
+          ...gal,
+          caption:
+            typeof gal.caption === 'string'
+              ? normalizeLegacyBrandText(gal.caption)
+              : gal.caption,
+          alt:
+            typeof gal.alt === 'string'
+              ? normalizeLegacyBrandText(gal.alt)
+              : gal.alt,
+        }))
       : defaults.galleryItems,
   };
 }

@@ -74,6 +74,28 @@ export function LegalModal({ doc, onClose }: LegalModalProps) {
                   Saved shortlist selections remain stored locally in your browser to help you
                   compare options while planning your visit to Sri Lanka&apos;s southern coastline.
                 </p>
+                <p>
+                  This website integrates Google Maps features and content; use of Google Maps
+                  features is subject to the current{' '}
+                  <a
+                    href="https://maps.google.com/help/terms_maps/?utm_campaign=gmp_mcp_codeassist_v1_aistudio"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#178563] underline"
+                  >
+                    Google Maps/Google Earth Additional Terms of Service
+                  </a>{' '}
+                  and{' '}
+                  <a
+                    href="https://policies.google.com/privacy?utm_campaign=gmp_mcp_codeassist_v1_aistudio"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#178563] underline"
+                  >
+                    Google Privacy Policy
+                  </a>
+                  .
+                </p>
               </div>
             ) : (
               <div className="space-y-4 text-[14px] text-[#415F55] leading-relaxed">

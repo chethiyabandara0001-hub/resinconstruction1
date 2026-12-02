@@ -22,6 +22,7 @@ import {
   EyeOff,
   ArrowUp,
   ArrowDown,
+  Upload,
 } from 'lucide-react';
 import {
   signInWithEmailAndPassword,
@@ -63,6 +64,7 @@ import {
   GalleryCategory,
   GalleryItem,
 } from '@/lib/propertyConfig';
+import { readDeviceImageAsFirestoreDataUrl } from '@/lib/imageUpload';
 import { useVilla } from '@/components/VillaProvider';
 
 const ADMIN_SESSION_KEY = 'talalla_admin_authenticated_v1';
@@ -96,6 +98,7 @@ export function AdminPanelView() {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [uploadingSlotId, setUploadingSlotId] = useState<string | null>(null);
 
   const setDraft = (
     updater: SiteContent | ((prev: SiteContent) => SiteContent)
@@ -177,6 +180,30 @@ export function AdminPanelView() {
     }
   };
 
+  const handleDeviceImageUpload = async (
+    slotId: string,
+    file: File | undefined,
+    applyImage: (baseContent: SiteContent, dataUrl: string) => SiteContent,
+    successLabel: string
+  ) => {
+    if (!file) return;
+    setUploadingSlotId(slotId);
+    setErrorMessage(null);
+    try {
+      const dataUrl = await readDeviceImageAsFirestoreDataUrl(file);
+      const next = applyImage(draft, dataUrl);
+      await persistDraft(next, successLabel);
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : 'Could not upload image from device storage.'
+      );
+    } finally {
+      setUploadingSlotId(null);
+    }
+  };
+
   // --- CRUD Handlers: Accommodations ---
   const handleAddRoom = async () => {
     const idx = draft.accommodations.length + 1;
@@ -210,21 +237,6 @@ export function AdminPanelView() {
   };
 
   // --- CRUD Handlers: Gallery ---
-  const handleAddGalleryPhoto = async () => {
-    const newPhoto: GalleryItem = {
-      id: `gal-${Date.now()}`,
-      title: 'New Coastal Villa Photograph',
-      category: 'Property',
-      caption: 'Peaceful coastal architecture and tropical garden surroundings.',
-      image: '/images/property/exterior-01.jpg',
-      alt: 'Talalla Beliatte Villa coastal photograph',
-    };
-    const next = addGalleryItem(draft, newPhoto);
-    await persistDraft(
-      next,
-      'Added new gallery photograph and saved to Firestore.'
-    );
-  };
 
   const handleDeleteGalleryPhoto = async (item: GalleryItem) => {
     const next = removeGalleryItem(draft, item.id);
@@ -335,24 +347,20 @@ export function AdminPanelView() {
   };
 
   // --- CRUD Handlers: Hero Background Images ---
-  const HERO_PRESET_IMAGES = [
-    '/images/srilanka/coastal-hero.jpg',
-    '/images/srilanka/talalla-beach.jpg',
-    '/images/srilanka/hiriketiya-beach.jpg',
-    '/images/srilanka/dickwella-coast.jpg',
-    '/images/srilanka/dondra-lighthouse.jpg',
-    '/images/property/exterior-01.jpg',
-  ];
 
   const resolvedHeroImages =
     draft.brand.hero.heroImages && draft.brand.hero.heroImages.length > 0
       ? draft.brand.hero.heroImages
       : [draft.brand.hero.heroImage || '/images/srilanka/coastal-hero.jpg'];
 
-  const handleAddHeroImage = () => {
-    const nextPreset =
-      HERO_PRESET_IMAGES[resolvedHeroImages.length % HERO_PRESET_IMAGES.length];
-    setDraft((prev) => addHeroImage(prev, nextPreset));
+  const handleAddHeroImageFromDevice = async (file: File | undefined) => {
+    if (!file) return;
+    await handleDeviceImageUpload(
+      'hero-new',
+      file,
+      (prev, dataUrl) => addHeroImage(prev, dataUrl),
+      'Uploaded new hero image from device to Firestore and synced live.'
+    );
   };
 
   const handleRemoveHeroImage = async (index: number) => {
@@ -361,8 +369,9 @@ export function AdminPanelView() {
     await persistDraft(next, 'Removed hero image and updated Firestore.');
   };
 
-  const handleMoveHeroImage = (fromIndex: number, toIndex: number) => {
-    setDraft((prev) => moveHeroImage(prev, fromIndex, toIndex));
+  const handleMoveHeroImage = async (fromIndex: number, toIndex: number) => {
+    const next = moveHeroImage(draft, fromIndex, toIndex);
+    await persistDraft(next, 'Reordered hero images and synced to Firestore.');
   };
 
   const labelClass = 'block text-[12px] font-semibold text-[#26352E] mb-1.5';
@@ -805,21 +814,60 @@ export function AdminPanelView() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                       <label className={labelClass}>
-                        Photograph URL (Local path or https://...)
+                        Room Photograph (Upload from Device Storage to Firestore)
                       </label>
-                      <input
-                        type="text"
-                        value={room.photoUrl ?? ''}
-                        onChange={(e) =>
-                          setDraft((prev) =>
-                            updateAccommodation(prev, room.id, {
-                              photoUrl: e.target.value || null,
-                            })
-                          )
-                        }
-                        placeholder="/images/property/room-01.jpg"
-                        className={inputClass}
-                      />
+                      <div className="flex items-center gap-3 p-2.5 rounded-xl border border-[#E6E9E2] bg-[#FAFAF7]">
+                        <div className="w-20 h-14 rounded-lg overflow-hidden border border-[#E6E9E2] bg-[#EDF6F2] shrink-0 relative">
+                          {room.photoUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={room.photoUrl}
+                              alt={`${room.name} preview`}
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover"
+                            />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-[10px] text-[#747D76]">
+                              No image
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0 flex flex-col gap-1">
+                          <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#52745C] hover:bg-[#43614C] text-white text-[12px] font-medium transition-colors cursor-pointer w-fit">
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>
+                              {uploadingSlotId === `room-${room.id}`
+                                ? 'Uploading to Firestore...'
+                                : 'Upload Image from Device'}
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              disabled={uploadingSlotId === `room-${room.id}`}
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                e.target.value = '';
+                                void handleDeviceImageUpload(
+                                  `room-${room.id}`,
+                                  file,
+                                  (prev, dataUrl) =>
+                                    updateAccommodation(prev, room.id, {
+                                      photoUrl: dataUrl,
+                                      isPlaceholder: false,
+                                    }),
+                                  `Uploaded device image for "${room.name}" to Firestore and synced live.`
+                                );
+                              }}
+                              className="sr-only"
+                            />
+                          </label>
+                          <span className="text-[11px] text-[#5A655E] truncate">
+                            {room.photoUrl?.startsWith('data:image/')
+                              ? 'Synced in Firestore (Device Image)'
+                              : 'Synced in Firestore'}
+                          </span>
+                        </div>
+                      </div>
                     </div>
                     <div>
                       <label className={labelClass}>
@@ -937,17 +985,48 @@ export function AdminPanelView() {
                   Manage Gallery Photographs ({draft.galleryItems.length})
                 </h2>
                 <p className="text-[14px] text-[#5A655E]">
-                  Add new gallery images, change categories and captions, or delete photos.
+                  Upload gallery photographs directly from your device storage to Firestore to serve on the live site.
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={handleAddGalleryPhoto}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#52745C] hover:bg-[#43614C] text-white text-[13px] font-medium transition-colors cursor-pointer w-fit"
-              >
-                <Plus className="w-4 h-4" />
-                Add Gallery Photo
-              </button>
+              <div className="flex flex-wrap items-center gap-2.5">
+                <label className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#52745C] hover:bg-[#43614C] text-white text-[13px] font-medium transition-colors cursor-pointer w-fit">
+                  <Upload className="w-4 h-4" />
+                  <span>
+                    {uploadingSlotId === 'gallery-new'
+                      ? 'Uploading to Firestore...'
+                      : 'Upload New Gallery Photo from Device'}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={uploadingSlotId === 'gallery-new'}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      if (!file) return;
+                      const cleanTitle =
+                        file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ') ||
+                        'New Coastal Resort Photograph';
+                      void handleDeviceImageUpload(
+                        'gallery-new',
+                        file,
+                        (prev, dataUrl) =>
+                          addGalleryItem(prev, {
+                            id: `gal-${Date.now()}`,
+                            title: cleanTitle,
+                            category: 'Property',
+                            caption:
+                              'Peaceful coastal architecture and tropical garden surroundings.',
+                            image: dataUrl,
+                            alt: cleanTitle,
+                          }),
+                        `Uploaded "${cleanTitle}" from device to Firestore and synced live.`
+                      );
+                    }}
+                    className="sr-only"
+                  />
+                </label>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -1029,20 +1108,60 @@ export function AdminPanelView() {
                   </div>
 
                   <div>
-                    <label className={labelClass}>Image URL</label>
-                    <input
-                      type="text"
-                      value={item.image ?? ''}
-                      onChange={(e) =>
-                        setDraft((prev) =>
-                          updateGalleryItem(prev, item.id, {
-                            image: e.target.value || null,
-                          })
-                        )
-                      }
-                      placeholder="/images/property/exterior-01.jpg or https://..."
-                      className={inputClass}
-                    />
+                    <label className={labelClass}>
+                      Photograph (Upload from Device Storage to Firestore)
+                    </label>
+                    <div className="flex items-center gap-3 p-2.5 rounded-xl border border-[#E6E9E2] bg-[#FAFAF7]">
+                      <div className="w-24 h-16 rounded-lg overflow-hidden border border-[#E6E9E2] bg-[#EDF6F2] shrink-0 relative">
+                        {item.image ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={item.image}
+                            alt={item.alt || item.title}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center text-[10px] text-[#747D76]">
+                            No image
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0 flex flex-col gap-1">
+                        <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#52745C] hover:bg-[#43614C] text-white text-[12px] font-medium transition-colors cursor-pointer w-fit">
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>
+                            {uploadingSlotId === `gal-${item.id}`
+                              ? 'Uploading to Firestore...'
+                              : 'Upload Image from Device'}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            disabled={uploadingSlotId === `gal-${item.id}`}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              e.target.value = '';
+                              void handleDeviceImageUpload(
+                                `gal-${item.id}`,
+                                file,
+                                (prev, dataUrl) =>
+                                  updateGalleryItem(prev, item.id, {
+                                    image: dataUrl,
+                                  }),
+                                `Uploaded device image for "${item.title}" to Firestore and synced live.`
+                              );
+                            }}
+                            className="sr-only"
+                          />
+                        </label>
+                        <span className="text-[11px] text-[#5A655E] truncate">
+                          {item.image?.startsWith('data:image/')
+                            ? 'Synced in Firestore (Device Image)'
+                            : 'Synced in Firestore'}
+                        </span>
+                      </div>
+                    </div>
                   </div>
 
                   <div>
@@ -1155,19 +1274,56 @@ export function AdminPanelView() {
                       />
                     </div>
                     <div>
-                      <label className={labelClass}>Image URL</label>
-                      <input
-                        type="text"
-                        value={exp.image}
-                        onChange={(e) =>
-                          setDraft((prev) =>
-                            updateExperience(prev, exp.id, {
-                              image: e.target.value,
-                            })
-                          )
-                        }
-                        className={inputClass}
-                      />
+                      <label className={labelClass}>
+                        Destination Photograph (Upload from Device Storage)
+                      </label>
+                      <div className="flex items-center gap-3 p-2.5 rounded-xl border border-[#E6E9E2] bg-[#FAFAF7]">
+                        <div className="w-16 h-12 rounded-lg overflow-hidden border border-[#E6E9E2] bg-[#EDF6F2] shrink-0 relative">
+                          {exp.image ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={exp.image}
+                              alt={exp.alt || exp.name}
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover"
+                            />
+                          ) : null}
+                        </div>
+                        <div className="flex-1 min-w-0 flex flex-col gap-1">
+                          <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#52745C] hover:bg-[#43614C] text-white text-[12px] font-medium transition-colors cursor-pointer w-fit">
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>
+                              {uploadingSlotId === `exp-${exp.id}`
+                                ? 'Uploading...'
+                                : 'Upload from Device'}
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              disabled={uploadingSlotId === `exp-${exp.id}`}
+                              onChange={(e) => {
+                                const file = e.target.files?.[0];
+                                e.target.value = '';
+                                void handleDeviceImageUpload(
+                                  `exp-${exp.id}`,
+                                  file,
+                                  (prev, dataUrl) =>
+                                    updateExperience(prev, exp.id, {
+                                      image: dataUrl,
+                                    }),
+                                  `Uploaded device image for "${exp.name}" to Firestore and synced live.`
+                                );
+                              }}
+                              className="sr-only"
+                            />
+                          </label>
+                          <span className="text-[11px] text-[#5A655E] truncate">
+                            {exp.image?.startsWith('data:image/')
+                              ? 'Synced in Firestore (Device Image)'
+                              : 'Synced in Firestore'}
+                          </span>
+                        </div>
+                      </div>
                     </div>
                   </div>
 
@@ -1466,18 +1622,36 @@ export function AdminPanelView() {
                       Hero Background Images ({resolvedHeroImages.length} / 12)
                     </h3>
                     <p className="text-[13px] text-[#5A655E]">
-                      Add multiple images to display a smooth automatic crossfade slideshow in the full-screen hero section.
+                      Upload images from your device storage to Firestore to serve in the full-screen hero slideshow.
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    disabled={resolvedHeroImages.length >= 12}
-                    onClick={handleAddHeroImage}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#52745C] hover:bg-[#43614C] disabled:opacity-50 text-white text-[13px] font-medium cursor-pointer w-fit"
+                  <label
+                    className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#52745C] hover:bg-[#43614C] text-white text-[13px] font-medium transition-colors w-fit ${
+                      resolvedHeroImages.length >= 12 || uploadingSlotId === 'hero-new'
+                        ? 'opacity-50 pointer-events-none'
+                        : 'cursor-pointer'
+                    }`}
                   >
-                    <Plus className="w-4 h-4" />
-                    Add Hero Image
-                  </button>
+                    <Upload className="w-4 h-4" />
+                    <span>
+                      {uploadingSlotId === 'hero-new'
+                        ? 'Uploading to Firestore...'
+                        : 'Upload New Hero Image from Device'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={
+                        resolvedHeroImages.length >= 12 || uploadingSlotId === 'hero-new'
+                      }
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        void handleAddHeroImageFromDevice(file);
+                      }}
+                      className="sr-only"
+                    />
+                  </label>
                 </div>
 
                 <div className="space-y-3">
@@ -1503,34 +1677,53 @@ export function AdminPanelView() {
                       </div>
 
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 mb-1">
-                          <label className="text-[12px] font-semibold text-[#26352E]">
+                        <div className="flex items-center gap-2 mb-1.5">
+                          <span className="text-[12px] font-semibold text-[#26352E]">
                             Slide #{idx + 1}
-                          </label>
+                          </span>
                           {idx === 0 && (
                             <span className="text-[11px] font-semibold text-[#52745C]">
                               Primary Cover
                             </span>
                           )}
+                          <span className="text-[11px] text-[#5A655E]">
+                            ·{' '}
+                            {imgUrl.startsWith('data:image/')
+                              ? 'Synced in Firestore (Device Image)'
+                              : 'Synced in Firestore'}
+                          </span>
                         </div>
-                        <input
-                          type="text"
-                          value={imgUrl}
-                          onChange={(e) =>
-                            setDraft((prev) =>
-                              updateHeroImage(prev, idx, e.target.value)
-                            )
-                          }
-                          placeholder="/images/srilanka/coastal-hero.jpg or https://..."
-                          className={inputClass}
-                        />
+                        <label className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white border border-[#E6E9E2] hover:border-[#52745C] text-[#26352E] text-[12px] font-medium transition-colors cursor-pointer w-fit">
+                          <Upload className="w-3.5 h-3.5 text-[#52745C]" />
+                          <span>
+                            {uploadingSlotId === `hero-${idx}`
+                              ? 'Uploading to Firestore...'
+                              : 'Replace from Device Storage'}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            disabled={uploadingSlotId === `hero-${idx}`}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              e.target.value = '';
+                              void handleDeviceImageUpload(
+                                `hero-${idx}`,
+                                file,
+                                (prev, dataUrl) => updateHeroImage(prev, idx, dataUrl),
+                                `Uploaded device image for Hero Slide #${idx + 1} to Firestore and synced live.`
+                              );
+                            }}
+                            className="sr-only"
+                          />
+                        </label>
                       </div>
 
-                      <div className="flex items-center gap-1.5 shrink-0 sm:self-end">
+                      <div className="flex items-center gap-1.5 shrink-0 sm:self-center">
                         <button
                           type="button"
                           disabled={idx === 0}
-                          onClick={() => handleMoveHeroImage(idx, idx - 1)}
+                          onClick={() => void handleMoveHeroImage(idx, idx - 1)}
                           aria-label={`Move slide ${idx + 1} up`}
                           title="Move up"
                           className="h-10 w-9 rounded-lg border border-[#E6E9E2] bg-white hover:border-[#52745C] disabled:opacity-40 text-[#26352E] inline-flex items-center justify-center transition-colors cursor-pointer"
@@ -1540,7 +1733,7 @@ export function AdminPanelView() {
                         <button
                           type="button"
                           disabled={idx === resolvedHeroImages.length - 1}
-                          onClick={() => handleMoveHeroImage(idx, idx + 1)}
+                          onClick={() => void handleMoveHeroImage(idx, idx + 1)}
                           aria-label={`Move slide ${idx + 1} down`}
                           title="Move down"
                           className="h-10 w-9 rounded-lg border border-[#E6E9E2] bg-white hover:border-[#52745C] disabled:opacity-40 text-[#26352E] inline-flex items-center justify-center transition-colors cursor-pointer"
@@ -1550,7 +1743,7 @@ export function AdminPanelView() {
                         <button
                           type="button"
                           disabled={resolvedHeroImages.length <= 1}
-                          onClick={() => handleRemoveHeroImage(idx)}
+                          onClick={() => void handleRemoveHeroImage(idx)}
                           aria-label={`Remove slide ${idx + 1}`}
                           title="Remove hero image"
                           className="h-10 px-3 rounded-lg border border-red-200 bg-white hover:bg-red-50 disabled:opacity-40 text-red-700 inline-flex items-center gap-1 text-[12px] font-medium transition-colors cursor-pointer"
@@ -1903,23 +2096,39 @@ export function AdminPanelView() {
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className={labelClass}>Logo Path</label>
-                        <input
-                          type="text"
-                          value={ch.logoSrc}
-                          onChange={(e) =>
-                            setDraft((prev) => ({
-                              ...prev,
-                              floatingChannels: prev.floatingChannels.map(
-                                (item, i) =>
-                                  i === idx
-                                    ? { ...item, logoSrc: e.target.value }
-                                    : item
-                              ),
-                            }))
-                          }
-                          className={inputClass}
-                        />
+                        <label className={labelClass}>Icon Image (Device)</label>
+                        <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#E6E9E2] hover:border-[#52745C] text-[#26352E] text-[12px] font-medium transition-colors cursor-pointer w-full justify-center">
+                          <Upload className="w-3.5 h-3.5 text-[#52745C] shrink-0" />
+                          <span className="truncate">
+                            {uploadingSlotId === `channel-${idx}`
+                              ? 'Uploading...'
+                              : 'Upload Icon'}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            disabled={uploadingSlotId === `channel-${idx}`}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              e.target.value = '';
+                              void handleDeviceImageUpload(
+                                `channel-${idx}`,
+                                file,
+                                (prev, dataUrl) => ({
+                                  ...prev,
+                                  floatingChannels: prev.floatingChannels.map(
+                                    (item, i) =>
+                                      i === idx
+                                        ? { ...item, logoSrc: dataUrl }
+                                        : item
+                                  ),
+                                }),
+                                `Uploaded device icon for "${ch.label}" to Firestore and synced live.`
+                              );
+                            }}
+                            className="sr-only"
+                          />
+                        </label>
                       </div>
                       <div>
                         <label className={labelClass}>Badge Color</label>

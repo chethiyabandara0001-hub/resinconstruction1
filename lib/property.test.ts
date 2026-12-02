@@ -36,7 +36,7 @@ import {
   moveHeroImage,
 } from './cms';
 
-test('brand identity uses exact spelling Talalla Beliatte Villa with zero legacy branding or fabricated claims', () => {
+test('brand identity uses exact spelling Talalla Beliwatta Resort with zero legacy branding or fabricated claims', () => {
   const serialized = JSON.stringify({
     PROPERTY_BRAND,
     PROPERTY_CONTACT,
@@ -48,10 +48,10 @@ test('brand identity uses exact spelling Talalla Beliatte Villa with zero legacy
     FLOATING_BOOKING_CHANNELS,
   });
 
-  assert.equal(PROPERTY_BRAND.name, 'Talalla Beliatte Villa');
-  assert.equal(PROPERTY_CONTACT.officialName, 'Talalla Beliatte Villa');
+  assert.equal(PROPERTY_BRAND.name, 'Talalla Beliwatta Resort');
+  assert.equal(PROPERTY_CONTACT.officialName, 'Talalla Beliwatta Resort');
   assert.equal(/enclavio/i.test(serialized), false);
-  assert.equal(/beliwatte/i.test(serialized), false);
+  assert.equal(/beliatte/i.test(serialized), false);
 
   // Never claim unverified pool, restaurant, spa, air conditioning, or breakfast in facilities
   const facilityNames = FACILITIES.map((f) => f.name.toLowerCase()).join(' ');
@@ -138,7 +138,7 @@ test('booking inquiry validation rejects past dates, invalid checkout dates, and
     },
     validStay.nights
   );
-  assert.ok(summary.includes('Talalla Beliatte Villa'));
+  assert.ok(summary.includes('Talalla Beliwatta Resort'));
   assert.ok(summary.includes('4 nights'));
 });
 
@@ -171,7 +171,7 @@ test('gallery filtering and shortlist toggling work deterministically', () => {
 test('LodgingBusiness structured data omits fabricated reviews, ratings, and prices', () => {
   const jsonLd = buildLodgingBusinessJsonLd();
   assert.equal(jsonLd['@type'], 'LodgingBusiness');
-  assert.equal(jsonLd.name, 'Talalla Beliatte Villa');
+  assert.equal(jsonLd.name, 'Talalla Beliwatta Resort');
   assert.equal('aggregateRating' in jsonLd, false);
   assert.equal('review' in jsonLd, false);
   assert.equal('priceRange' in jsonLd, false);
@@ -221,7 +221,7 @@ test('admin panel credentials and Firestore CMS CRUD operations add, update, and
     id: 'gal-test-99',
     title: 'Sunset Terrace View',
     category: 'Property',
-    caption: 'Golden hour at Talalla Beliatte Villa.',
+    caption: 'Golden hour at Talalla Beliwatta Resort.',
     image: '/images/property/exterior-01.jpg',
     alt: 'Sunset terrace',
   });
@@ -230,7 +230,16 @@ test('admin panel credentials and Firestore CMS CRUD operations add, update, and
   assert.equal(content.galleryItems.length, initialGalleryCount);
 
   const sanitized = sanitizeSiteContent(null);
-  assert.equal(sanitized.brand.name, 'Talalla Beliatte Villa');
+  assert.equal(sanitized.brand.name, 'Talalla Beliwatta Resort');
+
+  // Legacy Firestore documents containing Talalla Beliatte Villa are automatically normalized
+  const legacyDocSanitized = sanitizeSiteContent({
+    brand: {
+      ...content.brand,
+      name: 'Talalla Beliatte Villa',
+    },
+  });
+  assert.equal(legacyDocSanitized.brand.name, 'Talalla Beliwatta Resort');
 });
 
 test('multi-image hero CMS helpers add, update, reorder, remove, and stay compatible with legacy single heroImage docs', () => {
@@ -270,5 +279,13 @@ test('multi-image hero CMS helpers add, update, reorder, remove, and stay compat
     legacySanitized.brand.hero.heroImage,
     '/images/srilanka/dickwella-coast.jpg'
   );
+
+  // Device-uploaded Firestore data:image/... URLs are preserved and validated for UI syncing
+  const sampleDataUrl =
+    'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=';
+  const withDeviceHero = addHeroImage(content, sampleDataUrl);
+  const sanitizedDevice = sanitizeSiteContent(withDeviceHero);
+  assert.ok(sanitizedDevice.brand.hero.heroImages.includes(sampleDataUrl));
 });
+
 

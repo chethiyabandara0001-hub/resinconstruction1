@@ -3,9 +3,9 @@ import { ContactPageView } from '@/components/ContactPageView';
 import { buildPageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Contact & Reservations | Talalla Beliatte Villa',
+  title: 'Contact & Reservations | Talalla Beliwatta Resort',
   description:
-    'Enquire about room availability, preferred dates, and reservations at Talalla Beliatte Villa in Talalla / Beliatte, Southern Province, Sri Lanka.',
+    'Enquire about room availability, preferred dates, and reservations at Talalla Beliwatta Resort in Talalla / Beliwatta, Southern Province, Sri Lanka.',
   path: '/contact',
 });
 

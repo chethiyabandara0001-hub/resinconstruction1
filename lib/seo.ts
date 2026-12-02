@@ -6,7 +6,7 @@ export function getBaseUrl(): string {
   if (envUrl && envUrl.startsWith('http')) {
     return envUrl.replace(/\/+$/, '');
   }
-  return 'https://talallabeliattevilla.com';
+  return 'https://talallabeliwattaresort.com';
 }
 
 export function buildPageMetadata(options: {
@@ -57,12 +57,12 @@ export function buildLodgingBusinessJsonLd() {
     '@type': 'LodgingBusiness',
     name: PROPERTY_BRAND.name,
     description:
-      "Discover Talalla Beliatte Villa in Sri Lanka's southern coastal region. Explore our accommodation, nearby beaches and enjoy a relaxing getaway.",
+      "Discover Talalla Beliwatta Resort in Sri Lanka's southern coastal region. Explore our accommodation, nearby beaches and enjoy a relaxing getaway.",
     url: baseUrl,
     image: `${baseUrl}${PROPERTY_BRAND.hero.heroImage}`,
     address: {
       '@type': 'PostalAddress',
-      addressLocality: 'Talalla / Beliatte',
+      addressLocality: 'Talalla / Beliwatta',
       addressRegion: 'Southern Province',
       addressCountry: 'LK',
       ...(PROPERTY_CONTACT.addressVerified

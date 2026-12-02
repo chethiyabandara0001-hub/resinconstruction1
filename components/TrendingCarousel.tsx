@@ -109,7 +109,7 @@ export function TrendingCarousel() {
     (ch) => ch.id === 'booking'
   ) ?? {
     label: 'Booking.com',
-    href: 'https://www.booking.com/searchresults.html?ss=Talalla+Beliatte+Villa+Sri+Lanka',
+    href: 'https://www.booking.com/searchresults.html?ss=Talalla+Beliwatta+Resort+Sri+Lanka',
     logoSrc: '/images/logos/booking.svg',
     badgeColor: '#003580',
   };

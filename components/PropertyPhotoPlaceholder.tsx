@@ -12,7 +12,7 @@ interface PropertyPhotoPlaceholderProps {
 export function PropertyPhotoPlaceholder({
   label,
   replaceHint,
-  subtitle = 'Actual photograph of Talalla Beliatte Villa pending owner upload',
+  subtitle = 'Actual photograph of Talalla Beliwatta Resort pending owner upload',
   compact = false,
   className = '',
 }: PropertyPhotoPlaceholderProps) {

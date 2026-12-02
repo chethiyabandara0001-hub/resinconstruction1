@@ -4,9 +4,9 @@ import { AdminPanelView } from '@/components/AdminPanelView';
 import { buildPageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Admin CMS Panel | Talalla Beliatte Villa',
+  title: 'Admin CMS Panel | Talalla Beliwatta Resort',
   description:
-    'Manage live accommodations, gallery photos, experiences, facilities, and site content for Talalla Beliatte Villa via Firebase Firestore.',
+    'Manage live accommodations, gallery photos, experiences, facilities, and site content for Talalla Beliwatta Resort via Firebase Firestore.',
   path: '/admin',
 });
 

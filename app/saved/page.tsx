@@ -3,9 +3,9 @@ import { SavedShortlistView } from '@/components/SavedShortlistView';
 import { buildPageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Saved Shortlist | Talalla Beliatte Villa',
+  title: 'Saved Shortlist | Talalla Beliwatta Resort',
   description:
-    'Review your saved accommodation options and southern Sri Lanka coastal attractions while planning your stay at Talalla Beliatte Villa.',
+    'Review your saved accommodation options and southern Sri Lanka coastal attractions while planning your stay at Talalla Beliwatta Resort.',
   path: '/saved',
 });
 

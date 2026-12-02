@@ -179,7 +179,7 @@ export function ContactPageView() {
                     className="inline-flex items-center gap-2 text-[14px] font-semibold text-[#178563] hover:text-[#116B4F] transition-colors"
                   >
                     <ExternalLink className="w-4 h-4" />
-                    Open Talalla / Beliatte Region in Google Maps
+                    Open Talalla / Beliwatta Region in Google Maps
                   </a>
                 </div>
               </div>
@@ -189,7 +189,7 @@ export function ContactPageView() {
                   Planning Your Visit
                 </p>
                 <p className="text-[14px] text-[#415F55] leading-[1.75]">
-                  Talalla Beliatte Villa is located in the Talalla / Beliatte area of Sri
+                  {PROPERTY_BRAND.name} is located in the Talalla / Beliwatta area of Sri
                   Lanka&apos;s Southern Province. Exact street directions and arrival instructions
                   are confirmed directly upon reservation enquiry.
                 </p>

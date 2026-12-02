@@ -19,9 +19,9 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Talalla Beliatte Villa | Coastal Stay in Sri Lanka',
+  title: 'Talalla Beliwatta Resort | Coastal Stay in Sri Lanka',
   description:
-    "Discover Talalla Beliatte Villa in Sri Lanka's southern coastal region. Explore our accommodation, nearby beaches and enjoy a relaxing getaway.",
+    "Discover Talalla Beliwatta Resort in Sri Lanka's southern coastal region. Explore our accommodation, nearby beaches and enjoy a relaxing getaway.",
   path: '/',
 });
 

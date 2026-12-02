@@ -3,9 +3,9 @@ import { AccommodationPageView } from '@/components/AccommodationPageView';
 import { buildPageMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Accommodation | Talalla Beliatte Villa',
+  title: 'Accommodation | Talalla Beliwatta Resort',
   description:
-    'Explore accommodation options, thoughtfully provided facilities, and booking enquiries at Talalla Beliatte Villa in southern Sri Lanka.',
+    'Explore accommodation options, thoughtfully provided facilities, and booking enquiries at Talalla Beliwatta Resort in southern Sri Lanka.',
   path: '/accommodation',
 });
 

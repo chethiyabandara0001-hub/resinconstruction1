@@ -8,14 +8,7 @@ import { Navbar } from '@/components/Navbar';
 import { useVilla } from '@/components/VillaProvider';
 import { getGsap, GSAP_EASE, smoothScrollTo } from '@/lib/gsap';
 
-function isValidImageSrc(src: string): boolean {
-  const trimmed = src.trim();
-  return (
-    trimmed.startsWith('/') ||
-    trimmed.startsWith('https://') ||
-    trimmed.startsWith('http://')
-  );
-}
+import { isValidCmsImageSrc } from '@/lib/imageUpload';
 
 export function HomeHero() {
   const { siteContent } = useVilla();
@@ -26,9 +19,9 @@ export function HomeHero() {
     const rawList = Array.isArray(PROPERTY_BRAND.hero.heroImages)
       ? PROPERTY_BRAND.hero.heroImages
       : [];
-    const valid = rawList.map((url) => url.trim()).filter(isValidImageSrc);
+    const valid = rawList.map((url) => url.trim()).filter(isValidCmsImageSrc);
     if (valid.length > 0) return valid;
-    if (PROPERTY_BRAND.hero.heroImage && isValidImageSrc(PROPERTY_BRAND.hero.heroImage)) {
+    if (PROPERTY_BRAND.hero.heroImage && isValidCmsImageSrc(PROPERTY_BRAND.hero.heroImage)) {
       return [PROPERTY_BRAND.hero.heroImage.trim()];
     }
     return ['/images/srilanka/coastal-hero.jpg'];
@@ -148,7 +141,7 @@ export function HomeHero() {
 
       {/* Centered Hero Copy & CTAs */}
       <section
-        aria-label="Talalla Beliatte Villa coastal hero view"
+        aria-label="Talalla Beliwatta Resort coastal hero view"
         className="relative z-10 flex-1 flex flex-col items-center justify-between px-6 pt-10 pb-16 sm:pb-20"
       >
         <div className="flex-1 flex flex-col items-center justify-center text-center max-w-[820px] mx-auto">

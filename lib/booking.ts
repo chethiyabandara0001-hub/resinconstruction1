@@ -106,7 +106,7 @@ export function validateBookingInquiry(
 
 export function formatInquirySummary(input: BookingInquiryInput, nights: number | null): string {
   const lines = [
-    'Enquiry for Talalla Beliatte Villa',
+    'Enquiry for Talalla Beliwatta Resort',
     `Guest Name: ${input.fullName.trim()}`,
     `Email: ${input.email.trim()}`,
     `Contact Number: ${input.contactNumber.trim()}`,
