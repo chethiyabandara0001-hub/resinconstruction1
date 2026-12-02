@@ -500,7 +500,7 @@ export function AdminPanelView() {
                 autoComplete="username"
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
-                placeholder="merlinfiverr0@gmail.com"
+                placeholder="talallabeliwattaresort@gmail.com"
                 className={inputClass}
               />
             </div>
@@ -654,7 +654,7 @@ export function AdminPanelView() {
               /
             </span>
             <span className="text-[13px] font-medium text-[#52745C] truncate">
-              Firestore Admin CMS ({ADMIN_EMAIL})
+              Firestore Admin CMS ({emailInput.trim() || ADMIN_EMAIL})
             </span>
           </div>
 

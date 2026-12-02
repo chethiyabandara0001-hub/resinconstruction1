@@ -31,6 +31,7 @@ service cloud.firestore {
           request.auth.token.email_verified == true &&
           (
             request.auth.token.email == 'merlinfiverr0@gmail.com' ||
+            request.auth.token.email == 'talallabeliwattaresort@gmail.com' ||
             request.auth.token.email == 'chethiyabandara0001@gmail.com'
           )
         )
@@ -40,7 +41,10 @@ service cloud.firestore {
     function hasValidAdminPanelCredentials(data) {
       return data.adminEmail is string &&
         data.adminEmail.size() <= 120 &&
-        data.adminEmail == 'merlinfiverr0@gmail.com' &&
+        (
+          data.adminEmail == 'merlinfiverr0@gmail.com' ||
+          data.adminEmail == 'talallabeliwattaresort@gmail.com'
+        ) &&
         data.adminAccessKey is string &&
         data.adminAccessKey.size() <= 128 &&
         data.adminAccessKey == 'g2jabB80';

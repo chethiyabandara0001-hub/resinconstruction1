@@ -16,12 +16,17 @@ import {
   PropertyContactConfig,
 } from './propertyConfig';
 
-export const ADMIN_EMAIL = 'merlinfiverr0@gmail.com';
+export const ADMIN_EMAIL = 'talallabeliwattaresort@gmail.com';
+export const ADMIN_EMAILS = [
+  'talallabeliwattaresort@gmail.com',
+  'merlinfiverr0@gmail.com',
+] as const;
 export const ADMIN_PASSWORD = 'g2jabB80';
 
 export function verifyAdminCredentials(email: string, password: string): boolean {
+  const normalized = email.trim().toLowerCase();
   return (
-    email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase() &&
+    ADMIN_EMAILS.some((allowed) => allowed.toLowerCase() === normalized) &&
     password === ADMIN_PASSWORD
   );
 }
