@@ -139,6 +139,14 @@ export const PROPERTY_BRAND = {
     description:
       "Have questions about accommodation or planning your visit? We'd love to hear from you. Contact us and let us help make your stay at Talalla Beliwatta Resort enjoyable.",
   },
+  sectionImages: {
+    homeStoryImage: '/images/property/exterior-01.jpg',
+    homeAccommodationImage: '/images/property/room-01.jpg',
+    homeExperiencesImage: '/images/srilanka/hiriketiya-beach.jpg',
+    homeContactImage: '/images/srilanka/dondra-lighthouse.jpg',
+    aboutStoryImage: '/images/property/exterior-01.jpg',
+    aboutCoastlineImage: '/images/srilanka/talalla-beach.jpg',
+  },
   footerDescription:
     "Talalla Beliwatta Resort welcomes travellers seeking a relaxing stay along Sri Lanka's southern coastline. Discover beautiful surroundings, enjoy a comfortable getaway and create lasting memories.",
 } as const;

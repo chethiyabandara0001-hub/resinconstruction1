@@ -76,6 +76,14 @@ export interface SiteBrandConfig {
     heading: string;
     description: string;
   };
+  sectionImages: {
+    homeStoryImage: string;
+    homeAccommodationImage: string;
+    homeExperiencesImage: string;
+    homeContactImage: string;
+    aboutStoryImage: string;
+    aboutCoastlineImage: string;
+  };
   footerDescription: string;
 }
 
@@ -112,6 +120,7 @@ export function getDefaultSiteContent(): SiteContent {
       gallerySection: { ...PROPERTY_BRAND.gallerySection },
       reservationsSection: { ...PROPERTY_BRAND.reservationsSection },
       contactSection: { ...PROPERTY_BRAND.contactSection },
+      sectionImages: { ...PROPERTY_BRAND.sectionImages },
       footerDescription: PROPERTY_BRAND.footerDescription,
     },
     contact: {
@@ -236,6 +245,38 @@ export function sanitizeSiteContent(
         rawBrand.contactSection.description.trim()
           ? normalizeLegacyBrandText(rawBrand.contactSection.description)
           : defaults.brand.contactSection.description,
+    },
+    sectionImages: {
+      homeStoryImage:
+        typeof rawBrand?.sectionImages?.homeStoryImage === 'string' &&
+        rawBrand.sectionImages.homeStoryImage.trim()
+          ? rawBrand.sectionImages.homeStoryImage.trim()
+          : defaults.brand.sectionImages.homeStoryImage,
+      homeAccommodationImage:
+        typeof rawBrand?.sectionImages?.homeAccommodationImage === 'string' &&
+        rawBrand.sectionImages.homeAccommodationImage.trim()
+          ? rawBrand.sectionImages.homeAccommodationImage.trim()
+          : defaults.brand.sectionImages.homeAccommodationImage,
+      homeExperiencesImage:
+        typeof rawBrand?.sectionImages?.homeExperiencesImage === 'string' &&
+        rawBrand.sectionImages.homeExperiencesImage.trim()
+          ? rawBrand.sectionImages.homeExperiencesImage.trim()
+          : defaults.brand.sectionImages.homeExperiencesImage,
+      homeContactImage:
+        typeof rawBrand?.sectionImages?.homeContactImage === 'string' &&
+        rawBrand.sectionImages.homeContactImage.trim()
+          ? rawBrand.sectionImages.homeContactImage.trim()
+          : defaults.brand.sectionImages.homeContactImage,
+      aboutStoryImage:
+        typeof rawBrand?.sectionImages?.aboutStoryImage === 'string' &&
+        rawBrand.sectionImages.aboutStoryImage.trim()
+          ? rawBrand.sectionImages.aboutStoryImage.trim()
+          : defaults.brand.sectionImages.aboutStoryImage,
+      aboutCoastlineImage:
+        typeof rawBrand?.sectionImages?.aboutCoastlineImage === 'string' &&
+        rawBrand.sectionImages.aboutCoastlineImage.trim()
+          ? rawBrand.sectionImages.aboutCoastlineImage.trim()
+          : defaults.brand.sectionImages.aboutCoastlineImage,
     },
   };
 
@@ -561,3 +602,21 @@ export function moveHeroImage(
     },
   };
 }
+
+export function updateSectionImage(
+  content: SiteContent,
+  key: keyof SiteBrandConfig['sectionImages'],
+  imageUrl: string
+): SiteContent {
+  return {
+    ...content,
+    brand: {
+      ...content.brand,
+      sectionImages: {
+        ...content.brand.sectionImages,
+        [key]: imageUrl,
+      },
+    },
+  };
+}
+

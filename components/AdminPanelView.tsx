@@ -23,6 +23,7 @@ import {
   ArrowUp,
   ArrowDown,
   Upload,
+  Layers,
 } from 'lucide-react';
 import {
   signInWithEmailAndPassword,
@@ -53,6 +54,8 @@ import {
   updateHeroImage,
   removeHeroImage,
   moveHeroImage,
+  updateSectionImage,
+  SiteBrandConfig,
 } from '@/lib/cms';
 import {
   AccommodationSlot,
@@ -70,6 +73,7 @@ import { useVilla } from '@/components/VillaProvider';
 const ADMIN_SESSION_KEY = 'talalla_admin_authenticated_v1';
 
 type AdminTab =
+  | 'page-images'
   | 'accommodations'
   | 'gallery'
   | 'experiences'
@@ -92,7 +96,7 @@ export function AdminPanelView() {
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<AdminTab>('accommodations');
+  const [activeTab, setActiveTab] = useState<AdminTab>('page-images');
   const [draftOverride, setDraftOverride] = useState<SiteContent | null>(null);
   const draft = draftOverride ?? siteContent;
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -497,6 +501,11 @@ export function AdminPanelView() {
     icon: React.ComponentType<{ className?: string }>;
   }> = [
     {
+      id: 'page-images',
+      label: 'All Site Images (By Page & Section)',
+      icon: Layers,
+    },
+    {
       id: 'accommodations',
       label: 'Accommodations',
       count: draft.accommodations.length,
@@ -530,6 +539,58 @@ export function AdminPanelView() {
       label: 'Contact & Floating Links',
       count: draft.floatingChannels.length,
       icon: Phone,
+    },
+  ];
+
+  const HOME_SECTION_IMAGE_SLOTS: Array<{
+    key: keyof SiteBrandConfig['sectionImages'];
+    sectionBadge: string;
+    title: string;
+    description: string;
+  }> = [
+    {
+      key: 'homeStoryImage',
+      sectionBadge: 'Home Page · Row 1 ("Our Story")',
+      title: 'Our Story Section Photo',
+      description: 'Left feature photograph next to "More Than Just a Place to Stay" on the Home page.',
+    },
+    {
+      key: 'homeAccommodationImage',
+      sectionBadge: 'Home Page · Row 2 ("Stay With Us")',
+      title: 'Stay With Us Section Photo',
+      description: 'Right feature photograph next to "Find Your Space to Unwind" on the Home page.',
+    },
+    {
+      key: 'homeExperiencesImage',
+      sectionBadge: 'Home Page · Row 3 ("Explore The South")',
+      title: 'Explore The South Section Photo',
+      description: 'Left feature photograph next to "Discover the Beauty Beyond Your Stay" on the Home page.',
+    },
+    {
+      key: 'homeContactImage',
+      sectionBadge: 'Home Page · Contact Preview ("Let\'s Plan Your Stay")',
+      title: 'Contact & Reservations Split Photo',
+      description: 'Right feature photograph next to "Let\'s Plan Your Stay" above the satellite map.',
+    },
+  ];
+
+  const ABOUT_PAGE_IMAGE_SLOTS: Array<{
+    key: keyof SiteBrandConfig['sectionImages'];
+    sectionBadge: string;
+    title: string;
+    description: string;
+  }> = [
+    {
+      key: 'aboutStoryImage',
+      sectionBadge: 'About Page · Section 1 ("Our Story Split")',
+      title: 'About Page Exterior & Story Photo',
+      description: 'Primary feature photograph on the left of the About page story section.',
+    },
+    {
+      key: 'aboutCoastlineImage',
+      sectionBadge: 'About Page · Section 2 ("The Southern Coastline")',
+      title: 'About Page Southern Coastline Photo',
+      description: 'Bottom right landscape photograph next to "The Southern Coastline" on the About page.',
     },
   ];
 
@@ -699,6 +760,690 @@ export function AdminPanelView() {
             );
           })}
         </div>
+
+        {/* TAB 0: ALL SITE IMAGES ORGANIZED BY PAGE & SECTION */}
+        {activeTab === 'page-images' && (
+          <section className="space-y-8">
+            <div className="bg-white border border-[#E6E9E2] rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <p className="text-[12px] font-semibold tracking-[0.06em] uppercase text-[#52745C]">
+                  Complete Visual Image Manager · Device Storage to Firestore
+                </p>
+                <h2 className="font-display font-semibold text-[23px] text-[#26352E] mt-0.5">
+                  Manage Every Single Image by Page &amp; Section
+                </h2>
+                <p className="text-[14px] text-[#5A655E] mt-1">
+                  Every image across the Home Page, About Page, Accommodation Page, Gallery Page, Experiences Page, and Booking Icons is organized below by its exact section. Select any file from your device storage to save it to Firestore and serve it immediately on the live site.
+                </p>
+              </div>
+            </div>
+
+            {/* 1. HOME PAGE — SECTION 1: FULL-SCREEN HERO SLIDESHOW */}
+            <div className="bg-white border border-[#E6E9E2] rounded-2xl p-6 sm:p-7 space-y-5 shadow-[0_1px_4px_rgba(38,53,46,0.04)]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6E9E2] pb-4">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#52745C]">
+                    Home Page (`/`) · Section 1
+                  </span>
+                  <h3 className="font-display font-semibold text-[19px] text-[#26352E]">
+                    Full-Screen Hero Background Slideshow ({resolvedHeroImages.length} / 12)
+                  </h3>
+                  <p className="text-[13px] text-[#5A655E]">
+                    Background images displayed at the top of the Home page.
+                  </p>
+                </div>
+                <label
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#52745C] hover:bg-[#43614C] text-white text-[13px] font-medium transition-colors w-fit ${
+                    resolvedHeroImages.length >= 12 || uploadingSlotId === 'hero-new'
+                      ? 'opacity-50 pointer-events-none'
+                      : 'cursor-pointer'
+                  }`}
+                >
+                  <Upload className="w-4 h-4" />
+                  <span>
+                    {uploadingSlotId === 'hero-new'
+                      ? 'Uploading to Firestore...'
+                      : 'Upload New Hero Slide from Device'}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    disabled={
+                      resolvedHeroImages.length >= 12 || uploadingSlotId === 'hero-new'
+                    }
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      e.target.value = '';
+                      void handleAddHeroImageFromDevice(file);
+                    }}
+                    className="sr-only"
+                  />
+                </label>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {resolvedHeroImages.map((imgUrl, idx) => (
+                  <div
+                    key={`hub-hero-${idx}`}
+                    className="border border-[#E6E9E2] rounded-xl p-4 bg-[#FAFAF7] flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[12px] font-semibold text-[#26352E]">
+                          Hero Slide #{idx + 1} {idx === 0 ? '(Primary)' : ''}
+                        </span>
+                        <span className="text-[11px] text-[#52745C] font-medium">
+                          {imgUrl.startsWith('data:image/') ? 'Device Upload' : 'Default'}
+                        </span>
+                      </div>
+                      <div className="w-full aspect-[16/10] rounded-lg overflow-hidden border border-[#E6E9E2] bg-[#EDF6F2]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={imgUrl}
+                          alt={`Hero slide ${idx + 1}`}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#52745C] hover:bg-[#43614C] text-white text-[12px] font-medium transition-colors cursor-pointer">
+                        <Upload className="w-3.5 h-3.5" />
+                        <span>
+                          {uploadingSlotId === `hero-${idx}`
+                            ? 'Uploading...'
+                            : 'Change Image'}
+                        </span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploadingSlotId === `hero-${idx}`}
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            e.target.value = '';
+                            void handleDeviceImageUpload(
+                              `hero-${idx}`,
+                              file,
+                              (prev, dataUrl) => updateHeroImage(prev, idx, dataUrl),
+                              `Updated Hero Slide #${idx + 1} in Firestore.`
+                            );
+                          }}
+                          className="sr-only"
+                        />
+                      </label>
+
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() => void handleMoveHeroImage(idx, idx - 1)}
+                          title="Move slide earlier"
+                          className="h-8 w-8 rounded-lg border border-[#E6E9E2] bg-white hover:border-[#52745C] disabled:opacity-40 text-[#26352E] inline-flex items-center justify-center cursor-pointer"
+                        >
+                          <ArrowUp className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === resolvedHeroImages.length - 1}
+                          onClick={() => void handleMoveHeroImage(idx, idx + 1)}
+                          title="Move slide later"
+                          className="h-8 w-8 rounded-lg border border-[#E6E9E2] bg-white hover:border-[#52745C] disabled:opacity-40 text-[#26352E] inline-flex items-center justify-center cursor-pointer"
+                        >
+                          <ArrowDown className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={resolvedHeroImages.length <= 1}
+                          onClick={() => void handleRemoveHeroImage(idx)}
+                          title="Remove hero slide"
+                          className="h-8 px-2.5 rounded-lg border border-red-200 bg-white hover:bg-red-50 disabled:opacity-40 text-red-700 inline-flex items-center text-[11px] font-medium cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 2. HOME PAGE — SECTION 2 & EXPERIENCES PAGE: NEARBY DESTINATIONS CAROUSEL */}
+            <div className="bg-white border border-[#E6E9E2] rounded-2xl p-6 sm:p-7 space-y-5 shadow-[0_1px_4px_rgba(38,53,46,0.04)]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6E9E2] pb-4">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#52745C]">
+                    Home Page (`/`) Section 2 Carousel &amp; Experiences Page (`/experiences`)
+                  </span>
+                  <h3 className="font-display font-semibold text-[19px] text-[#26352E]">
+                    Carousel &amp; Experiences Cards ({draft.experiences.length})
+                  </h3>
+                  <p className="text-[13px] text-[#5A655E]">
+                    Each destination card image shown in the Home coverflow carousel and on the Experiences page.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('experiences')}
+                  className="text-[12px] font-semibold text-[#52745C] hover:underline cursor-pointer"
+                >
+                  Edit Destination Text &amp; Details →
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {draft.experiences.map((exp, idx) => (
+                  <div
+                    key={`hub-exp-${exp.id}`}
+                    className="border border-[#E6E9E2] rounded-xl p-4 bg-[#FAFAF7] flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-2">
+                      <span className="text-[11px] font-semibold text-[#52745C] uppercase">
+                        Card #{idx + 1} · {exp.regionLabel}
+                      </span>
+                      <h4 className="font-display font-semibold text-[16px] text-[#26352E] truncate">
+                        {exp.name}
+                      </h4>
+                      <div className="w-full aspect-[3/2] rounded-lg overflow-hidden border border-[#E6E9E2] bg-[#EDF6F2]">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={exp.image}
+                          alt={exp.alt || exp.name}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    </div>
+
+                    <label className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#52745C] hover:bg-[#43614C] text-white text-[12px] font-medium transition-colors cursor-pointer w-full">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>
+                        {uploadingSlotId === `exp-${exp.id}`
+                          ? 'Uploading to Firestore...'
+                          : 'Upload Image from Device'}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={uploadingSlotId === `exp-${exp.id}`}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          void handleDeviceImageUpload(
+                            `exp-${exp.id}`,
+                            file,
+                            (prev, dataUrl) =>
+                              updateExperience(prev, exp.id, {
+                                image: dataUrl,
+                              }),
+                            `Updated image for "${exp.name}" in Firestore.`
+                          );
+                        }}
+                        className="sr-only"
+                      />
+                    </label>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 3. HOME PAGE — SECTION 3 & SECTION 5: FEATURE SPLIT IMAGES (OUR STORY, STAY WITH US, EXPLORE THE SOUTH, CONTACT PREVIEW) */}
+            <div className="bg-white border border-[#E6E9E2] rounded-2xl p-6 sm:p-7 space-y-5 shadow-[0_1px_4px_rgba(38,53,46,0.04)]">
+              <div className="border-b border-[#E6E9E2] pb-4">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#52745C]">
+                  Home Page (`/`) · Feature Split Sections
+                </span>
+                <h3 className="font-display font-semibold text-[19px] text-[#26352E]">
+                  Home Page Feature Split Photographs (4 Sections)
+                </h3>
+                <p className="text-[13px] text-[#5A655E]">
+                  Change the individual feature photograph for &ldquo;Our Story&rdquo;, &ldquo;Stay With Us&rdquo;, &ldquo;Explore The South&rdquo;, and &ldquo;Let&apos;s Plan Your Stay (Contact Preview)&rdquo;.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {HOME_SECTION_IMAGE_SLOTS.map((slot) => {
+                  const currentImg =
+                    draft.brand.sectionImages?.[slot.key] ||
+                    '/images/property/exterior-01.jpg';
+                  return (
+                    <div
+                      key={slot.key}
+                      className="border border-[#E6E9E2] rounded-xl p-4 bg-[#FAFAF7] flex flex-col sm:flex-row items-start sm:items-center gap-4"
+                    >
+                      <div className="w-full sm:w-36 aspect-[4/3] rounded-lg overflow-hidden border border-[#E6E9E2] bg-[#EDF6F2] shrink-0">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={currentImg}
+                          alt={slot.title}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0 space-y-2">
+                        <div>
+                          <span className="text-[11px] font-semibold text-[#52745C] uppercase">
+                            {slot.sectionBadge}
+                          </span>
+                          <h4 className="font-display font-semibold text-[16px] text-[#26352E]">
+                            {slot.title}
+                          </h4>
+                          <p className="text-[12px] text-[#5A655E] leading-relaxed">
+                            {slot.description}
+                          </p>
+                        </div>
+                        <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#52745C] hover:bg-[#43614C] text-white text-[12px] font-medium transition-colors cursor-pointer w-fit">
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>
+                            {uploadingSlotId === `sec-${slot.key}`
+                              ? 'Uploading to Firestore...'
+                              : 'Upload Image from Device'}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            disabled={uploadingSlotId === `sec-${slot.key}`}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              e.target.value = '';
+                              void handleDeviceImageUpload(
+                                `sec-${slot.key}`,
+                                file,
+                                (prev, dataUrl) =>
+                                  updateSectionImage(prev, slot.key, dataUrl),
+                                `Updated "${slot.title}" in Firestore.`
+                              );
+                            }}
+                            className="sr-only"
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 4. ABOUT PAGE (`/about`) — DEDICATED SECTION IMAGES */}
+            <div className="bg-white border border-[#E6E9E2] rounded-2xl p-6 sm:p-7 space-y-5 shadow-[0_1px_4px_rgba(38,53,46,0.04)]">
+              <div className="border-b border-[#E6E9E2] pb-4">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#52745C]">
+                  About Us Page (`/about`) · Page Sections
+                </span>
+                <h3 className="font-display font-semibold text-[19px] text-[#26352E]">
+                  About Page Section Photographs (2 Sections)
+                </h3>
+                <p className="text-[13px] text-[#5A655E]">
+                  Change the two feature photographs displayed on the About Us page.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {ABOUT_PAGE_IMAGE_SLOTS.map((slot) => {
+                  const currentImg =
+                    draft.brand.sectionImages?.[slot.key] ||
+                    '/images/property/exterior-01.jpg';
+                  return (
+                    <div
+                      key={slot.key}
+                      className="border border-[#E6E9E2] rounded-xl p-4 bg-[#FAFAF7] flex flex-col sm:flex-row items-start sm:items-center gap-4"
+                    >
+                      <div className="w-full sm:w-36 aspect-[4/3] rounded-lg overflow-hidden border border-[#E6E9E2] bg-[#EDF6F2] shrink-0">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={currentImg}
+                          alt={slot.title}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0 space-y-2">
+                        <div>
+                          <span className="text-[11px] font-semibold text-[#52745C] uppercase">
+                            {slot.sectionBadge}
+                          </span>
+                          <h4 className="font-display font-semibold text-[16px] text-[#26352E]">
+                            {slot.title}
+                          </h4>
+                          <p className="text-[12px] text-[#5A655E] leading-relaxed">
+                            {slot.description}
+                          </p>
+                        </div>
+                        <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#52745C] hover:bg-[#43614C] text-white text-[12px] font-medium transition-colors cursor-pointer w-fit">
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>
+                            {uploadingSlotId === `sec-${slot.key}`
+                              ? 'Uploading to Firestore...'
+                              : 'Upload Image from Device'}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            disabled={uploadingSlotId === `sec-${slot.key}`}
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              e.target.value = '';
+                              void handleDeviceImageUpload(
+                                `sec-${slot.key}`,
+                                file,
+                                (prev, dataUrl) =>
+                                  updateSectionImage(prev, slot.key, dataUrl),
+                                `Updated "${slot.title}" in Firestore.`
+                              );
+                            }}
+                            className="sr-only"
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 5. ACCOMMODATION PAGE (`/accommodation`) — ROOM CARD & MODAL PHOTOS */}
+            <div className="bg-white border border-[#E6E9E2] rounded-2xl p-6 sm:p-7 space-y-5 shadow-[0_1px_4px_rgba(38,53,46,0.04)]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6E9E2] pb-4">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#52745C]">
+                    Accommodation Page (`/accommodation`) &amp; Shortlist (`/saved`)
+                  </span>
+                  <h3 className="font-display font-semibold text-[19px] text-[#26352E]">
+                    Accommodation Room Photographs ({draft.accommodations.length})
+                  </h3>
+                  <p className="text-[13px] text-[#5A655E]">
+                    Change the photograph for each room card and room detail modal.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('accommodations')}
+                  className="text-[12px] font-semibold text-[#52745C] hover:underline cursor-pointer"
+                >
+                  Edit Room Rates &amp; Details →
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {draft.accommodations.map((room, idx) => (
+                  <div
+                    key={`hub-room-${room.id}`}
+                    className="border border-[#E6E9E2] rounded-xl p-4 bg-[#FAFAF7] flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-2">
+                      <span className="text-[11px] font-semibold text-[#52745C] uppercase">
+                        Room #{idx + 1} · {room.nightlyPrice}
+                      </span>
+                      <h4 className="font-display font-semibold text-[16px] text-[#26352E] truncate">
+                        {room.name}
+                      </h4>
+                      <div className="w-full aspect-[3/2] rounded-lg overflow-hidden border border-[#E6E9E2] bg-[#EDF6F2]">
+                        {room.photoUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={room.photoUrl}
+                            alt={room.name}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <label className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#52745C] hover:bg-[#43614C] text-white text-[12px] font-medium transition-colors cursor-pointer w-full">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>
+                        {uploadingSlotId === `room-${room.id}`
+                          ? 'Uploading to Firestore...'
+                          : 'Upload Room Photo from Device'}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={uploadingSlotId === `room-${room.id}`}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          void handleDeviceImageUpload(
+                            `room-${room.id}`,
+                            file,
+                            (prev, dataUrl) =>
+                              updateAccommodation(prev, room.id, {
+                                photoUrl: dataUrl,
+                                isPlaceholder: false,
+                              }),
+                            `Updated photo for "${room.name}" in Firestore.`
+                          );
+                        }}
+                        className="sr-only"
+                      />
+                    </label>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 6. HOME 3x2 GALLERY PREVIEW & GALLERY PAGE (`/gallery`) */}
+            <div className="bg-white border border-[#E6E9E2] rounded-2xl p-6 sm:p-7 space-y-5 shadow-[0_1px_4px_rgba(38,53,46,0.04)]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6E9E2] pb-4">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#52745C]">
+                    Home Page 3×2 Gallery Grid (First 6 Photos) &amp; Full Gallery Page (`/gallery`)
+                  </span>
+                  <h3 className="font-display font-semibold text-[19px] text-[#26352E]">
+                    Gallery Photographs ({draft.galleryItems.length})
+                  </h3>
+                  <p className="text-[13px] text-[#5A655E]">
+                    The first 6 photos appear in the 3×2 Gallery Grid on the Home page above the Contact &amp; Map section, and all photos appear on `/gallery`.
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#52745C] hover:bg-[#43614C] text-white text-[12px] font-medium transition-colors cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>
+                      {uploadingSlotId === 'gallery-new'
+                        ? 'Uploading...'
+                        : 'Upload New Gallery Photo'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={uploadingSlotId === 'gallery-new'}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        if (!file) return;
+                        const cleanTitle =
+                          file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ') ||
+                          'New Coastal Resort Photograph';
+                        void handleDeviceImageUpload(
+                          'gallery-new',
+                          file,
+                          (prev, dataUrl) =>
+                            addGalleryItem(prev, {
+                              id: `gal-${Date.now()}`,
+                              title: cleanTitle,
+                              category: 'Property',
+                              caption:
+                                'Peaceful coastal architecture and tropical garden surroundings.',
+                              image: dataUrl,
+                              alt: cleanTitle,
+                            }),
+                          `Uploaded "${cleanTitle}" to Firestore.`
+                        );
+                      }}
+                      className="sr-only"
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('gallery')}
+                    className="text-[12px] font-semibold text-[#52745C] hover:underline cursor-pointer"
+                  >
+                    Edit Titles &amp; Categories →
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {draft.galleryItems.map((item, idx) => (
+                  <div
+                    key={`hub-gal-${item.id}`}
+                    className="border border-[#E6E9E2] rounded-xl p-4 bg-[#FAFAF7] flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold text-[#52745C] uppercase">
+                          {idx < 6
+                            ? `Home Grid #${idx + 1} · ${item.category}`
+                            : `Gallery Page · ${item.category}`}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteGalleryPhoto(item)}
+                          title="Delete photo"
+                          className="text-red-700 hover:underline text-[11px] inline-flex items-center gap-0.5 cursor-pointer"
+                        >
+                          <Trash2 className="w-3 h-3" />
+                          Delete
+                        </button>
+                      </div>
+                      <h4 className="font-display font-semibold text-[15px] text-[#26352E] truncate">
+                        {item.title}
+                      </h4>
+                      <div className="w-full aspect-[3/2] rounded-lg overflow-hidden border border-[#E6E9E2] bg-[#EDF6F2]">
+                        {item.image ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={item.image}
+                            alt={item.alt || item.title}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                        ) : null}
+                      </div>
+                    </div>
+
+                    <label className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#52745C] hover:bg-[#43614C] text-white text-[12px] font-medium transition-colors cursor-pointer w-full">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>
+                        {uploadingSlotId === `gal-${item.id}`
+                          ? 'Uploading to Firestore...'
+                          : 'Replace Photo from Device'}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={uploadingSlotId === `gal-${item.id}`}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          void handleDeviceImageUpload(
+                            `gal-${item.id}`,
+                            file,
+                            (prev, dataUrl) =>
+                              updateGalleryItem(prev, item.id, {
+                                image: dataUrl,
+                              }),
+                            `Updated gallery photo "${item.title}" in Firestore.`
+                          );
+                        }}
+                        className="sr-only"
+                      />
+                    </label>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 7. GLOBAL FLOATING BOOKING SPEED-DIAL & PARTNER LOGOS */}
+            <div className="bg-white border border-[#E6E9E2] rounded-2xl p-6 sm:p-7 space-y-5 shadow-[0_1px_4px_rgba(38,53,46,0.04)]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6E9E2] pb-4">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#52745C]">
+                    All Pages · Partner Badges &amp; Floating Speed-Dial Icons
+                  </span>
+                  <h3 className="font-display font-semibold text-[19px] text-[#26352E]">
+                    Booking Partner &amp; Floating Channel Icons ({draft.floatingChannels.length})
+                  </h3>
+                  <p className="text-[13px] text-[#5A655E]">
+                    Icons shown in &ldquo;Our Booking Partners&rdquo; above the carousel and in the bottom-right floating speed dial across every page.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('contact')}
+                  className="text-[12px] font-semibold text-[#52745C] hover:underline cursor-pointer"
+                >
+                  Edit Partner Links &amp; Colors →
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                {draft.floatingChannels.map((ch, idx) => (
+                  <div
+                    key={`hub-ch-${ch.id}-${idx}`}
+                    className="border border-[#E6E9E2] rounded-xl p-4 bg-[#FAFAF7] flex items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div
+                        style={{ backgroundColor: ch.badgeColor || '#52745C' }}
+                        className="w-12 h-12 rounded-full flex items-center justify-center shrink-0 shadow-sm"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={ch.logoSrc}
+                          alt={ch.label}
+                          referrerPolicy="no-referrer"
+                          className="w-6 h-6 object-contain"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="font-display font-semibold text-[15px] text-[#26352E] truncate">
+                          {ch.label}
+                        </h4>
+                        <p className="text-[11px] text-[#5A655E] truncate">
+                          {ch.sublabel}
+                        </p>
+                      </div>
+                    </div>
+
+                    <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white border border-[#E6E9E2] hover:border-[#52745C] text-[#26352E] text-[12px] font-medium transition-colors cursor-pointer shrink-0">
+                      <Upload className="w-3.5 h-3.5 text-[#52745C]" />
+                      <span>
+                        {uploadingSlotId === `channel-${idx}`
+                          ? 'Uploading...'
+                          : 'Upload Icon'}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        disabled={uploadingSlotId === `channel-${idx}`}
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          e.target.value = '';
+                          void handleDeviceImageUpload(
+                            `channel-${idx}`,
+                            file,
+                            (prev, dataUrl) => ({
+                              ...prev,
+                              floatingChannels: prev.floatingChannels.map(
+                                (item, i) =>
+                                  i === idx ? { ...item, logoSrc: dataUrl } : item
+                              ),
+                            }),
+                            `Updated icon for "${ch.label}" in Firestore.`
+                          );
+                        }}
+                        className="sr-only"
+                      />
+                    </label>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* TAB 1: ACCOMMODATIONS */}
         {activeTab === 'accommodations' && (

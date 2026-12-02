@@ -16,19 +16,21 @@ export function AboutPageView() {
   useGsapReveal(pageRef);
 
   const exteriorPhotoSrc =
+    PROPERTY_BRAND.sectionImages?.aboutStoryImage ||
     siteContent.galleryItems.find(
       (g) => g.category === 'Property' && Boolean(g.image)
-    )?.image ??
-    siteContent.galleryItems.find((g) => Boolean(g.image))?.image ??
+    )?.image ||
+    siteContent.galleryItems.find((g) => Boolean(g.image))?.image ||
     '/images/property/exterior-01.jpg';
 
   const coastlinePhotoSrc =
+    PROPERTY_BRAND.sectionImages?.aboutCoastlineImage ||
     siteContent.experiences.find((e) => e.slug === 'talalla-beach' && Boolean(e.image))
-      ?.image ??
+      ?.image ||
     siteContent.galleryItems.find(
       (g) => g.category === 'Nearby Beaches' && Boolean(g.image)
-    )?.image ??
-    siteContent.experiences.find((e) => Boolean(e.image))?.image ??
+    )?.image ||
+    siteContent.experiences.find((e) => Boolean(e.image))?.image ||
     '/images/srilanka/talalla-beach.jpg';
 
   return (

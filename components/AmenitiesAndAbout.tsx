@@ -43,29 +43,33 @@ export function AmenitiesAndAbout() {
   ).slice(0, 6);
 
   const storyImageSrc =
+    PROPERTY_BRAND.sectionImages?.homeStoryImage ||
     siteContent.galleryItems.find(
       (g) => g.category === 'Property' && Boolean(g.image)
-    )?.image ??
-    galleryPreviewItems[0]?.image ??
+    )?.image ||
+    galleryPreviewItems[0]?.image ||
     '/images/property/exterior-01.jpg';
 
   const accommodationHighlightSrc =
-    siteContent.accommodations.find((room) => Boolean(room.photoUrl))?.photoUrl ??
+    PROPERTY_BRAND.sectionImages?.homeAccommodationImage ||
+    siteContent.accommodations.find((room) => Boolean(room.photoUrl))?.photoUrl ||
     siteContent.galleryItems.find(
       (g) => g.category === 'Accommodation' && Boolean(g.image)
-    )?.image ??
+    )?.image ||
     '/images/property/room-01.jpg';
 
   const experiencesHighlightSrc =
+    PROPERTY_BRAND.sectionImages?.homeExperiencesImage ||
     siteContent.experiences.find((e) => e.slug === 'hiriketiya-beach' && Boolean(e.image))
-      ?.image ??
-    siteContent.experiences.find((e) => Boolean(e.image))?.image ??
+      ?.image ||
+    siteContent.experiences.find((e) => Boolean(e.image))?.image ||
     '/images/srilanka/hiriketiya-beach.jpg';
 
   const contactHighlightSrc =
+    PROPERTY_BRAND.sectionImages?.homeContactImage ||
     siteContent.experiences.find((e) => e.slug === 'dondra-lighthouse' && Boolean(e.image))
-      ?.image ??
-    siteContent.experiences[siteContent.experiences.length - 1]?.image ??
+      ?.image ||
+    siteContent.experiences[siteContent.experiences.length - 1]?.image ||
     '/images/srilanka/dondra-lighthouse.jpg';
 
   const [lightboxItem, setLightboxItem] = useState<

@@ -34,6 +34,7 @@ import {
   updateHeroImage,
   removeHeroImage,
   moveHeroImage,
+  updateSectionImage,
 } from './cms';
 
 test('brand identity uses exact spelling Talalla Beliwatta Resort with zero legacy branding or fabricated claims', () => {
@@ -293,7 +294,23 @@ test('multi-image hero CMS helpers add, update, reorder, remove, and stay compat
     galleryItems: [],
   });
   assert.ok(emptyGallerySanitized.galleryItems.length >= 6);
+
+  // Every individual page & section image slot in sectionImages can be updated with a device-uploaded Firestore data URL
+  const withContactSectionImage = updateSectionImage(
+    content,
+    'homeContactImage',
+    sampleDataUrl
+  );
+  const withAboutCoastlineImage = updateSectionImage(
+    withContactSectionImage,
+    'aboutCoastlineImage',
+    sampleDataUrl
+  );
+  const sanitizedSections = sanitizeSiteContent(withAboutCoastlineImage);
+  assert.equal(sanitizedSections.brand.sectionImages.homeContactImage, sampleDataUrl);
+  assert.equal(sanitizedSections.brand.sectionImages.aboutCoastlineImage, sampleDataUrl);
 });
+
 
 
 
