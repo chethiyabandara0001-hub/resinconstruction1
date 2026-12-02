@@ -111,13 +111,14 @@ export function SavedShortlistView() {
                           key={dest.id}
                           className="group bg-white border border-[#D5EAE0] rounded-xl overflow-hidden flex flex-col shadow-[0_2px_10px_rgba(20,51,42,0.05)]"
                         >
-                          <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#EDF6F2]">
+                          <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#EDF6F2] resort-photo-frame">
                             <Image
                               src={dest.image}
                               alt={dest.alt}
                               fill
+                              referrerPolicy="no-referrer"
                               sizes="(max-width: 768px) 100vw, 50vw"
-                              className="object-cover"
+                              className="object-cover resort-photo-vivid"
                             />
                             <button
                               type="button"

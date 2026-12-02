@@ -249,7 +249,7 @@ export function TrendingCarousel() {
                   style={{
                     pointerEvents: isVisible ? 'auto' : 'none',
                   }}
-                  className="absolute w-[86%] sm:w-[64%] md:w-[48%] lg:w-[46%] max-w-[580px] h-[330px] sm:h-[390px] md:h-[430px] rounded-xl overflow-hidden bg-white border border-[#D5EAE0] shadow-[0_16px_38px_rgba(20,51,42,0.14)]"
+                  className="absolute w-[86%] sm:w-[64%] md:w-[48%] lg:w-[46%] max-w-[580px] h-[330px] sm:h-[390px] md:h-[430px] rounded-xl overflow-hidden bg-white border border-[#D5EAE0] shadow-[0_16px_38px_rgba(20,51,42,0.14)] resort-photo-frame"
                 >
                   {isCenter ? (
                     <Link
@@ -269,20 +269,20 @@ export function TrendingCarousel() {
                         loading="lazy"
                         draggable={false}
                         sizes="(max-width: 768px) 86vw, 580px"
-                        className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                        className="object-cover resort-photo-vivid transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                       />
                       <div
                         aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t from-[#0D2E25]/72 via-[#0D2E25]/24 to-transparent"
+                        className="absolute inset-x-0 bottom-0 h-[36%] bg-gradient-to-t from-black/58 via-black/16 to-transparent"
                       />
-                      <div className="absolute inset-x-0 bottom-0 px-6 pb-5 flex flex-col justify-end text-left">
-                        <span className="text-[12px] font-medium text-[#FFE8B6] drop-shadow-[0_1px_4px_rgba(0,0,0,0.4)]">
+                      <div className="absolute inset-x-0 bottom-0 px-6 pb-5 flex flex-col justify-end text-left z-10">
+                        <span className="text-[12px] font-medium text-[#FFE8B6] drop-shadow-[0_1px_4px_rgba(0,0,0,0.45)]">
                           {item.regionLabel}
                         </span>
-                        <span className="font-display font-semibold text-[22px] md:text-[24px] leading-tight text-white mt-0.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
+                        <span className="font-display font-semibold text-[22px] md:text-[24px] leading-tight text-white mt-0.5 drop-shadow-[0_2px_8px_rgba(0,0,0,0.4)]">
                           {item.name}
                         </span>
-                        <span className="text-[13px] text-white/95 mt-1 line-clamp-2 drop-shadow-[0_1px_6px_rgba(0,0,0,0.35)]">
+                        <span className="text-[13px] text-white/95 mt-1 line-clamp-2 drop-shadow-[0_1px_6px_rgba(0,0,0,0.4)]">
                           {item.description}
                         </span>
                       </div>
@@ -292,7 +292,7 @@ export function TrendingCarousel() {
                       type="button"
                       onClick={() => setActiveIndex(idx)}
                       aria-label={`Focus ${item.name}`}
-                      className="block w-full h-full relative text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#178563]"
+                      className="group block w-full h-full relative text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#178563]"
                     >
                       <Image
                         src={item.image}
@@ -301,13 +301,13 @@ export function TrendingCarousel() {
                         loading="lazy"
                         draggable={false}
                         sizes="(max-width: 768px) 60vw, 440px"
-                        className="object-cover"
+                        className="object-cover resort-photo-vivid"
                       />
                       <div
                         aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0 h-[40%] bg-gradient-to-t from-[#0D2E25]/68 via-[#0D2E25]/22 to-transparent"
+                        className="absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-black/52 via-black/14 to-transparent"
                       />
-                      <div className="absolute inset-x-0 bottom-0 px-5 pb-4 flex flex-col justify-end">
+                      <div className="absolute inset-x-0 bottom-0 px-5 pb-4 flex flex-col justify-end z-10">
                         <span className="text-[12px] text-[#FFE8B6]">
                           {item.regionLabel}
                         </span>

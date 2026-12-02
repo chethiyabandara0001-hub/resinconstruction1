@@ -25,7 +25,7 @@ export function AccommodationCard({
     <article className="group bg-white border border-[#D5EAE0] rounded-xl overflow-hidden flex flex-col justify-between shadow-[0_2px_10px_rgba(20,51,42,0.05)] hover:border-[#178563]/50 transition-colors h-full">
       <div>
         {/* Image Frame with Save Button */}
-        <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#EDF6F2] border-b border-[#D5EAE0]">
+        <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#EDF6F2] border-b border-[#D5EAE0] resort-photo-frame">
           <button
             type="button"
             onClick={() => onSelectRoom?.(room)}
@@ -38,8 +38,9 @@ export function AccommodationCard({
                 alt={room.name}
                 fill
                 priority={priority}
+                referrerPolicy="no-referrer"
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                className="object-cover resort-photo-vivid transition-transform duration-500 ease-out group-hover:scale-[1.03]"
               />
             ) : (
               <PropertyPhotoPlaceholder

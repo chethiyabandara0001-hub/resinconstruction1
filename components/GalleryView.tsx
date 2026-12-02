@@ -97,7 +97,7 @@ export function GalleryView() {
                   data-gallery-card
                   className="group bg-white border border-[#D5EAE0] rounded-xl overflow-hidden flex flex-col shadow-[0_2px_10px_rgba(20,51,42,0.05)] hover:border-[#178563]/50 transition-colors"
                 >
-                  <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#EDF6F2] border-b border-[#D5EAE0]">
+                  <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#EDF6F2] border-b border-[#D5EAE0] resort-photo-frame">
                     {item.image ? (
                       <button
                         type="button"
@@ -109,10 +109,11 @@ export function GalleryView() {
                           src={item.image}
                           alt={item.alt}
                           fill
+                          referrerPolicy="no-referrer"
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                          className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                          className="object-cover resort-photo-vivid transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                         />
-                        <span className="absolute top-3.5 right-3.5 w-9 h-9 rounded-lg bg-white/95 border border-[#D5EAE0] text-[#14332A] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
+                        <span className="absolute top-3.5 right-3.5 z-10 w-9 h-9 rounded-lg bg-white/95 border border-[#D5EAE0] text-[#14332A] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
                           <Expand className="w-4 h-4" />
                         </span>
                       </button>
@@ -173,13 +174,14 @@ export function GalleryView() {
               >
                 <X className="w-5 h-5" />
               </button>
-              <div className="relative w-full aspect-[16/10] bg-[#EDF6F2]">
+              <div className="relative w-full aspect-[16/10] bg-[#EDF6F2] resort-photo-frame">
                 <Image
                   src={lightboxItem.image}
                   alt={lightboxItem.alt}
                   fill
+                  referrerPolicy="no-referrer"
                   sizes="920px"
-                  className="object-cover"
+                  className="object-cover resort-photo-vivid"
                 />
               </div>
               <div className="px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">

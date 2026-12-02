@@ -125,14 +125,18 @@ export function HomeHero() {
                 loading={idx === 0 ? 'eager' : 'lazy'}
                 referrerPolicy="no-referrer"
                 sizes="100vw"
-                className="object-cover object-center"
+                className="object-cover object-center resort-photo-vivid"
               />
             </div>
           );
         })}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-[#0C2F27]/30 via-[#0F3B31]/14 to-[#0C2B24]/42"
+          className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(255,250,224,0.22)_0%,transparent_58%)] pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-black/18 via-transparent to-black/28"
         />
       </div>
 

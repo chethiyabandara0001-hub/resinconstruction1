@@ -99,7 +99,7 @@ export function AmenitiesAndAbout() {
             data-gsap="slide-from-left"
             className="grid grid-cols-1 lg:grid-cols-2 items-center gap-10 lg:gap-16 will-change-transform"
           >
-            <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EDF6F2] border border-[#D5EAE0] shadow-[0_14px_36px_rgba(20,51,42,0.09)]">
+            <div className="group relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EDF6F2] border border-[#D5EAE0] shadow-[0_14px_36px_rgba(20,51,42,0.09)] resort-photo-frame">
               <Image
                 src={storyImageSrc}
                 alt="Talalla Beliwatta Resort exterior and tropical garden surroundings"
@@ -107,7 +107,7 @@ export function AmenitiesAndAbout() {
                 loading="lazy"
                 referrerPolicy="no-referrer"
                 sizes="(max-width: 1024px) 100vw, 580px"
-                className="object-cover"
+                className="object-cover resort-photo-vivid"
               />
             </div>
 
@@ -169,7 +169,7 @@ export function AmenitiesAndAbout() {
               </div>
             </div>
 
-            <div className="order-1 lg:order-2 relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EDF6F2] border border-[#D5EAE0] shadow-[0_14px_36px_rgba(20,51,42,0.09)]">
+            <div className="group order-1 lg:order-2 relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EDF6F2] border border-[#D5EAE0] shadow-[0_14px_36px_rgba(20,51,42,0.09)] resort-photo-frame">
               <Image
                 src={accommodationHighlightSrc}
                 alt="Guest accommodation interior at Talalla Beliwatta Resort"
@@ -177,7 +177,7 @@ export function AmenitiesAndAbout() {
                 loading="lazy"
                 referrerPolicy="no-referrer"
                 sizes="(max-width: 1024px) 100vw, 580px"
-                className="object-cover"
+                className="object-cover resort-photo-vivid"
               />
             </div>
           </div>
@@ -187,7 +187,7 @@ export function AmenitiesAndAbout() {
             data-gsap="slide-from-left"
             className="grid grid-cols-1 lg:grid-cols-2 items-center gap-10 lg:gap-16"
           >
-            <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EDF6F2] border border-[#D5EAE0] shadow-[0_14px_36px_rgba(20,51,42,0.09)]">
+            <div className="group relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EDF6F2] border border-[#D5EAE0] shadow-[0_14px_36px_rgba(20,51,42,0.09)] resort-photo-frame">
               <Image
                 src={experiencesHighlightSrc}
                 alt="Picturesque palm-fringed bay at Hiriketiya Beach along Sri Lanka's southern coast"
@@ -195,7 +195,7 @@ export function AmenitiesAndAbout() {
                 loading="lazy"
                 referrerPolicy="no-referrer"
                 sizes="(max-width: 1024px) 100vw, 580px"
-                className="object-cover"
+                className="object-cover resort-photo-vivid"
               />
             </div>
 
@@ -285,7 +285,7 @@ export function AmenitiesAndAbout() {
                   data-gsap="stagger-item"
                   onClick={() => setLightboxItem(item)}
                   aria-label={`View ${item.title} full size`}
-                  className="group relative w-full aspect-square rounded-2xl overflow-hidden bg-[#EDF6F2] shadow-[0_8px_24px_rgba(20,51,42,0.08)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#178563]"
+                  className="group relative w-full aspect-square rounded-2xl overflow-hidden bg-[#EDF6F2] shadow-[0_8px_24px_rgba(20,51,42,0.08)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#178563] resort-photo-frame"
                 >
                   <Image
                     src={item.image}
@@ -294,7 +294,7 @@ export function AmenitiesAndAbout() {
                     loading="lazy"
                     referrerPolicy="no-referrer"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 390px"
-                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    className="object-cover resort-photo-vivid transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                   />
                 </button>
               ))}
@@ -351,7 +351,7 @@ export function AmenitiesAndAbout() {
 
             <div
               data-gsap="media-curtain"
-              className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EDF6F2] border border-[#D5EAE0] shadow-[0_14px_36px_rgba(20,51,42,0.09)]"
+              className="group relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EDF6F2] border border-[#D5EAE0] shadow-[0_14px_36px_rgba(20,51,42,0.09)] resort-photo-frame"
             >
               <Image
                 src={contactHighlightSrc}
@@ -360,7 +360,7 @@ export function AmenitiesAndAbout() {
                 loading="lazy"
                 referrerPolicy="no-referrer"
                 sizes="(max-width: 1024px) 100vw, 580px"
-                className="object-cover"
+                className="object-cover resort-photo-vivid"
               />
             </div>
           </div>
@@ -391,14 +391,14 @@ export function AmenitiesAndAbout() {
             >
               <X className="w-5 h-5" />
             </button>
-            <div className="relative w-full aspect-[16/10] bg-[#EDF6F2]">
+            <div className="relative w-full aspect-[16/10] bg-[#EDF6F2] resort-photo-frame">
               <Image
                 src={lightboxItem.image}
                 alt={lightboxItem.alt}
                 fill
                 referrerPolicy="no-referrer"
                 sizes="900px"
-                className="object-cover"
+                className="object-cover resort-photo-vivid"
               />
             </div>
             <div className="px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">

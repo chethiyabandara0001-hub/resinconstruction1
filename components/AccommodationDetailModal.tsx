@@ -72,14 +72,15 @@ export function AccommodationDetailModal({
 
             <div className="grid grid-cols-1 md:grid-cols-2">
               {/* Photo or Replaceable Slot */}
-              <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[440px] bg-[#EDF6F2] border-b md:border-b-0 md:border-r border-[#D5EAE0]">
+              <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[440px] bg-[#EDF6F2] border-b md:border-b-0 md:border-r border-[#D5EAE0] resort-photo-frame">
                 {room.photoUrl ? (
                   <Image
                     src={room.photoUrl}
                     alt={room.name}
                     fill
+                    referrerPolicy="no-referrer"
                     sizes="(max-width: 768px) 100vw, 450px"
-                    className="object-cover"
+                    className="object-cover resort-photo-vivid"
                   />
                 ) : (
                   <PropertyPhotoPlaceholder
