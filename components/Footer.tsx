@@ -50,12 +50,6 @@ export function Footer({ stickyReveal = false }: FooterProps) {
             Home
           </Link>
           <Link
-            href="/about"
-            className="text-[14px] text-[#415F55] hover:text-[#178563] transition-colors w-fit"
-          >
-            About Us
-          </Link>
-          <Link
             href="/accommodation"
             className="text-[14px] text-[#415F55] hover:text-[#178563] transition-colors w-fit"
           >

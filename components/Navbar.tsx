@@ -38,21 +38,11 @@ export function Navbar({ variant = 'solid' }: NavbarProps) {
           {PROPERTY_BRAND.name}
         </Link>
 
-        {/* Zone 2: Clean Single-line Navigation Links (Desktop) — Exact Order from Screenshot */}
+        {/* Zone 2: Clean Single-line Navigation Links (Desktop) */}
         <nav
           aria-label="Primary navigation"
           className="hidden lg:flex items-center justify-center gap-8"
         >
-          <Link
-            href="/about"
-            className={`text-[15px] font-medium transition-colors whitespace-nowrap shrink-0 ${
-              isOverlay
-                ? 'text-white hover:text-[#FFE8B6] drop-shadow-[0_1px_6px_rgba(10,36,28,0.4)]'
-                : 'text-[#415F55] hover:text-[#178563]'
-            }`}
-          >
-            About
-          </Link>
           <Link
             href="/accommodation"
             className={`text-[15px] font-medium transition-colors whitespace-nowrap shrink-0 ${
@@ -160,13 +150,6 @@ export function Navbar({ variant = 'solid' }: NavbarProps) {
             className="text-[15px] font-medium text-[#14332A] hover:text-[#178563] py-1"
           >
             Home
-          </Link>
-          <Link
-            href="/about"
-            onClick={() => setMobileMenuOpen(false)}
-            className="text-[15px] font-medium text-[#14332A] hover:text-[#178563] py-1"
-          >
-            About
           </Link>
           <Link
             href="/accommodation"

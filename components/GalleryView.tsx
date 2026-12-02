@@ -4,12 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { X, Expand } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import {
-  GALLERY_CATEGORIES,
-  GalleryCategory,
-  GalleryItem,
-  filterGalleryItems,
-} from '@/lib/propertyConfig';
+import { GalleryItem } from '@/lib/propertyConfig';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { PropertyPhotoPlaceholder } from '@/components/PropertyPhotoPlaceholder';
@@ -20,12 +15,11 @@ export function GalleryView() {
   const { siteContent } = useVilla();
   const GALLERY_ITEMS = siteContent.galleryItems;
   const PROPERTY_BRAND = siteContent.brand;
-  const [activeCategory, setActiveCategory] = useState<GalleryCategory>('All');
   const [lightboxItem, setLightboxItem] = useState<GalleryItem | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
 
-  const visibleItems = filterGalleryItems(GALLERY_ITEMS, activeCategory);
+  const visibleItems = GALLERY_ITEMS;
 
   useGsapReveal(headerRef, GALLERY_ITEMS.length);
 
@@ -50,7 +44,7 @@ export function GalleryView() {
       }
     }, grid);
     return () => ctx.revert();
-  }, [activeCategory]);
+  }, [GALLERY_ITEMS.length]);
 
   useEffect(() => {
     if (!lightboxItem) return;
@@ -90,33 +84,6 @@ export function GalleryView() {
             >
               {PROPERTY_BRAND.gallerySection.description}
             </p>
-          </div>
-
-          {/* Category Filter Bar */}
-          <div
-            role="tablist"
-            aria-label="Gallery categories"
-            className="mt-8 flex flex-wrap items-center gap-2"
-          >
-            {GALLERY_CATEGORIES.map((category) => {
-              const selected = activeCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => setActiveCategory(category)}
-                  className={`text-[13px] sm:text-[14px] font-medium px-4 py-2 rounded-lg border transition-colors cursor-pointer whitespace-nowrap ${
-                    selected
-                      ? 'bg-[#178563] text-white border-[#178563] shadow-[0_3px_10px_rgba(23,133,99,0.22)]'
-                      : 'bg-white text-[#415F55] border-[#D5EAE0] hover:border-[#178563] hover:text-[#14332A]'
-                  }`}
-                >
-                  {category}
-                </button>
-              );
-            })}
           </div>
         </section>
 

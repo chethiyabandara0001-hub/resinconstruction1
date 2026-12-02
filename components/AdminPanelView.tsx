@@ -574,26 +574,6 @@ export function AdminPanelView() {
     },
   ];
 
-  const ABOUT_PAGE_IMAGE_SLOTS: Array<{
-    key: keyof SiteBrandConfig['sectionImages'];
-    sectionBadge: string;
-    title: string;
-    description: string;
-  }> = [
-    {
-      key: 'aboutStoryImage',
-      sectionBadge: 'About Page · Section 1 ("Our Story Split")',
-      title: 'About Page Exterior & Story Photo',
-      description: 'Primary feature photograph on the left of the About page story section.',
-    },
-    {
-      key: 'aboutCoastlineImage',
-      sectionBadge: 'About Page · Section 2 ("The Southern Coastline")',
-      title: 'About Page Southern Coastline Photo',
-      description: 'Bottom right landscape photograph next to "The Southern Coastline" on the About page.',
-    },
-  ];
-
   return (
     <div className="min-h-screen bg-[#FAFAF7] text-[#26352E] flex flex-col">
       {/* Top Admin Header Bar */}
@@ -773,7 +753,7 @@ export function AdminPanelView() {
                   Manage Every Single Image by Page &amp; Section
                 </h2>
                 <p className="text-[14px] text-[#5A655E] mt-1">
-                  Every image across the Home Page, About Page, Accommodation Page, Gallery Page, Experiences Page, and Booking Icons is organized below by its exact section. Select any file from your device storage to save it to Firestore and serve it immediately on the live site.
+                  Every image across the Home Page, Accommodation Page, Gallery Page, Experiences Page, and Booking Icons is organized below by its exact section. Select any file from your device storage to save it to Firestore and serve it immediately on the live site.
                 </p>
               </div>
             </div>
@@ -1064,84 +1044,7 @@ export function AdminPanelView() {
               </div>
             </div>
 
-            {/* 4. ABOUT PAGE (`/about`) — DEDICATED SECTION IMAGES */}
-            <div className="bg-white border border-[#E6E9E2] rounded-2xl p-6 sm:p-7 space-y-5 shadow-[0_1px_4px_rgba(38,53,46,0.04)]">
-              <div className="border-b border-[#E6E9E2] pb-4">
-                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#52745C]">
-                  About Us Page (`/about`) · Page Sections
-                </span>
-                <h3 className="font-display font-semibold text-[19px] text-[#26352E]">
-                  About Page Section Photographs (2 Sections)
-                </h3>
-                <p className="text-[13px] text-[#5A655E]">
-                  Change the two feature photographs displayed on the About Us page.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {ABOUT_PAGE_IMAGE_SLOTS.map((slot) => {
-                  const currentImg =
-                    draft.brand.sectionImages?.[slot.key] ||
-                    '/images/property/exterior-01.jpg';
-                  return (
-                    <div
-                      key={slot.key}
-                      className="border border-[#E6E9E2] rounded-xl p-4 bg-[#FAFAF7] flex flex-col sm:flex-row items-start sm:items-center gap-4"
-                    >
-                      <div className="w-full sm:w-36 aspect-[4/3] rounded-lg overflow-hidden border border-[#E6E9E2] bg-[#EDF6F2] shrink-0">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={currentImg}
-                          alt={slot.title}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
-                        />
-                      </div>
-                      <div className="flex-1 min-w-0 space-y-2">
-                        <div>
-                          <span className="text-[11px] font-semibold text-[#52745C] uppercase">
-                            {slot.sectionBadge}
-                          </span>
-                          <h4 className="font-display font-semibold text-[16px] text-[#26352E]">
-                            {slot.title}
-                          </h4>
-                          <p className="text-[12px] text-[#5A655E] leading-relaxed">
-                            {slot.description}
-                          </p>
-                        </div>
-                        <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#52745C] hover:bg-[#43614C] text-white text-[12px] font-medium transition-colors cursor-pointer w-fit">
-                          <Upload className="w-3.5 h-3.5" />
-                          <span>
-                            {uploadingSlotId === `sec-${slot.key}`
-                              ? 'Uploading to Firestore...'
-                              : 'Upload Image from Device'}
-                          </span>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            disabled={uploadingSlotId === `sec-${slot.key}`}
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              e.target.value = '';
-                              void handleDeviceImageUpload(
-                                `sec-${slot.key}`,
-                                file,
-                                (prev, dataUrl) =>
-                                  updateSectionImage(prev, slot.key, dataUrl),
-                                `Updated "${slot.title}" in Firestore.`
-                              );
-                            }}
-                            className="sr-only"
-                          />
-                        </label>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* 5. ACCOMMODATION PAGE (`/accommodation`) — ROOM CARD & MODAL PHOTOS */}
+            {/* 4. ACCOMMODATION PAGE (`/accommodation`) — ROOM CARD & MODAL PHOTOS */}
             <div className="bg-white border border-[#E6E9E2] rounded-2xl p-6 sm:p-7 space-y-5 shadow-[0_1px_4px_rgba(38,53,46,0.04)]">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E6E9E2] pb-4">
                 <div>

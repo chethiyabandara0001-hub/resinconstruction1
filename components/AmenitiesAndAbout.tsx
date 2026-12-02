@@ -127,13 +127,6 @@ export function AmenitiesAndAbout() {
                 <p>{PROPERTY_BRAND.about.paragraphs[0]}</p>
                 <p>{PROPERTY_BRAND.about.paragraphs[1]}</p>
               </div>
-              <Link
-                href="/about"
-                className="mt-6 inline-flex items-center gap-2 text-[14px] font-semibold text-[#178563] hover:text-[#116B4F] transition-colors"
-              >
-                Read Our Story
-                <ArrowRight className="w-4 h-4" />
-              </Link>
             </div>
           </div>
 
