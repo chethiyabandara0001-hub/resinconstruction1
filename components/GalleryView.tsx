@@ -10,6 +10,7 @@ import { Footer } from '@/components/Footer';
 import { PropertyPhotoPlaceholder } from '@/components/PropertyPhotoPlaceholder';
 import { useVilla } from '@/components/VillaProvider';
 import { getGsap, GSAP_EASE, useGsapReveal } from '@/lib/gsap';
+import { isValidCmsImageSrc } from '@/lib/imageUpload';
 
 export function GalleryView() {
   const { siteContent } = useVilla();
@@ -98,7 +99,7 @@ export function GalleryView() {
                   className="group bg-white border border-[#D5EAE0] rounded-xl overflow-hidden flex flex-col shadow-[0_2px_10px_rgba(20,51,42,0.05)] hover:border-[#178563]/50 transition-colors"
                 >
                   <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#EDF6F2] border-b border-[#D5EAE0] resort-photo-frame">
-                    {item.image ? (
+                    {isValidCmsImageSrc(item.image) ? (
                       <button
                         type="button"
                         onClick={() => setLightboxItem(item)}
@@ -148,7 +149,7 @@ export function GalleryView() {
 
       {/* Lightbox Modal for Photographs */}
       <AnimatePresence>
-        {lightboxItem && lightboxItem.image && (
+        {lightboxItem && isValidCmsImageSrc(lightboxItem.image) && (
           <motion.div
             role="dialog"
             aria-modal="true"

@@ -7,6 +7,8 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useVilla } from '@/components/VillaProvider';
 import { useGsapReveal } from '@/lib/gsap';
+import { isValidCmsImageSrc } from '@/lib/imageUpload';
+import { PropertyPhotoPlaceholder } from '@/components/PropertyPhotoPlaceholder';
 
 export function TrendingCarousel() {
   const { siteContent } = useVilla();
@@ -226,6 +228,7 @@ export function TrendingCarousel() {
               const abs = Math.abs(rel);
               const isCenter = rel === 0;
               const isVisible = abs <= 1;
+              const hasValidImg = isValidCmsImageSrc(item.image);
 
               const xPercent = rel * 86;
               const scale = isCenter ? 1 : abs === 1 ? 0.78 : 0.6;
@@ -262,15 +265,23 @@ export function TrendingCarousel() {
                       }}
                       className="group block w-full h-full relative focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#178563]"
                     >
-                      <Image
-                        src={item.image}
-                        alt={item.alt}
-                        fill
-                        loading="lazy"
-                        draggable={false}
-                        sizes="(max-width: 768px) 86vw, 580px"
-                        className="object-cover resort-photo-vivid transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                      />
+                      {hasValidImg ? (
+                        <Image
+                          src={item.image}
+                          alt={item.alt}
+                          fill
+                          loading="lazy"
+                          draggable={false}
+                          sizes="(max-width: 768px) 86vw, 580px"
+                          className="object-cover resort-photo-vivid transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                        />
+                      ) : (
+                        <PropertyPhotoPlaceholder
+                          label={item.name}
+                          replaceHint="Synced from Firestore"
+                          compact
+                        />
+                      )}
                       <div
                         aria-hidden="true"
                         className="absolute inset-x-0 bottom-0 h-[36%] bg-gradient-to-t from-black/58 via-black/16 to-transparent"
@@ -294,15 +305,23 @@ export function TrendingCarousel() {
                       aria-label={`Focus ${item.name}`}
                       className="group block w-full h-full relative text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#178563]"
                     >
-                      <Image
-                        src={item.image}
-                        alt={item.alt}
-                        fill
-                        loading="lazy"
-                        draggable={false}
-                        sizes="(max-width: 768px) 60vw, 440px"
-                        className="object-cover resort-photo-vivid"
-                      />
+                      {hasValidImg ? (
+                        <Image
+                          src={item.image}
+                          alt={item.alt}
+                          fill
+                          loading="lazy"
+                          draggable={false}
+                          sizes="(max-width: 768px) 60vw, 440px"
+                          className="object-cover resort-photo-vivid"
+                        />
+                      ) : (
+                        <PropertyPhotoPlaceholder
+                          label={item.name}
+                          replaceHint="Synced from Firestore"
+                          compact
+                        />
+                      )}
                       <div
                         aria-hidden="true"
                         className="absolute inset-x-0 bottom-0 h-[34%] bg-gradient-to-t from-black/52 via-black/14 to-transparent"

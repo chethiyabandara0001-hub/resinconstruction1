@@ -83,12 +83,8 @@ export const PROPERTY_BRAND = {
       "Discover a welcoming retreat surrounded by the relaxed atmosphere of Sri Lanka's southern coastline. Enjoy peaceful moments, explore nearby beaches and make your stay memorable.",
     primaryCta: 'Explore Accommodation',
     secondaryCta: 'Contact Us',
-    heroImage: '/images/srilanka/coastal-hero.jpg',
-    heroImages: [
-      '/images/srilanka/coastal-hero.jpg',
-      '/images/srilanka/talalla-beach.jpg',
-      '/images/srilanka/hiriketiya-beach.jpg',
-    ],
+    heroImage: '',
+    heroImages: [] as string[],
     heroImageAlt:
       "Tranquil dusk shoreline and palm trees along Sri Lanka's southern coastline near Talalla",
   },
@@ -140,12 +136,12 @@ export const PROPERTY_BRAND = {
       "Have questions about accommodation or planning your visit? We'd love to hear from you. Contact us and let us help make your stay at Talalla Beliwatta Resort enjoyable.",
   },
   sectionImages: {
-    homeStoryImage: '/images/property/exterior-01.jpg',
-    homeAccommodationImage: '/images/property/room-01.jpg',
-    homeExperiencesImage: '/images/srilanka/hiriketiya-beach.jpg',
-    homeContactImage: '/images/srilanka/dondra-lighthouse.jpg',
-    aboutStoryImage: '/images/property/exterior-01.jpg',
-    aboutCoastlineImage: '/images/srilanka/talalla-beach.jpg',
+    homeStoryImage: '',
+    homeAccommodationImage: '',
+    homeExperiencesImage: '',
+    homeContactImage: '',
+    aboutStoryImage: '',
+    aboutCoastlineImage: '',
   },
   footerDescription:
     "Talalla Beliwatta Resort welcomes travellers seeking a relaxing stay along Sri Lanka's southern coastline. Discover beautiful surroundings, enjoy a comfortable getaway and create lasting memories.",
@@ -252,7 +248,7 @@ export const FLOATING_BOOKING_CHANNELS: FloatingBookingChannel[] = [
 
 /**
  * OWNER-EDITABLE ACCOMMODATION SLOTS
- * Populated with curated coastal resort photography in /public/images/property/*.jpg.
+ * Photographs are uploaded via the Admin Panel and synced exclusively from Firestore.
  */
 export const ACCOMMODATIONS: AccommodationSlot[] = [
   {
@@ -261,9 +257,9 @@ export const ACCOMMODATIONS: AccommodationSlot[] = [
     name: 'Accommodation Option 01',
     shortDescription:
       'Bright and welcoming guest bedroom featuring natural timber accents, comfortable bedding, and a calm coastal atmosphere at Talalla Beliwatta Resort.',
-    photoUrl: '/images/property/room-01.jpg',
+    photoUrl: null,
     photoSlotLabel: 'Actual Room Photograph 01',
-    photoReplaceHint: '/public/images/property/room-01.jpg',
+    photoReplaceHint: 'Upload via Admin Panel to Firestore',
     maxGuests: 'To be confirmed by owner',
     bedConfiguration: 'To be confirmed by owner',
     roomSize: 'To be confirmed by owner',
@@ -278,9 +274,9 @@ export const ACCOMMODATIONS: AccommodationSlot[] = [
     name: 'Accommodation Option 02',
     shortDescription:
       'Relaxed coastal accommodation designed for restful evenings and peaceful mornings after exploring Sri Lanka’s southern beaches.',
-    photoUrl: '/images/property/room-02.jpg',
+    photoUrl: null,
     photoSlotLabel: 'Actual Room Photograph 02',
-    photoReplaceHint: '/public/images/property/room-02.jpg',
+    photoReplaceHint: 'Upload via Admin Panel to Firestore',
     maxGuests: 'To be confirmed by owner',
     bedConfiguration: 'To be confirmed by owner',
     roomSize: 'To be confirmed by owner',
@@ -295,9 +291,9 @@ export const ACCOMMODATIONS: AccommodationSlot[] = [
     name: 'Accommodation Option 03',
     shortDescription:
       'Spacious and serene suite suited to couples, friends, or families enjoying an unhurried getaway along the southern coastline.',
-    photoUrl: '/images/property/room-03.jpg',
+    photoUrl: null,
     photoSlotLabel: 'Actual Room Photograph 03',
-    photoReplaceHint: '/public/images/property/room-03.jpg',
+    photoReplaceHint: 'Upload via Admin Panel to Firestore',
     maxGuests: 'To be confirmed by owner',
     bedConfiguration: 'To be confirmed by owner',
     roomSize: 'To be confirmed by owner',
@@ -370,7 +366,7 @@ export const EXPERIENCES: ExperienceItem[] = [
     regionLabel: 'Southern Coast · Sri Lanka',
     description:
       'Enjoy the coastal scenery, sandy shoreline and relaxed atmosphere of Talalla Beach.',
-    image: '/images/srilanka/talalla-beach.jpg',
+    image: '',
     alt: 'Peaceful golden sandy shoreline and palm trees at Talalla Beach, Southern Province, Sri Lanka',
     mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Talalla+Beach+Sri+Lanka',
   },
@@ -381,7 +377,7 @@ export const EXPERIENCES: ExperienceItem[] = [
     regionLabel: 'Southern Coast · Sri Lanka',
     description:
       'Discover a picturesque coastal bay popular with surfers and beach lovers.',
-    image: '/images/srilanka/hiriketiya-beach.jpg',
+    image: '',
     alt: 'Picturesque horseshoe bay and palm-lined cove at Hiriketiya Beach, Sri Lanka',
     mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Hiriketiya+Beach+Sri+Lanka',
   },
@@ -392,7 +388,7 @@ export const EXPERIENCES: ExperienceItem[] = [
     regionLabel: 'Southern Coast · Sri Lanka',
     description:
       'Explore the local coastal atmosphere, nearby beaches and surrounding attractions.',
-    image: '/images/srilanka/dickwella-coast.jpg',
+    image: '',
     alt: 'Calm coastal shoreline and traditional fishing boats along the Dickwella coast in southern Sri Lanka',
     mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Dickwella+Sri+Lanka',
   },
@@ -403,7 +399,7 @@ export const EXPERIENCES: ExperienceItem[] = [
     regionLabel: 'Southernmost Point · Sri Lanka',
     description:
       "Visit a historic coastal landmark at Sri Lanka's southernmost point.",
-    image: '/images/srilanka/dondra-lighthouse.jpg',
+    image: '',
     alt: "Historic white octagonal Dondra Lighthouse surrounded by palms at Sri Lanka's southernmost point",
     mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Dondra+Head+Lighthouse+Sri+Lanka',
   },
@@ -425,7 +421,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Talalla Beach Shoreline',
     category: 'Nearby Beaches',
     caption: 'Peaceful sandy bay and gentle ocean surf along the southern coast.',
-    image: '/images/srilanka/talalla-beach.jpg',
+    image: null,
     alt: 'Talalla Beach sandy coastline and coconut palms in Southern Province, Sri Lanka',
   },
   {
@@ -433,7 +429,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Hiriketiya Bay at Dusk',
     category: 'Nearby Beaches',
     caption: 'Picturesque crescent bay beloved by surfers and coastal travellers.',
-    image: '/images/srilanka/hiriketiya-beach.jpg',
+    image: null,
     alt: 'Hiriketiya Beach horseshoe cove and palm headland in southern Sri Lanka',
   },
   {
@@ -441,7 +437,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Dickwella Coastline',
     category: 'Nearby Beaches',
     caption: 'Local coastal rhythm, traditional boats, and calm southern waters.',
-    image: '/images/srilanka/dickwella-coast.jpg',
+    image: null,
     alt: 'Dickwella coastal waters and traditional wooden fishing boats in Sri Lanka',
   },
   {
@@ -449,7 +445,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Dondra Head Lighthouse',
     category: 'Nearby Beaches',
     caption: "Historic coastal landmark overlooking the Indian Ocean at Sri Lanka's southern tip.",
-    image: '/images/srilanka/dondra-lighthouse.jpg',
+    image: null,
     alt: 'Historic Dondra Lighthouse overlooking the Indian Ocean in southern Sri Lanka',
   },
   {
@@ -457,43 +453,43 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     title: 'Resort Exterior & Entrance',
     category: 'Property',
     caption: 'Welcoming architectural exterior and tropical grounds at Talalla Beliwatta Resort.',
-    image: '/images/property/exterior-01.jpg',
+    image: null,
     alt: 'Exterior architectural view and tropical gardens of Talalla Beliwatta Resort',
-    replacePathHint: '/public/images/property/exterior-01.jpg',
+    replacePathHint: 'Upload via Admin Panel to Firestore',
   },
   {
     id: 'gal-accommodation-1',
     title: 'Guest Room & Sleeping Quarters',
     category: 'Accommodation',
     caption: 'Bright and restful guest bedroom designed for peaceful coastal stays.',
-    image: '/images/property/room-01.jpg',
+    image: null,
     alt: 'Comfortable guest room and sleeping quarters at Talalla Beliwatta Resort',
-    replacePathHint: '/public/images/property/room-01.jpg',
+    replacePathHint: 'Upload via Admin Panel to Firestore',
   },
   {
     id: 'gal-interiors-1',
     title: 'Living & Lounge Interiors',
     category: 'Interiors',
     caption: 'Airy interior lounge spaces filled with natural daylight and warm coastal textures.',
-    image: '/images/property/interior-01.jpg',
+    image: null,
     alt: 'Interior living and lounge space at Talalla Beliwatta Resort',
-    replacePathHint: '/public/images/property/interior-01.jpg',
+    replacePathHint: 'Upload via Admin Panel to Firestore',
   },
   {
     id: 'gal-gardens-1',
     title: 'Garden & Outdoor Terrace',
     category: 'Gardens & Outdoors',
     caption: 'Lush tropical garden and open-air terrace surrounded by southern palms.',
-    image: '/images/property/garden-01.jpg',
+    image: null,
     alt: 'Tropical garden and outdoor terrace at Talalla Beliwatta Resort',
-    replacePathHint: '/public/images/property/garden-01.jpg',
+    replacePathHint: 'Upload via Admin Panel to Firestore',
   },
   {
     id: 'gal-guest-1',
     title: 'Southern Coast Evening',
     category: 'Guest Experiences',
     caption: 'Relaxed twilight along the southern shoreline near Talalla and Beliwatta.',
-    image: '/images/srilanka/coastal-hero.jpg',
+    image: null,
     alt: 'Twilight coastal scenery along the southern coast of Sri Lanka near Talalla',
   },
 ];

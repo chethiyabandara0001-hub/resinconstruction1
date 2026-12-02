@@ -6,6 +6,7 @@ import { Heart, Mail, Users, BedDouble, Maximize2, Bath } from 'lucide-react';
 import { AccommodationSlot } from '@/lib/propertyConfig';
 import { PropertyPhotoPlaceholder } from '@/components/PropertyPhotoPlaceholder';
 import { useVilla } from '@/components/VillaProvider';
+import { isValidCmsImageSrc } from '@/lib/imageUpload';
 
 interface AccommodationCardProps {
   room: AccommodationSlot;
@@ -32,7 +33,7 @@ export function AccommodationCard({
             aria-label={`View details for ${room.name}`}
             className="block w-full h-full relative text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#178563]"
           >
-            {room.photoUrl ? (
+            {isValidCmsImageSrc(room.photoUrl) ? (
               <Image
                 src={room.photoUrl}
                 alt={room.name}

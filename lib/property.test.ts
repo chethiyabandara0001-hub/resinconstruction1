@@ -59,9 +59,12 @@ test('brand identity uses exact spelling Talalla Beliwatta Resort with zero lega
   assert.equal(/pool|restaurant|spa|air conditioning|breakfast/.test(facilityNames), false);
 });
 
-test('all accommodation slots and gallery items have populated web images and cross-section + floating channels are configured', () => {
-  assert.ok(ACCOMMODATIONS.every((room) => typeof room.photoUrl === 'string' && room.photoUrl.startsWith('/images/')));
-  assert.ok(GALLERY_ITEMS.every((item) => typeof item.image === 'string' && item.image.startsWith('/images/')));
+test('zero local mock images exist in project config defaults and all photos sync from Firestore', () => {
+  assert.equal(PROPERTY_BRAND.hero.heroImage, '');
+  assert.equal(PROPERTY_BRAND.hero.heroImages.length, 0);
+  assert.ok(ACCOMMODATIONS.every((room) => room.photoUrl === null));
+  assert.ok(EXPERIENCES.every((exp) => exp.image === ''));
+  assert.ok(GALLERY_ITEMS.every((item) => item.image === null));
 
   assert.equal(CROSS_SECTION_ITEMS.length, 3);
   assert.deepEqual(
@@ -155,7 +158,7 @@ test('WhatsApp URL helper returns null when placeholder is unverified and valid 
 test('gallery filtering and shortlist toggling work deterministically', () => {
   const beaches = filterGalleryItems(GALLERY_ITEMS, 'Nearby Beaches');
   assert.equal(beaches.length, 4);
-  assert.ok(beaches.every((i) => i.image !== null));
+  assert.ok(beaches.every((i) => i.image === null));
 
   const propertySlots = filterGalleryItems(GALLERY_ITEMS, 'Property');
   assert.equal(propertySlots.length, 1);
@@ -185,6 +188,7 @@ test('admin panel credentials and Firestore CMS CRUD operations add, update, and
   assert.equal(verifyAdminCredentials('MERLINFIVERR0@GMAIL.COM ', 'g2jabB80'), true);
   assert.equal(verifyAdminCredentials('merlinfiverr0@gmail.com', 'wrongpass'), false);
 
+  const firestorePhotoA = 'data:image/webp;base64,UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA';
   let content = getDefaultSiteContent();
   assert.equal(content.accommodations.length, 3);
 
@@ -193,9 +197,9 @@ test('admin panel credentials and Firestore CMS CRUD operations add, update, and
     slug: 'ocean-suite-4',
     name: 'Ocean Breeze Suite',
     shortDescription: 'Spacious ocean suite.',
-    photoUrl: '/images/property/room-01.jpg',
+    photoUrl: firestorePhotoA,
     photoSlotLabel: 'Ocean Suite Photo',
-    photoReplaceHint: '/images/property/room-01.jpg',
+    photoReplaceHint: 'Upload via Admin Panel to Firestore',
     maxGuests: '4 Guests',
     bedConfiguration: '2 Queen Beds',
     roomSize: '48 m²',
@@ -223,7 +227,7 @@ test('admin panel credentials and Firestore CMS CRUD operations add, update, and
     title: 'Sunset Terrace View',
     category: 'Property',
     caption: 'Golden hour at Talalla Beliwatta Resort.',
-    image: '/images/property/exterior-01.jpg',
+    image: firestorePhotoA,
     alt: 'Sunset terrace',
   });
   assert.equal(content.galleryItems.length, initialGalleryCount + 1);
@@ -243,52 +247,52 @@ test('admin panel credentials and Firestore CMS CRUD operations add, update, and
   assert.equal(legacyDocSanitized.brand.name, 'Talalla Beliwatta Resort');
 });
 
-test('multi-image hero CMS helpers add, update, reorder, remove, and stay compatible with legacy single heroImage docs', () => {
+test('multi-image hero CMS helpers add, update, reorder, remove, and stay compatible with Firestore data:image/... URLs', () => {
+  const sampleDataUrlA =
+    'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=';
+  const sampleDataUrlB =
+    'data:image/webp;base64,UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA';
+  const sampleDataUrlC =
+    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
   let content = getDefaultSiteContent();
-  assert.equal(content.brand.hero.heroImages.length, 3);
-  assert.equal(content.brand.hero.heroImage, content.brand.hero.heroImages[0]);
+  assert.equal(content.brand.hero.heroImages.length, 0);
 
-  content = addHeroImage(content, '/images/srilanka/dondra-lighthouse.jpg');
-  assert.equal(content.brand.hero.heroImages.length, 4);
+  content = addHeroImage(content, sampleDataUrlA);
+  content = addHeroImage(content, sampleDataUrlB);
+  assert.equal(content.brand.hero.heroImages.length, 2);
 
-  content = updateHeroImage(content, 3, '/images/property/exterior-01.jpg');
-  assert.equal(content.brand.hero.heroImages[3], '/images/property/exterior-01.jpg');
+  content = updateHeroImage(content, 1, sampleDataUrlC);
+  assert.equal(content.brand.hero.heroImages[1], sampleDataUrlC);
 
-  content = moveHeroImage(content, 3, 0);
-  assert.equal(content.brand.hero.heroImages[0], '/images/property/exterior-01.jpg');
-  assert.equal(content.brand.hero.heroImage, '/images/property/exterior-01.jpg');
+  content = moveHeroImage(content, 1, 0);
+  assert.equal(content.brand.hero.heroImages[0], sampleDataUrlC);
+  assert.equal(content.brand.hero.heroImage, sampleDataUrlC);
 
   content = removeHeroImage(content, 0);
-  assert.equal(content.brand.hero.heroImages.length, 3);
-  assert.equal(content.brand.hero.heroImage, content.brand.hero.heroImages[0]);
+  assert.equal(content.brand.hero.heroImages.length, 1);
+  assert.equal(content.brand.hero.heroImage, sampleDataUrlA);
 
-  // Backward compatibility when an existing Firestore doc only has heroImage
+  // Backward compatibility when an existing Firestore doc only has heroImage with a Firestore data URL
   const legacySanitized = sanitizeSiteContent({
     brand: {
       ...content.brand,
       hero: {
         ...content.brand.hero,
-        heroImage: '/images/srilanka/dickwella-coast.jpg',
+        heroImage: sampleDataUrlB,
         heroImages: [],
       },
     },
   });
-  assert.deepEqual(legacySanitized.brand.hero.heroImages, [
-    '/images/srilanka/dickwella-coast.jpg',
-  ]);
-  assert.equal(
-    legacySanitized.brand.hero.heroImage,
-    '/images/srilanka/dickwella-coast.jpg'
-  );
+  assert.deepEqual(legacySanitized.brand.hero.heroImages, [sampleDataUrlB]);
+  assert.equal(legacySanitized.brand.hero.heroImage, sampleDataUrlB);
 
   // Device-uploaded Firestore data:image/... URLs are preserved and validated for UI syncing
-  const sampleDataUrl =
-    'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=';
-  const withDeviceHero = addHeroImage(content, sampleDataUrl);
+  const withDeviceHero = addHeroImage(content, sampleDataUrlC);
   const sanitizedDevice = sanitizeSiteContent(withDeviceHero);
-  assert.ok(sanitizedDevice.brand.hero.heroImages.includes(sampleDataUrl));
+  assert.ok(sanitizedDevice.brand.hero.heroImages.includes(sampleDataUrlC));
 
-  // If a Firestore document has an empty galleryItems array, sanitizeSiteContent restores the default gallery photos so the Gallery section never vanishes
+  // If a Firestore document has an empty galleryItems array, sanitizeSiteContent restores the default gallery slots
   const emptyGallerySanitized = sanitizeSiteContent({
     ...content,
     galleryItems: [],
@@ -299,16 +303,16 @@ test('multi-image hero CMS helpers add, update, reorder, remove, and stay compat
   const withContactSectionImage = updateSectionImage(
     content,
     'homeContactImage',
-    sampleDataUrl
+    sampleDataUrlA
   );
   const withAboutCoastlineImage = updateSectionImage(
     withContactSectionImage,
     'aboutCoastlineImage',
-    sampleDataUrl
+    sampleDataUrlB
   );
   const sanitizedSections = sanitizeSiteContent(withAboutCoastlineImage);
-  assert.equal(sanitizedSections.brand.sectionImages.homeContactImage, sampleDataUrl);
-  assert.equal(sanitizedSections.brand.sectionImages.aboutCoastlineImage, sampleDataUrl);
+  assert.equal(sanitizedSections.brand.sectionImages.homeContactImage, sampleDataUrlA);
+  assert.equal(sanitizedSections.brand.sectionImages.aboutCoastlineImage, sampleDataUrlB);
 });
 
 

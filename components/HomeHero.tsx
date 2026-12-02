@@ -24,13 +24,13 @@ export function HomeHero() {
     if (PROPERTY_BRAND.hero.heroImage && isValidCmsImageSrc(PROPERTY_BRAND.hero.heroImage)) {
       return [PROPERTY_BRAND.hero.heroImage.trim()];
     }
-    return ['/images/srilanka/coastal-hero.jpg'];
+    return [];
   }, [PROPERTY_BRAND.hero.heroImages, PROPERTY_BRAND.hero.heroImage]);
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [isInView, setIsInView] = useState(true);
-  const safeIndex = activeIndex % heroImages.length;
   const imageCount = heroImages.length;
+  const safeIndex = imageCount > 0 ? activeIndex % imageCount : 0;
 
   useEffect(() => {
     const wrapper = wrapperRef.current;
@@ -121,6 +121,7 @@ export function HomeHero() {
                 src={src}
                 alt={`${PROPERTY_BRAND.hero.heroImageAlt}${imageCount > 1 ? ` (${idx + 1} of ${imageCount})` : ''}`}
                 fill
+                quality={95}
                 priority={idx === 0}
                 loading={idx === 0 ? 'eager' : 'lazy'}
                 referrerPolicy="no-referrer"

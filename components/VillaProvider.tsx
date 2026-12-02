@@ -231,7 +231,7 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
         heroImage:
           sanitized.brand.hero.heroImages.length > 0 &&
           sanitized.brand.hero.heroImages[0]?.startsWith('data:image/')
-            ? '/images/srilanka/coastal-hero.jpg'
+            ? ''
             : sanitized.brand.hero.heroImage,
       },
     };

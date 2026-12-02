@@ -16,6 +16,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { AccommodationSlot, PROPERTY_BRAND } from '@/lib/propertyConfig';
 import { PropertyPhotoPlaceholder } from '@/components/PropertyPhotoPlaceholder';
 import { useVilla } from '@/components/VillaProvider';
+import { isValidCmsImageSrc } from '@/lib/imageUpload';
 
 interface AccommodationDetailModalProps {
   room: AccommodationSlot | null;
@@ -73,7 +74,7 @@ export function AccommodationDetailModal({
             <div className="grid grid-cols-1 md:grid-cols-2">
               {/* Photo or Replaceable Slot */}
               <div className="relative aspect-[4/3] md:aspect-auto md:min-h-[440px] bg-[#EDF6F2] border-b md:border-b-0 md:border-r border-[#D5EAE0] resort-photo-frame">
-                {room.photoUrl ? (
+                {isValidCmsImageSrc(room.photoUrl) ? (
                   <Image
                     src={room.photoUrl}
                     alt={room.name}

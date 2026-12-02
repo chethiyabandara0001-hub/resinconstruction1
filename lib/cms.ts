@@ -149,6 +149,21 @@ function normalizeLegacyBrandText(text: string): string {
     .replace(/Talalla%20Beliatte%20Villa/gi, 'Talalla%20Beliwatta%20Resort');
 }
 
+function cleanFirestoreImageSrc(src: unknown): string {
+  if (typeof src !== 'string') return '';
+  const trimmed = src.trim();
+  if (!trimmed) return '';
+  if (
+    trimmed.startsWith('/images/property/') ||
+    trimmed.startsWith('/images/srilanka/') ||
+    trimmed.startsWith('/public/images/property/') ||
+    trimmed.startsWith('/public/images/srilanka/')
+  ) {
+    return '';
+  }
+  return trimmed;
+}
+
 export function sanitizeSiteContent(
   raw: Partial<SiteContent> | null | undefined
 ): SiteContent {
@@ -178,15 +193,14 @@ export function sanitizeSiteContent(
       const rawHero = rawBrand?.hero;
       const cleanedImages = Array.isArray(rawHero?.heroImages)
         ? rawHero.heroImages
-            .filter((img): img is string => typeof img === 'string')
-            .map((img) => img.trim())
+            .map((img) => cleanFirestoreImageSrc(img))
             .filter(Boolean)
             .slice(0, 12)
         : [];
-      const fallbackSingle =
-        typeof rawHero?.heroImage === 'string' && rawHero.heroImage.trim()
-          ? [rawHero.heroImage.trim()]
-          : defaults.brand.hero.heroImages;
+      const singleCleaned = cleanFirestoreImageSrc(rawHero?.heroImage);
+      const fallbackSingle = singleCleaned
+        ? [singleCleaned]
+        : defaults.brand.hero.heroImages;
       const resolvedImages =
         cleanedImages.length > 0 ? cleanedImages : fallbackSingle;
       return {
@@ -248,35 +262,23 @@ export function sanitizeSiteContent(
     },
     sectionImages: {
       homeStoryImage:
-        typeof rawBrand?.sectionImages?.homeStoryImage === 'string' &&
-        rawBrand.sectionImages.homeStoryImage.trim()
-          ? rawBrand.sectionImages.homeStoryImage.trim()
-          : defaults.brand.sectionImages.homeStoryImage,
+        cleanFirestoreImageSrc(rawBrand?.sectionImages?.homeStoryImage) ||
+        defaults.brand.sectionImages.homeStoryImage,
       homeAccommodationImage:
-        typeof rawBrand?.sectionImages?.homeAccommodationImage === 'string' &&
-        rawBrand.sectionImages.homeAccommodationImage.trim()
-          ? rawBrand.sectionImages.homeAccommodationImage.trim()
-          : defaults.brand.sectionImages.homeAccommodationImage,
+        cleanFirestoreImageSrc(rawBrand?.sectionImages?.homeAccommodationImage) ||
+        defaults.brand.sectionImages.homeAccommodationImage,
       homeExperiencesImage:
-        typeof rawBrand?.sectionImages?.homeExperiencesImage === 'string' &&
-        rawBrand.sectionImages.homeExperiencesImage.trim()
-          ? rawBrand.sectionImages.homeExperiencesImage.trim()
-          : defaults.brand.sectionImages.homeExperiencesImage,
+        cleanFirestoreImageSrc(rawBrand?.sectionImages?.homeExperiencesImage) ||
+        defaults.brand.sectionImages.homeExperiencesImage,
       homeContactImage:
-        typeof rawBrand?.sectionImages?.homeContactImage === 'string' &&
-        rawBrand.sectionImages.homeContactImage.trim()
-          ? rawBrand.sectionImages.homeContactImage.trim()
-          : defaults.brand.sectionImages.homeContactImage,
+        cleanFirestoreImageSrc(rawBrand?.sectionImages?.homeContactImage) ||
+        defaults.brand.sectionImages.homeContactImage,
       aboutStoryImage:
-        typeof rawBrand?.sectionImages?.aboutStoryImage === 'string' &&
-        rawBrand.sectionImages.aboutStoryImage.trim()
-          ? rawBrand.sectionImages.aboutStoryImage.trim()
-          : defaults.brand.sectionImages.aboutStoryImage,
+        cleanFirestoreImageSrc(rawBrand?.sectionImages?.aboutStoryImage) ||
+        defaults.brand.sectionImages.aboutStoryImage,
       aboutCoastlineImage:
-        typeof rawBrand?.sectionImages?.aboutCoastlineImage === 'string' &&
-        rawBrand.sectionImages.aboutCoastlineImage.trim()
-          ? rawBrand.sectionImages.aboutCoastlineImage.trim()
-          : defaults.brand.sectionImages.aboutCoastlineImage,
+        cleanFirestoreImageSrc(rawBrand?.sectionImages?.aboutCoastlineImage) ||
+        defaults.brand.sectionImages.aboutCoastlineImage,
     },
   };
 
@@ -325,13 +327,17 @@ export function sanitizeSiteContent(
         : defaults.floatingChannels,
     accommodations:
       Array.isArray(raw.accommodations) && raw.accommodations.length > 0
-        ? raw.accommodations.slice(0, 50).map((acc) => ({
-            ...acc,
-            shortDescription:
-              typeof acc.shortDescription === 'string'
-                ? normalizeLegacyBrandText(acc.shortDescription)
-                : acc.shortDescription,
-          }))
+        ? raw.accommodations.slice(0, 50).map((acc) => {
+            const cleanedPhoto = cleanFirestoreImageSrc(acc.photoUrl);
+            return {
+              ...acc,
+              photoUrl: cleanedPhoto || null,
+              shortDescription:
+                typeof acc.shortDescription === 'string'
+                  ? normalizeLegacyBrandText(acc.shortDescription)
+                  : acc.shortDescription,
+            };
+          })
         : defaults.accommodations,
     facilities:
       Array.isArray(raw.facilities) && raw.facilities.length > 0
@@ -339,21 +345,31 @@ export function sanitizeSiteContent(
         : defaults.facilities,
     experiences:
       Array.isArray(raw.experiences) && raw.experiences.length > 0
-        ? raw.experiences.slice(0, 50)
+        ? raw.experiences.slice(0, 50).map((exp) => ({
+            ...exp,
+            image: cleanFirestoreImageSrc(exp.image),
+          }))
         : defaults.experiences,
     galleryItems:
       Array.isArray(raw.galleryItems) && raw.galleryItems.length > 0
-        ? raw.galleryItems.slice(0, 100).map((gal) => ({
-            ...gal,
-            caption:
-              typeof gal.caption === 'string'
-                ? normalizeLegacyBrandText(gal.caption)
-                : gal.caption,
-            alt:
-              typeof gal.alt === 'string'
-                ? normalizeLegacyBrandText(gal.alt)
-                : gal.alt,
-          }))
+        ? raw.galleryItems
+            .filter((gal) => gal && gal.id !== 'gal-test')
+            .slice(0, 100)
+            .map((gal) => {
+              const cleanedImg = cleanFirestoreImageSrc(gal.image);
+              return {
+                ...gal,
+                image: cleanedImg || null,
+                caption:
+                  typeof gal.caption === 'string'
+                    ? normalizeLegacyBrandText(gal.caption)
+                    : gal.caption,
+                alt:
+                  typeof gal.alt === 'string'
+                    ? normalizeLegacyBrandText(gal.alt)
+                    : gal.alt,
+              };
+            })
         : defaults.galleryItems,
   };
 }

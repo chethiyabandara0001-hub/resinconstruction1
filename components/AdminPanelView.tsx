@@ -67,7 +67,10 @@ import {
   GalleryCategory,
   GalleryItem,
 } from '@/lib/propertyConfig';
-import { readDeviceImageAsFirestoreDataUrl } from '@/lib/imageUpload';
+import {
+  CompressImageOptions,
+  readDeviceImageAsFirestoreDataUrl,
+} from '@/lib/imageUpload';
 import { useVilla } from '@/components/VillaProvider';
 
 const ADMIN_SESSION_KEY = 'talalla_admin_authenticated_v1';
@@ -188,13 +191,14 @@ export function AdminPanelView() {
     slotId: string,
     file: File | undefined,
     applyImage: (baseContent: SiteContent, dataUrl: string) => SiteContent,
-    successLabel: string
+    successLabel: string,
+    options?: CompressImageOptions
   ) => {
     if (!file) return;
     setUploadingSlotId(slotId);
     setErrorMessage(null);
     try {
-      const dataUrl = await readDeviceImageAsFirestoreDataUrl(file);
+      const dataUrl = await readDeviceImageAsFirestoreDataUrl(file, options);
       const next = applyImage(draft, dataUrl);
       await persistDraft(next, successLabel);
     } catch (err) {
@@ -217,9 +221,9 @@ export function AdminPanelView() {
       name: `Accommodation Option 0${idx}`,
       shortDescription:
         'Welcoming coastal guest room with natural light, comfortable bedding, and serene garden views.',
-      photoUrl: '/images/property/room-01.jpg',
+      photoUrl: null,
       photoSlotLabel: `Room Photograph 0${idx}`,
-      photoReplaceHint: '/images/property/room-01.jpg',
+      photoReplaceHint: 'Upload via Admin Panel to Firestore',
       maxGuests: '2 Guests',
       bedConfiguration: '1 King Bed',
       roomSize: '32 m²',
@@ -259,7 +263,7 @@ export function AdminPanelView() {
       regionLabel: 'Southern Coast · Sri Lanka',
       description:
         'Explore scenic sandy bays, palm-fringed headlands, and local coastal culture.',
-      image: '/images/srilanka/talalla-beach.jpg',
+      image: '',
       alt: 'Southern Sri Lanka coastline view',
       mapsUrl:
         'https://www.google.com/maps/search/?api=1&query=Talalla+Beach+Sri+Lanka',
@@ -355,7 +359,9 @@ export function AdminPanelView() {
   const resolvedHeroImages =
     draft.brand.hero.heroImages && draft.brand.hero.heroImages.length > 0
       ? draft.brand.hero.heroImages
-      : [draft.brand.hero.heroImage || '/images/srilanka/coastal-hero.jpg'];
+      : draft.brand.hero.heroImage
+        ? [draft.brand.hero.heroImage]
+        : [];
 
   const handleAddHeroImageFromDevice = async (file: File | undefined) => {
     if (!file) return;
@@ -363,7 +369,8 @@ export function AdminPanelView() {
       'hero-new',
       file,
       (prev, dataUrl) => addHeroImage(prev, dataUrl),
-      'Uploaded new hero image from device to Firestore and synced live.'
+      'Uploaded new Full-HD hero image from device to Firestore and synced live.',
+      { preset: 'hero' }
     );
   };
 
@@ -846,7 +853,8 @@ export function AdminPanelView() {
                               `hero-${idx}`,
                               file,
                               (prev, dataUrl) => updateHeroImage(prev, idx, dataUrl),
-                              `Updated Hero Slide #${idx + 1} in Firestore.`
+                              `Updated Hero Slide #${idx + 1} (Full-HD) in Firestore.`,
+                              { preset: 'hero' }
                             );
                           }}
                           className="sr-only"
@@ -984,21 +992,28 @@ export function AdminPanelView() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {HOME_SECTION_IMAGE_SLOTS.map((slot) => {
                   const currentImg =
-                    draft.brand.sectionImages?.[slot.key] ||
-                    '/images/property/exterior-01.jpg';
+                    draft.brand.sectionImages?.[slot.key] || '';
                   return (
                     <div
                       key={slot.key}
                       className="border border-[#E6E9E2] rounded-xl p-4 bg-[#FAFAF7] flex flex-col sm:flex-row items-start sm:items-center gap-4"
                     >
-                      <div className="w-full sm:w-36 aspect-[4/3] rounded-lg overflow-hidden border border-[#E6E9E2] bg-[#EDF6F2] shrink-0">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={currentImg}
-                          alt={slot.title}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
-                        />
+                      <div className="w-full sm:w-36 aspect-[4/3] rounded-lg overflow-hidden border border-[#E6E9E2] bg-[#EDF6F2] shrink-0 flex items-center justify-center">
+                        {currentImg ? (
+                          <>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={currentImg}
+                              alt={slot.title}
+                              referrerPolicy="no-referrer"
+                              className="w-full h-full object-cover"
+                            />
+                          </>
+                        ) : (
+                          <span className="text-[11px] font-medium text-[#5A655E] px-2 text-center">
+                            No image in Firestore
+                          </span>
+                        )}
                       </div>
                       <div className="flex-1 min-w-0 space-y-2">
                         <div>
@@ -2359,7 +2374,8 @@ export function AdminPanelView() {
                                 `hero-${idx}`,
                                 file,
                                 (prev, dataUrl) => updateHeroImage(prev, idx, dataUrl),
-                                `Uploaded device image for Hero Slide #${idx + 1} to Firestore and synced live.`
+                                `Uploaded Full-HD device image for Hero Slide #${idx + 1} to Firestore and synced live.`,
+                                { preset: 'hero' }
                               );
                             }}
                             className="sr-only"

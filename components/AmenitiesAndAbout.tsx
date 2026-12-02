@@ -17,6 +17,8 @@ import { GALLERY_ITEMS, GalleryItem } from '@/lib/propertyConfig';
 import { useVilla } from '@/components/VillaProvider';
 import { useGsapReveal } from '@/lib/gsap';
 import { ResortMapSection } from '@/components/ResortMapSection';
+import { PropertyPhotoPlaceholder } from '@/components/PropertyPhotoPlaceholder';
+import { isValidCmsImageSrc } from '@/lib/imageUpload';
 
 const FACILITY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   'free-wifi': Wifi,
@@ -32,45 +34,45 @@ export function AmenitiesAndAbout() {
   const PROPERTY_BRAND = siteContent.brand;
   const FACILITIES = siteContent.facilities;
   const rawGalleryWithImages = siteContent.galleryItems.filter(
-    (item): item is GalleryItem & { image: string } => Boolean(item.image)
+    (item): item is GalleryItem & { image: string } => isValidCmsImageSrc(item.image)
   );
   const galleryPreviewItems = (
     rawGalleryWithImages.length > 0
       ? rawGalleryWithImages
       : GALLERY_ITEMS.filter(
-          (item): item is GalleryItem & { image: string } => Boolean(item.image)
+          (item): item is GalleryItem & { image: string } => isValidCmsImageSrc(item.image)
         )
   ).slice(0, 6);
 
-  const storyImageSrc =
-    PROPERTY_BRAND.sectionImages?.homeStoryImage ||
+  const storyImageSrc = [
+    PROPERTY_BRAND.sectionImages?.homeStoryImage,
     siteContent.galleryItems.find(
-      (g) => g.category === 'Property' && Boolean(g.image)
-    )?.image ||
-    galleryPreviewItems[0]?.image ||
-    '/images/property/exterior-01.jpg';
+      (g) => g.category === 'Property' && isValidCmsImageSrc(g.image)
+    )?.image,
+    galleryPreviewItems[0]?.image,
+  ].find(isValidCmsImageSrc) ?? '';
 
-  const accommodationHighlightSrc =
-    PROPERTY_BRAND.sectionImages?.homeAccommodationImage ||
-    siteContent.accommodations.find((room) => Boolean(room.photoUrl))?.photoUrl ||
+  const accommodationHighlightSrc = [
+    PROPERTY_BRAND.sectionImages?.homeAccommodationImage,
+    siteContent.accommodations.find((room) => isValidCmsImageSrc(room.photoUrl))?.photoUrl,
     siteContent.galleryItems.find(
-      (g) => g.category === 'Accommodation' && Boolean(g.image)
-    )?.image ||
-    '/images/property/room-01.jpg';
+      (g) => g.category === 'Accommodation' && isValidCmsImageSrc(g.image)
+    )?.image,
+  ].find(isValidCmsImageSrc) ?? '';
 
-  const experiencesHighlightSrc =
-    PROPERTY_BRAND.sectionImages?.homeExperiencesImage ||
-    siteContent.experiences.find((e) => e.slug === 'hiriketiya-beach' && Boolean(e.image))
-      ?.image ||
-    siteContent.experiences.find((e) => Boolean(e.image))?.image ||
-    '/images/srilanka/hiriketiya-beach.jpg';
+  const experiencesHighlightSrc = [
+    PROPERTY_BRAND.sectionImages?.homeExperiencesImage,
+    siteContent.experiences.find((e) => e.slug === 'hiriketiya-beach' && isValidCmsImageSrc(e.image))
+      ?.image,
+    siteContent.experiences.find((e) => isValidCmsImageSrc(e.image))?.image,
+  ].find(isValidCmsImageSrc) ?? '';
 
-  const contactHighlightSrc =
-    PROPERTY_BRAND.sectionImages?.homeContactImage ||
-    siteContent.experiences.find((e) => e.slug === 'dondra-lighthouse' && Boolean(e.image))
-      ?.image ||
-    siteContent.experiences[siteContent.experiences.length - 1]?.image ||
-    '/images/srilanka/dondra-lighthouse.jpg';
+  const contactHighlightSrc = [
+    PROPERTY_BRAND.sectionImages?.homeContactImage,
+    siteContent.experiences.find((e) => e.slug === 'dondra-lighthouse' && isValidCmsImageSrc(e.image))
+      ?.image,
+    siteContent.experiences[siteContent.experiences.length - 1]?.image,
+  ].find(isValidCmsImageSrc) ?? '';
 
   const [lightboxItem, setLightboxItem] = useState<
     (GalleryItem & { image: string }) | null
@@ -100,15 +102,22 @@ export function AmenitiesAndAbout() {
             className="grid grid-cols-1 lg:grid-cols-2 items-center gap-10 lg:gap-16 will-change-transform"
           >
             <div className="group relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EDF6F2] border border-[#D5EAE0] shadow-[0_14px_36px_rgba(20,51,42,0.09)] resort-photo-frame">
-              <Image
-                src={storyImageSrc}
-                alt="Talalla Beliwatta Resort exterior and tropical garden surroundings"
-                fill
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                sizes="(max-width: 1024px) 100vw, 580px"
-                className="object-cover resort-photo-vivid"
-              />
+              {isValidCmsImageSrc(storyImageSrc) ? (
+                <Image
+                  src={storyImageSrc}
+                  alt="Talalla Beliwatta Resort exterior and tropical garden surroundings"
+                  fill
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  sizes="(max-width: 1024px) 100vw, 580px"
+                  className="object-cover resort-photo-vivid"
+                />
+              ) : (
+                <PropertyPhotoPlaceholder
+                  label="Our Story Photograph"
+                  replaceHint="Synced from Firestore"
+                />
+              )}
             </div>
 
             <div className="flex flex-col items-start">
@@ -170,15 +179,22 @@ export function AmenitiesAndAbout() {
             </div>
 
             <div className="group order-1 lg:order-2 relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EDF6F2] border border-[#D5EAE0] shadow-[0_14px_36px_rgba(20,51,42,0.09)] resort-photo-frame">
-              <Image
-                src={accommodationHighlightSrc}
-                alt="Guest accommodation interior at Talalla Beliwatta Resort"
-                fill
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                sizes="(max-width: 1024px) 100vw, 580px"
-                className="object-cover resort-photo-vivid"
-              />
+              {isValidCmsImageSrc(accommodationHighlightSrc) ? (
+                <Image
+                  src={accommodationHighlightSrc}
+                  alt="Guest accommodation interior at Talalla Beliwatta Resort"
+                  fill
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  sizes="(max-width: 1024px) 100vw, 580px"
+                  className="object-cover resort-photo-vivid"
+                />
+              ) : (
+                <PropertyPhotoPlaceholder
+                  label="Stay With Us Photograph"
+                  replaceHint="Synced from Firestore"
+                />
+              )}
             </div>
           </div>
 
@@ -188,15 +204,22 @@ export function AmenitiesAndAbout() {
             className="grid grid-cols-1 lg:grid-cols-2 items-center gap-10 lg:gap-16"
           >
             <div className="group relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EDF6F2] border border-[#D5EAE0] shadow-[0_14px_36px_rgba(20,51,42,0.09)] resort-photo-frame">
-              <Image
-                src={experiencesHighlightSrc}
-                alt="Picturesque palm-fringed bay at Hiriketiya Beach along Sri Lanka's southern coast"
-                fill
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                sizes="(max-width: 1024px) 100vw, 580px"
-                className="object-cover resort-photo-vivid"
-              />
+              {isValidCmsImageSrc(experiencesHighlightSrc) ? (
+                <Image
+                  src={experiencesHighlightSrc}
+                  alt="Picturesque palm-fringed bay at Hiriketiya Beach along Sri Lanka's southern coast"
+                  fill
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  sizes="(max-width: 1024px) 100vw, 580px"
+                  className="object-cover resort-photo-vivid"
+                />
+              ) : (
+                <PropertyPhotoPlaceholder
+                  label="Explore The South Photograph"
+                  replaceHint="Synced from Firestore"
+                />
+              )}
             </div>
 
             <div className="flex flex-col items-start">
@@ -353,15 +376,22 @@ export function AmenitiesAndAbout() {
               data-gsap="media-curtain"
               className="group relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-[#EDF6F2] border border-[#D5EAE0] shadow-[0_14px_36px_rgba(20,51,42,0.09)] resort-photo-frame"
             >
-              <Image
-                src={contactHighlightSrc}
-                alt="Historic Dondra Lighthouse surrounded by palms near Talalla in southern Sri Lanka"
-                fill
-                loading="lazy"
-                referrerPolicy="no-referrer"
-                sizes="(max-width: 1024px) 100vw, 580px"
-                className="object-cover resort-photo-vivid"
-              />
+              {isValidCmsImageSrc(contactHighlightSrc) ? (
+                <Image
+                  src={contactHighlightSrc}
+                  alt="Historic Dondra Lighthouse surrounded by palms near Talalla in southern Sri Lanka"
+                  fill
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  sizes="(max-width: 1024px) 100vw, 580px"
+                  className="object-cover resort-photo-vivid"
+                />
+              ) : (
+                <PropertyPhotoPlaceholder
+                  label="Contact & Reservations Photograph"
+                  replaceHint="Synced from Firestore"
+                />
+              )}
             </div>
           </div>
         </div>

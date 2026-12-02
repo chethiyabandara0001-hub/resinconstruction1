@@ -8,6 +8,8 @@ import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { useVilla } from '@/components/VillaProvider';
 import { useGsapReveal } from '@/lib/gsap';
+import { isValidCmsImageSrc } from '@/lib/imageUpload';
+import { PropertyPhotoPlaceholder } from '@/components/PropertyPhotoPlaceholder';
 
 export function ExperiencesView() {
   const { siteContent, isSaved, toggleSaved, openInquiryModal } = useVilla();
@@ -59,15 +61,23 @@ export function ExperiencesView() {
                     className="group bg-white border border-[#D5EAE0] rounded-xl overflow-hidden flex flex-col scroll-mt-24 shadow-[0_2px_10px_rgba(20,51,42,0.05)] hover:border-[#178563]/50 transition-colors"
                   >
                     <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#EDF6F2] resort-photo-frame">
-                      <Image
-                        src={dest.image}
-                        alt={dest.alt}
-                        fill
-                        priority={idx < 2}
-                        referrerPolicy="no-referrer"
-                        sizes="(max-width: 768px) 100vw, 50vw"
-                        className="object-cover resort-photo-vivid transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                      />
+                      {isValidCmsImageSrc(dest.image) ? (
+                        <Image
+                          src={dest.image}
+                          alt={dest.alt}
+                          fill
+                          priority={idx < 2}
+                          referrerPolicy="no-referrer"
+                          sizes="(max-width: 768px) 100vw, 50vw"
+                          className="object-cover resort-photo-vivid transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                        />
+                      ) : (
+                        <PropertyPhotoPlaceholder
+                          label={dest.name}
+                          replaceHint="Synced from Firestore"
+                          compact
+                        />
+                      )}
 
                       {/* Circular White Save Button */}
                       <button

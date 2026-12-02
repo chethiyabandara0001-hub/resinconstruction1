@@ -29,18 +29,24 @@ export function buildPageMetadata(options: {
       url: canonicalUrl,
       siteName: PROPERTY_BRAND.name,
       type: 'website',
-      images: [
-        {
-          url: `${baseUrl}${PROPERTY_BRAND.hero.heroImage}`,
-          alt: PROPERTY_BRAND.hero.heroImageAlt,
-        },
-      ],
+      ...(PROPERTY_BRAND.hero.heroImage
+        ? {
+            images: [
+              {
+                url: `${baseUrl}${PROPERTY_BRAND.hero.heroImage}`,
+                alt: PROPERTY_BRAND.hero.heroImageAlt,
+              },
+            ],
+          }
+        : {}),
     },
     twitter: {
       card: 'summary_large_image',
       title: options.title,
       description: options.description,
-      images: [`${baseUrl}${PROPERTY_BRAND.hero.heroImage}`],
+      ...(PROPERTY_BRAND.hero.heroImage
+        ? { images: [`${baseUrl}${PROPERTY_BRAND.hero.heroImage}`] }
+        : {}),
     },
   };
 }
@@ -59,7 +65,9 @@ export function buildLodgingBusinessJsonLd() {
     description:
       "Discover Talalla Beliwatta Resort in Sri Lanka's southern coastal region. Explore our accommodation, nearby beaches and enjoy a relaxing getaway.",
     url: baseUrl,
-    image: `${baseUrl}${PROPERTY_BRAND.hero.heroImage}`,
+    ...(PROPERTY_BRAND.hero.heroImage
+      ? { image: `${baseUrl}${PROPERTY_BRAND.hero.heroImage}` }
+      : {}),
     address: {
       '@type': 'PostalAddress',
       addressLocality: 'Talalla / Beliwatta',
