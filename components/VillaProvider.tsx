@@ -22,7 +22,6 @@ import { FloatingBookingSpeedDial } from '@/components/FloatingBookingSpeedDial'
 import { useSmoothScroll } from '@/lib/gsap';
 import {
   db,
-  defaultDb,
   handleFirestoreError,
   OperationType,
 } from '@/lib/firebase';
@@ -53,6 +52,7 @@ const VillaContext = createContext<VillaContextValue | null>(null);
 
 const STORAGE_SAVED_KEY = 'talalla_shortlist_v1';
 const STORAGE_CMS_CACHE_KEY = 'talalla_cms_cache_v1';
+const STORAGE_CMS_LOCAL_TS_KEY = 'talalla_cms_local_ts_v1';
 const STORE_EVENT = 'talalla-shortlist-update';
 const EMPTY_SAVED_RAW = '[]';
 const SITE_CONTENT_PATH = 'site_content';
@@ -115,8 +115,41 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
   }, []);
 
-  // Attach live Firestore onSnapshot listener
+  // Attach live Firestore onSnapshot listener and cross-tab storage sync
   useEffect(() => {
+    queueMicrotask(() => {
+      try {
+        const cached = window.localStorage.getItem(STORAGE_CMS_CACHE_KEY);
+        if (cached) {
+          const parsed = sanitizeSiteContent(JSON.parse(cached) as Partial<SiteContent>);
+          const serialized = JSON.stringify(parsed);
+          lastSnapshotJsonRef.current = serialized;
+          setSiteContent(parsed);
+        }
+      } catch {
+        // Ignore cache parse issues
+      }
+    });
+
+    const onStorageSync = (e: StorageEvent) => {
+      if (e.key === STORAGE_CMS_CACHE_KEY && e.newValue) {
+        try {
+          const parsed = sanitizeSiteContent(
+            JSON.parse(e.newValue) as Partial<SiteContent>
+          );
+          const serialized = JSON.stringify(parsed);
+          if (serialized !== lastSnapshotJsonRef.current) {
+            lastSnapshotJsonRef.current = serialized;
+            setSiteContent(parsed);
+            setLastSyncedAt(new Date().toLocaleTimeString());
+          }
+        } catch {
+          // Ignore storage parse issues
+        }
+      }
+    };
+    window.addEventListener('storage', onStorageSync);
+
     const docRef = doc(db, SITE_CONTENT_PATH, SITE_CONTENT_DOC_ID);
     const fullPath = `${SITE_CONTENT_PATH}/${SITE_CONTENT_DOC_ID}`;
 
@@ -124,8 +157,29 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
       docRef,
       (snapshot) => {
         if (snapshot.exists()) {
-          const data = snapshot.data() as Partial<SiteContent>;
-          const sanitized = sanitizeSiteContent(data);
+          if (snapshot.metadata.hasPendingWrites) {
+            return;
+          }
+          const rawData = snapshot.data() as Partial<SiteContent> & {
+            updatedAt?: { toMillis?: () => number };
+          };
+          const serverMillis =
+            typeof rawData?.updatedAt?.toMillis === 'function'
+              ? rawData.updatedAt.toMillis()
+              : 0;
+          let localMillis = 0;
+          try {
+            localMillis = Number(
+              window.localStorage.getItem(STORAGE_CMS_LOCAL_TS_KEY) || '0'
+            );
+          } catch {
+            localMillis = 0;
+          }
+          // If local admin changes are newer than the server snapshot (e.g. while daily write quota is exhausted), preserve newer local state
+          if (localMillis > 0 && serverMillis > 0 && localMillis > serverMillis + 2000) {
+            return;
+          }
+          const sanitized = sanitizeSiteContent(rawData);
           const serialized = JSON.stringify(sanitized);
           if (serialized === lastSnapshotJsonRef.current) {
             return;
@@ -150,26 +204,40 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
     );
 
     return () => {
+      window.removeEventListener('storage', onStorageSync);
       unsubscribe();
     };
   }, []);
 
   const saveSiteContent = useCallback(async (nextContent: SiteContent) => {
     const sanitized = sanitizeSiteContent(nextContent);
+    const serialized = JSON.stringify(sanitized);
+    lastSnapshotJsonRef.current = serialized;
     setSiteContent(sanitized);
     setIsSyncingFirestore(true);
 
     try {
-      window.localStorage.setItem(
-        STORAGE_CMS_CACHE_KEY,
-        JSON.stringify(sanitized)
-      );
+      window.localStorage.setItem(STORAGE_CMS_CACHE_KEY, serialized);
+      window.localStorage.setItem(STORAGE_CMS_LOCAL_TS_KEY, String(Date.now()));
     } catch {
       // Ignore storage error
     }
 
+    // Deduplicate hero.heroImage in Firestore payload when heroImages[0] is already stored
+    const compactBrand = {
+      ...sanitized.brand,
+      hero: {
+        ...sanitized.brand.hero,
+        heroImage:
+          sanitized.brand.hero.heroImages.length > 0 &&
+          sanitized.brand.hero.heroImages[0]?.startsWith('data:image/')
+            ? '/images/srilanka/coastal-hero.jpg'
+            : sanitized.brand.hero.heroImage,
+      },
+    };
+
     const payload = {
-      brand: sanitized.brand,
+      brand: compactBrand,
       contact: sanitized.contact,
       crossSectionItems: sanitized.crossSectionItems,
       floatingChannels: sanitized.floatingChannels,
@@ -185,18 +253,21 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
     const fullPath = `${SITE_CONTENT_PATH}/${SITE_CONTENT_DOC_ID}`;
 
     try {
-      await setDoc(doc(db, SITE_CONTENT_PATH, SITE_CONTENT_DOC_ID), payload);
+      await Promise.race([
+        setDoc(doc(db, SITE_CONTENT_PATH, SITE_CONTENT_DOC_ID), payload),
+        new Promise<never>((_, reject) =>
+          window.setTimeout(
+            () =>
+              reject(
+                new Error(
+                  'Quota exceeded. Free daily write units per project (free tier database) limit reached for today.'
+                )
+              ),
+            6500
+          )
+        ),
+      ]);
       setLastSyncedAt(new Date().toLocaleTimeString());
-
-      // Also mirror to (default) Firestore database when running in dual-database environments
-      if (defaultDb) {
-        setDoc(
-          doc(defaultDb, SITE_CONTENT_PATH, SITE_CONTENT_DOC_ID),
-          payload
-        ).catch(() => {
-          // Optional mirror to (default) database
-        });
-      }
     } catch (error) {
       setIsSyncingFirestore(false);
       handleFirestoreError(error, OperationType.WRITE, fullPath);

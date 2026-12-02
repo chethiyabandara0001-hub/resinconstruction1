@@ -32,9 +32,9 @@ export async function readDeviceImageAsFirestoreDataUrl(
     throw new Error('Please select a valid image file from your device.');
   }
 
-  const maxDimension = options.maxDimension ?? 1200;
-  const initialQuality = options.initialQuality ?? 0.72;
-  const maxBytes = options.maxBytes ?? 75_000;
+  const maxDimension = options.maxDimension ?? 960;
+  const initialQuality = options.initialQuality ?? 0.65;
+  const maxBytes = options.maxBytes ?? 38_000;
 
   const rawDataUrl = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
