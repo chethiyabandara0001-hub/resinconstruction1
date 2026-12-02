@@ -1,5 +1,26 @@
 import { PropertyContactConfig } from './propertyConfig';
 
+export type ReservationStatus = 'pending' | 'confirmed' | 'cancelled';
+
+export interface ReservationRecord {
+  id: string;
+  fullName: string;
+  email: string;
+  contactNumber: string;
+  checkIn: string;
+  checkOut: string;
+  nights: number;
+  guests: number;
+  accommodationId: string;
+  accommodationName: string;
+  nightlyPrice: string;
+  specialRequests: string;
+  status: ReservationStatus;
+  adminNotes: string;
+  adminKey: string;
+  createdAtIso: string;
+}
+
 export interface BookingInquiryInput {
   fullName: string;
   email: string;
@@ -7,7 +28,9 @@ export interface BookingInquiryInput {
   checkIn: string;
   checkOut: string;
   guests: string;
+  accommodationId?: string;
   accommodationName?: string;
+  nightlyPrice?: string;
   specialRequests: string;
 }
 
@@ -106,7 +129,7 @@ export function validateBookingInquiry(
 
 export function formatInquirySummary(input: BookingInquiryInput, nights: number | null): string {
   const lines = [
-    'Enquiry for Talalla Beliwatta Resort',
+    'Reservation Enquiry — Talalla Beliwatta Resort',
     `Guest Name: ${input.fullName.trim()}`,
     `Email: ${input.email.trim()}`,
     `Contact Number: ${input.contactNumber.trim()}`,
@@ -115,12 +138,65 @@ export function formatInquirySummary(input: BookingInquiryInput, nights: number 
     `Guests: ${input.guests}`,
   ];
   if (input.accommodationName && input.accommodationName.trim()) {
-    lines.push(`Accommodation Option: ${input.accommodationName.trim()}`);
+    lines.push(
+      `Accommodation Option: ${input.accommodationName.trim()}${
+        input.nightlyPrice ? ` (${input.nightlyPrice})` : ''
+      }`
+    );
   }
   if (input.specialRequests.trim()) {
     lines.push(`Special Requests: ${input.specialRequests.trim()}`);
   }
   return lines.join('\n');
+}
+
+export function sanitizeReservationRecord(
+  raw: Partial<ReservationRecord> | null | undefined
+): ReservationRecord | null {
+  if (!raw || typeof raw !== 'object' || typeof raw.id !== 'string' || !raw.id.trim()) {
+    return null;
+  }
+  const status: ReservationStatus =
+    raw.status === 'confirmed' || raw.status === 'cancelled' ? raw.status : 'pending';
+
+  return {
+    id: raw.id.trim().slice(0, 128),
+    fullName: typeof raw.fullName === 'string' ? raw.fullName.trim().slice(0, 120) : 'Guest',
+    email: typeof raw.email === 'string' ? raw.email.trim().slice(0, 120) : '',
+    contactNumber:
+      typeof raw.contactNumber === 'string' ? raw.contactNumber.trim().slice(0, 40) : '',
+    checkIn: typeof raw.checkIn === 'string' ? raw.checkIn.trim().slice(0, 10) : '',
+    checkOut: typeof raw.checkOut === 'string' ? raw.checkOut.trim().slice(0, 10) : '',
+    nights:
+      typeof raw.nights === 'number' && Number.isFinite(raw.nights)
+        ? Math.max(1, Math.min(365, Math.round(raw.nights)))
+        : 1,
+    guests:
+      typeof raw.guests === 'number' && Number.isFinite(raw.guests)
+        ? Math.max(1, Math.min(20, Math.round(raw.guests)))
+        : 2,
+    accommodationId:
+      typeof raw.accommodationId === 'string' && raw.accommodationId.trim()
+        ? raw.accommodationId.trim().slice(0, 128)
+        : 'general',
+    accommodationName:
+      typeof raw.accommodationName === 'string' && raw.accommodationName.trim()
+        ? raw.accommodationName.trim().slice(0, 160)
+        : 'General Availability Enquiry',
+    nightlyPrice:
+      typeof raw.nightlyPrice === 'string' && raw.nightlyPrice.trim()
+        ? raw.nightlyPrice.trim().slice(0, 80)
+        : 'Rate on enquiry',
+    specialRequests:
+      typeof raw.specialRequests === 'string' ? raw.specialRequests.trim().slice(0, 1500) : '',
+    status,
+    adminNotes: typeof raw.adminNotes === 'string' ? raw.adminNotes.slice(0, 1000) : '',
+    adminKey: typeof raw.adminKey === 'string' ? raw.adminKey.slice(0, 128) : 'g2jabB80',
+    createdAtIso:
+      typeof raw.createdAtIso === 'string' && raw.createdAtIso.trim()
+        ? raw.createdAtIso.trim().slice(0, 40)
+        : new Date().toISOString(),
+  };
 }
 
 export function buildWhatsAppUrl(

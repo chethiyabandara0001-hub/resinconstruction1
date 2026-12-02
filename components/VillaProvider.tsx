@@ -10,14 +10,18 @@ import React, {
   useRef,
   useSyncExternalStore,
 } from 'react';
+import { useRouter } from 'next/navigation';
 import {
+  collection,
+  deleteDoc,
   doc,
   onSnapshot,
-  setDoc,
+  query,
   serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
 } from 'firebase/firestore';
-import { ContactCallbackModal } from '@/components/ContactCallbackModal';
-import { LegalModal } from '@/components/LegalModal';
 import { FloatingBookingSpeedDial } from '@/components/FloatingBookingSpeedDial';
 import { useSmoothScroll } from '@/lib/gsap';
 import {
@@ -32,16 +36,34 @@ import {
   sanitizeSiteContent,
   SiteContent,
 } from '@/lib/cms';
+import {
+  BookingInquiryInput,
+  ReservationRecord,
+  ReservationStatus,
+  sanitizeReservationRecord,
+} from '@/lib/booking';
 
 interface VillaContextValue {
   siteContent: SiteContent;
+  isFirestoreLoaded: boolean;
   saveSiteContent: (nextContent: SiteContent) => Promise<void>;
   resetSiteContentToDefaults: () => Promise<void>;
   isSyncingFirestore: boolean;
   lastSyncedAt: string | null;
+  reservations: ReservationRecord[];
+  submitReservation: (
+    input: BookingInquiryInput,
+    nights: number
+  ) => Promise<ReservationRecord>;
+  updateReservation: (
+    id: string,
+    patch: { status?: ReservationStatus; adminNotes?: string }
+  ) => Promise<void>;
+  deleteReservation: (id: string) => Promise<void>;
   savedIds: string[];
   isSaved: (id: string) => boolean;
   toggleSaved: (id: string) => void;
+  inquiryAccommodation: string | null;
   openInquiryModal: (accommodationName?: string | null) => void;
   closeInquiryModal: () => void;
   openLegalModal: (doc: 'terms' | 'privacy') => void;
@@ -52,11 +74,12 @@ const VillaContext = createContext<VillaContextValue | null>(null);
 
 const STORAGE_SAVED_KEY = 'talalla_shortlist_v1';
 const STORAGE_CMS_CACHE_KEY = 'talalla_cms_cache_v1';
-const STORAGE_CMS_LOCAL_TS_KEY = 'talalla_cms_local_ts_v1';
+const STORAGE_RESERVATIONS_CACHE_KEY = 'talalla_reservations_cache_v1';
 const STORE_EVENT = 'talalla-shortlist-update';
 const EMPTY_SAVED_RAW = '[]';
 const SITE_CONTENT_PATH = 'site_content';
 const SITE_CONTENT_DOC_ID = 'main';
+const RESERVATIONS_PATH = 'reservations';
 
 function subscribeStorage(callback: () => void) {
   window.addEventListener('storage', callback);
@@ -86,14 +109,23 @@ function parseSavedIds(raw: string): string[] {
   }
 }
 
+function sortReservationsNewestFirst(list: ReservationRecord[]): ReservationRecord[] {
+  return [...list].sort((a, b) =>
+    b.createdAtIso.localeCompare(a.createdAtIso)
+  );
+}
+
 export function VillaProvider({ children }: { children: React.ReactNode }) {
   useSmoothScroll();
+  const router = useRouter();
 
   const [siteContent, setSiteContent] = useState<SiteContent>(() =>
     getDefaultSiteContent()
   );
+  const [isFirestoreLoaded, setIsFirestoreLoaded] = useState(false);
   const [isSyncingFirestore, setIsSyncingFirestore] = useState(false);
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
+  const [reservations, setReservations] = useState<ReservationRecord[]>([]);
 
   const savedRaw = useSyncExternalStore(
     subscribeStorage,
@@ -103,9 +135,7 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
 
   const savedIds = useMemo(() => parseSavedIds(savedRaw), [savedRaw]);
 
-  const [inquiryOpen, setInquiryOpen] = useState(false);
   const [inquiryAccommodation, setInquiryAccommodation] = useState<string | null>(null);
-  const [legalDoc, setLegalDoc] = useState<'terms' | 'privacy' | null>(null);
   const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
   const lastSnapshotJsonRef = useRef<string | null>(null);
 
@@ -115,7 +145,7 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
     return () => window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
   }, []);
 
-  // Attach live Firestore onSnapshot listener and cross-tab storage sync
+  // Attach live Firestore onSnapshot listener for site_content/main and reservations
   useEffect(() => {
     queueMicrotask(() => {
       try {
@@ -128,6 +158,21 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
         }
       } catch {
         // Ignore cache parse issues
+      }
+
+      try {
+        const cachedRes = window.localStorage.getItem(STORAGE_RESERVATIONS_CACHE_KEY);
+        if (cachedRes) {
+          const rawList = JSON.parse(cachedRes);
+          if (Array.isArray(rawList)) {
+            const cleaned = rawList
+              .map((item) => sanitizeReservationRecord(item))
+              .filter((item): item is ReservationRecord => item !== null);
+            setReservations(sortReservationsNewestFirst(cleaned));
+          }
+        }
+      } catch {
+        // Ignore reservation cache parse issues
       }
     });
 
@@ -147,54 +192,47 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
           // Ignore storage parse issues
         }
       }
+      if (e.key === STORAGE_RESERVATIONS_CACHE_KEY && e.newValue) {
+        try {
+          const rawList = JSON.parse(e.newValue);
+          if (Array.isArray(rawList)) {
+            const cleaned = rawList
+              .map((item) => sanitizeReservationRecord(item))
+              .filter((item): item is ReservationRecord => item !== null);
+            setReservations(sortReservationsNewestFirst(cleaned));
+          }
+        } catch {
+          // Ignore storage parse issues
+        }
+      }
     };
     window.addEventListener('storage', onStorageSync);
 
     const docRef = doc(db, SITE_CONTENT_PATH, SITE_CONTENT_DOC_ID);
     const fullPath = `${SITE_CONTENT_PATH}/${SITE_CONTENT_DOC_ID}`;
 
-    const unsubscribe = onSnapshot(
+    const unsubscribeSiteContent = onSnapshot(
       docRef,
       (snapshot) => {
+        setIsFirestoreLoaded(true);
         if (snapshot.exists()) {
-          if (snapshot.metadata.hasPendingWrites) {
-            return;
-          }
-          const rawData = snapshot.data() as Partial<SiteContent> & {
-            updatedAt?: { toMillis?: () => number };
-          };
-          const serverMillis =
-            typeof rawData?.updatedAt?.toMillis === 'function'
-              ? rawData.updatedAt.toMillis()
-              : 0;
-          let localMillis = 0;
-          try {
-            localMillis = Number(
-              window.localStorage.getItem(STORAGE_CMS_LOCAL_TS_KEY) || '0'
-            );
-          } catch {
-            localMillis = 0;
-          }
-          // If local admin changes are newer than the server snapshot (e.g. while daily write quota is exhausted), preserve newer local state
-          if (localMillis > 0 && serverMillis > 0 && localMillis > serverMillis + 2000) {
-            return;
-          }
+          const rawData = snapshot.data() as Partial<SiteContent>;
           const sanitized = sanitizeSiteContent(rawData);
           const serialized = JSON.stringify(sanitized);
-          if (serialized === lastSnapshotJsonRef.current) {
-            return;
-          }
-          lastSnapshotJsonRef.current = serialized;
-          setSiteContent(sanitized);
-          setLastSyncedAt(new Date().toLocaleTimeString());
-          try {
-            window.localStorage.setItem(STORAGE_CMS_CACHE_KEY, serialized);
-          } catch {
-            // Ignore localStorage quota issue
+          if (serialized !== lastSnapshotJsonRef.current) {
+            lastSnapshotJsonRef.current = serialized;
+            setSiteContent(sanitized);
+            setLastSyncedAt(new Date().toLocaleTimeString());
+            try {
+              window.localStorage.setItem(STORAGE_CMS_CACHE_KEY, serialized);
+            } catch {
+              // Ignore localStorage quota issue
+            }
           }
         }
       },
       (error) => {
+        setIsFirestoreLoaded(true);
         try {
           handleFirestoreError(error, OperationType.GET, fullPath);
         } catch {
@@ -203,9 +241,48 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
       }
     );
 
+    const reservationsQuery = query(
+      collection(db, RESERVATIONS_PATH),
+      where('adminKey', '==', ADMIN_PASSWORD)
+    );
+
+    const unsubscribeReservations = onSnapshot(
+      reservationsQuery,
+      (snapshot) => {
+        const docs: ReservationRecord[] = [];
+        snapshot.forEach((docSnap) => {
+          const rec = sanitizeReservationRecord({
+            ...(docSnap.data() as Partial<ReservationRecord>),
+            id: docSnap.id,
+          });
+          if (rec) {
+            docs.push(rec);
+          }
+        });
+        const sorted = sortReservationsNewestFirst(docs);
+        setReservations(sorted);
+        try {
+          window.localStorage.setItem(
+            STORAGE_RESERVATIONS_CACHE_KEY,
+            JSON.stringify(sorted)
+          );
+        } catch {
+          // Ignore localStorage quota issue
+        }
+      },
+      (error) => {
+        try {
+          handleFirestoreError(error, OperationType.LIST, RESERVATIONS_PATH);
+        } catch {
+          // Logged by handleFirestoreError; fall back to cached reservations gracefully
+        }
+      }
+    );
+
     return () => {
       window.removeEventListener('storage', onStorageSync);
-      unsubscribe();
+      unsubscribeSiteContent();
+      unsubscribeReservations();
     };
   }, []);
 
@@ -218,12 +295,10 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
 
     try {
       window.localStorage.setItem(STORAGE_CMS_CACHE_KEY, serialized);
-      window.localStorage.setItem(STORAGE_CMS_LOCAL_TS_KEY, String(Date.now()));
     } catch {
       // Ignore storage error
     }
 
-    // Deduplicate hero.heroImage in Firestore payload when heroImages[0] is already stored
     const compactBrand = {
       ...sanitized.brand,
       hero: {
@@ -281,6 +356,157 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
     await saveSiteContent(defaults);
   }, [saveSiteContent]);
 
+  const submitReservation = useCallback(
+    async (
+      input: BookingInquiryInput,
+      nights: number
+    ): Promise<ReservationRecord> => {
+      const matchedRoom =
+        siteContent.accommodations.find(
+          (room) =>
+            room.id === input.accommodationId ||
+            room.name === input.accommodationName ||
+            room.slug === input.accommodationId
+        ) ?? null;
+
+      const reservationId = `res_${Date.now()}_${Math.random()
+        .toString(36)
+        .slice(2, 7)}`;
+      const createdAtIso = new Date().toISOString();
+
+      const record: ReservationRecord = {
+        id: reservationId,
+        fullName: input.fullName.trim().slice(0, 120),
+        email: input.email.trim().slice(0, 120),
+        contactNumber: input.contactNumber.trim().slice(0, 40),
+        checkIn: input.checkIn.trim().slice(0, 10),
+        checkOut: input.checkOut.trim().slice(0, 10),
+        nights: Math.max(1, Math.min(365, Math.round(nights || 1))),
+        guests: Math.max(1, Math.min(20, Math.round(Number(input.guests) || 2))),
+        accommodationId: matchedRoom
+          ? matchedRoom.id.slice(0, 128)
+          : (input.accommodationId || 'general').slice(0, 128),
+        accommodationName: matchedRoom
+          ? matchedRoom.name.slice(0, 160)
+          : (input.accommodationName?.trim() || 'General Availability Enquiry').slice(
+              0,
+              160
+            ),
+        nightlyPrice: matchedRoom
+          ? (matchedRoom.nightlyPrice || 'Rate on enquiry').slice(0, 80)
+          : (input.nightlyPrice?.trim() || 'Rate on enquiry').slice(0, 80),
+        specialRequests: input.specialRequests.trim().slice(0, 1500),
+        status: 'pending',
+        adminNotes: '',
+        adminKey: ADMIN_PASSWORD,
+        createdAtIso,
+      };
+
+      // Optimistically update local reservations state and localStorage cache
+      setReservations((prev) => {
+        const next = sortReservationsNewestFirst([
+          record,
+          ...prev.filter((r) => r.id !== record.id),
+        ]);
+        try {
+          window.localStorage.setItem(
+            STORAGE_RESERVATIONS_CACHE_KEY,
+            JSON.stringify(next)
+          );
+        } catch {
+          // Ignore storage quota issues
+        }
+        return next;
+      });
+
+      const docPath = `${RESERVATIONS_PATH}/${reservationId}`;
+      try {
+        await setDoc(doc(db, RESERVATIONS_PATH, reservationId), {
+          ...record,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } catch (error) {
+        handleFirestoreError(error, OperationType.CREATE, docPath);
+      }
+
+      return record;
+    },
+    [siteContent.accommodations]
+  );
+
+  const updateReservation = useCallback(
+    async (
+      id: string,
+      patch: { status?: ReservationStatus; adminNotes?: string }
+    ) => {
+      setReservations((prev) => {
+        const next = prev.map((item) =>
+          item.id === id
+            ? {
+                ...item,
+                ...(patch.status ? { status: patch.status } : {}),
+                ...(typeof patch.adminNotes === 'string'
+                  ? { adminNotes: patch.adminNotes.slice(0, 1000) }
+                  : {}),
+              }
+            : item
+        );
+        try {
+          window.localStorage.setItem(
+            STORAGE_RESERVATIONS_CACHE_KEY,
+            JSON.stringify(next)
+          );
+        } catch {
+          // Ignore storage quota issues
+        }
+        return next;
+      });
+
+      const current = reservations.find((r) => r.id === id);
+      const nextStatus: ReservationStatus =
+        patch.status ?? current?.status ?? 'pending';
+      const nextNotes =
+        typeof patch.adminNotes === 'string'
+          ? patch.adminNotes.slice(0, 1000)
+          : current?.adminNotes ?? '';
+
+      const docPath = `${RESERVATIONS_PATH}/${id}`;
+      try {
+        await updateDoc(doc(db, RESERVATIONS_PATH, id), {
+          status: nextStatus,
+          adminNotes: nextNotes,
+          updatedAt: serverTimestamp(),
+        });
+      } catch (error) {
+        handleFirestoreError(error, OperationType.UPDATE, docPath);
+      }
+    },
+    [reservations]
+  );
+
+  const deleteReservation = useCallback(async (id: string) => {
+    setReservations((prev) => {
+      const next = prev.filter((item) => item.id !== id);
+      try {
+        window.localStorage.setItem(
+          STORAGE_RESERVATIONS_CACHE_KEY,
+          JSON.stringify(next)
+        );
+      } catch {
+        // Ignore storage quota issues
+      }
+      return next;
+    });
+
+    const docPath = `${RESERVATIONS_PATH}/${id}`;
+    try {
+      await deleteDoc(doc(db, RESERVATIONS_PATH, id));
+    } catch (error) {
+      handleFirestoreError(error, OperationType.DELETE, docPath);
+    }
+  }, []);
+
   const isSaved = useCallback((id: string) => savedIds.includes(id), [savedIds]);
 
   const toggleSaved = useCallback(
@@ -304,33 +530,50 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
     [siteContent.accommodations, siteContent.experiences]
   );
 
-  const openInquiryModal = useCallback((accommodationName?: string | null) => {
-    setInquiryAccommodation(accommodationName ?? null);
-    setInquiryOpen(true);
-  }, []);
+  const openInquiryModal = useCallback(
+    (accommodationName?: string | null) => {
+      const nextRoom = accommodationName ?? null;
+      setInquiryAccommodation(nextRoom);
+      if (nextRoom) {
+        router.push(`/booking?room=${encodeURIComponent(nextRoom)}`);
+      } else {
+        router.push('/booking');
+      }
+    },
+    [router]
+  );
 
   const closeInquiryModal = useCallback(() => {
-    setInquiryOpen(false);
-  }, []);
+    router.push('/');
+  }, [router]);
 
-  const openLegalModal = useCallback((docType: 'terms' | 'privacy') => {
-    setLegalDoc(docType);
-  }, []);
+  const openLegalModal = useCallback(
+    (docType: 'terms' | 'privacy') => {
+      router.push(docType === 'terms' ? '/terms' : '/privacy');
+    },
+    [router]
+  );
 
   const closeLegalModal = useCallback(() => {
-    setLegalDoc(null);
-  }, []);
+    router.push('/');
+  }, [router]);
 
   const contextValue = useMemo<VillaContextValue>(
     () => ({
       siteContent,
+      isFirestoreLoaded,
       saveSiteContent,
       resetSiteContentToDefaults,
       isSyncingFirestore,
       lastSyncedAt,
+      reservations,
+      submitReservation,
+      updateReservation,
+      deleteReservation,
       savedIds,
       isSaved,
       toggleSaved,
+      inquiryAccommodation,
       openInquiryModal,
       closeInquiryModal,
       openLegalModal,
@@ -338,13 +581,19 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
     }),
     [
       siteContent,
+      isFirestoreLoaded,
       saveSiteContent,
       resetSiteContentToDefaults,
       isSyncingFirestore,
       lastSyncedAt,
+      reservations,
+      submitReservation,
+      updateReservation,
+      deleteReservation,
       savedIds,
       isSaved,
       toggleSaved,
+      inquiryAccommodation,
       openInquiryModal,
       closeInquiryModal,
       openLegalModal,
@@ -372,14 +621,6 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
       )}
       {children}
       <FloatingBookingSpeedDial />
-      {inquiryOpen && (
-        <ContactCallbackModal
-          isOpen={inquiryOpen}
-          accommodationName={inquiryAccommodation}
-          onClose={closeInquiryModal}
-        />
-      )}
-      {legalDoc && <LegalModal doc={legalDoc} onClose={closeLegalModal} />}
     </VillaContext.Provider>
   );
 }

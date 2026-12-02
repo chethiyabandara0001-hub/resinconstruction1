@@ -2,7 +2,7 @@
   "entities": {
     "SiteContentDocument": {
       "title": "SiteContentDocument",
-      "description": "Primary CMS content document controlling all live text, accommodations, gallery items, experiences, facilities, floating links, and contact details for Talalla Beliatte Villa.",
+      "description": "Primary CMS content document controlling all live text, accommodations, gallery items, experiences, facilities, floating links, and contact details for Talalla Beliwatta Resort.",
       "type": "object",
       "properties": {
         "brand": {
@@ -71,6 +71,138 @@
         "updatedAt"
       ]
     },
+    "ReservationRecord": {
+      "title": "ReservationRecord",
+      "description": "Guest reservation and availability enquiry submitted from the booking page and managed in the Admin Panel.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique reservation identifier matching document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Full name of the guest submitting the reservation.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Guest email address.",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "contactNumber": {
+          "type": "string",
+          "description": "Guest phone or WhatsApp contact number.",
+          "minLength": 5,
+          "maxLength": 40
+        },
+        "checkIn": {
+          "type": "string",
+          "description": "ISO check-in date (YYYY-MM-DD).",
+          "minLength": 10,
+          "maxLength": 10
+        },
+        "checkOut": {
+          "type": "string",
+          "description": "ISO check-out date (YYYY-MM-DD).",
+          "minLength": 10,
+          "maxLength": 10
+        },
+        "nights": {
+          "type": "number",
+          "description": "Calculated number of nights for the stay."
+        },
+        "guests": {
+          "type": "number",
+          "description": "Number of guests for the reservation."
+        },
+        "accommodationId": {
+          "type": "string",
+          "description": "Firestore accommodation ID selected by the guest.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "accommodationName": {
+          "type": "string",
+          "description": "Name of the selected Firestore accommodation option.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "nightlyPrice": {
+          "type": "string",
+          "description": "Nightly rate label of the selected accommodation option at time of booking.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "specialRequests": {
+          "type": "string",
+          "description": "Optional special requests or arrival notes from the guest.",
+          "minLength": 0,
+          "maxLength": 1500
+        },
+        "status": {
+          "type": "string",
+          "description": "Reservation status managed by the administrator.",
+          "enum": ["pending", "confirmed", "cancelled"],
+          "minLength": 7,
+          "maxLength": 12
+        },
+        "adminNotes": {
+          "type": "string",
+          "description": "Internal notes added by the administrator in the Admin Panel.",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "adminKey": {
+          "type": "string",
+          "description": "Admin access key scoping reservation queries to the authenticated Admin Panel.",
+          "minLength": 6,
+          "maxLength": 128
+        },
+        "createdAtIso": {
+          "type": "string",
+          "description": "Client ISO timestamp string for display formatting.",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the reservation was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the reservation was last updated."
+        }
+      },
+      "required": [
+        "id",
+        "fullName",
+        "email",
+        "contactNumber",
+        "checkIn",
+        "checkOut",
+        "nights",
+        "guests",
+        "accommodationId",
+        "accommodationName",
+        "nightlyPrice",
+        "specialRequests",
+        "status",
+        "adminNotes",
+        "adminKey",
+        "createdAtIso",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
     "AdminRecord": {
       "title": "AdminRecord",
       "description": "Admin role assignment document keyed by Firebase Auth UID.",
@@ -98,6 +230,12 @@
         "$ref": "#/entities/SiteContentDocument"
       },
       "description": "Stores live CMS content documents (such as site_content/main) read by public visitors and updated from /admin."
+    },
+    "/reservations/{reservationId}": {
+      "schema": {
+        "$ref": "#/entities/ReservationRecord"
+      },
+      "description": "Stores guest reservations submitted from /booking and managed by the administrator in /admin."
     },
     "/admins/{adminUid}": {
       "schema": {

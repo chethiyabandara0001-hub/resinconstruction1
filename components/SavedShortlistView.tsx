@@ -1,14 +1,12 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Heart, MapPin, ExternalLink } from 'lucide-react';
-import { AccommodationSlot } from '@/lib/propertyConfig';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { AccommodationCard } from '@/components/AccommodationCard';
-import { AccommodationDetailModal } from '@/components/AccommodationDetailModal';
 import { useVilla } from '@/components/VillaProvider';
 import { useGsapReveal } from '@/lib/gsap';
 import { isValidCmsImageSrc } from '@/lib/imageUpload';
@@ -19,7 +17,6 @@ export function SavedShortlistView() {
   const ACCOMMODATIONS = siteContent.accommodations;
   const EXPERIENCES = siteContent.experiences;
   const PROPERTY_BRAND = siteContent.brand;
-  const [selectedRoom, setSelectedRoom] = useState<AccommodationSlot | null>(null);
   const pageRef = useRef<HTMLDivElement | null>(null);
   useGsapReveal(pageRef, savedIds.length);
 
@@ -95,7 +92,6 @@ export function SavedShortlistView() {
                         <AccommodationCard
                           key={room.id}
                           room={room}
-                          onSelectRoom={setSelectedRoom}
                         />
                       ))}
                     </div>
@@ -172,11 +168,6 @@ export function SavedShortlistView() {
       </main>
 
       <Footer />
-
-      <AccommodationDetailModal
-        room={selectedRoom}
-        onClose={() => setSelectedRoom(null)}
-      />
     </div>
   );
 }

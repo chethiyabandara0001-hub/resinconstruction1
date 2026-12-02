@@ -9,7 +9,7 @@ interface FooterProps {
 }
 
 export function Footer({ stickyReveal = false }: FooterProps) {
-  const { siteContent, openLegalModal } = useVilla();
+  const { siteContent } = useVilla();
   const PROPERTY_BRAND = siteContent.brand;
   const PROPERTY_CONTACT = siteContent.contact;
 
@@ -86,20 +86,18 @@ export function Footer({ stickyReveal = false }: FooterProps) {
           >
             Shortlist
           </Link>
-          <button
-            type="button"
-            onClick={() => openLegalModal('privacy')}
-            className="text-left text-[14px] text-[#415F55] hover:text-[#178563] transition-colors w-fit cursor-pointer"
+          <Link
+            href="/privacy"
+            className="text-left text-[14px] text-[#415F55] hover:text-[#178563] transition-colors w-fit"
           >
             Privacy Policy
-          </button>
-          <button
-            type="button"
-            onClick={() => openLegalModal('terms')}
-            className="text-left text-[14px] text-[#415F55] hover:text-[#178563] transition-colors w-fit cursor-pointer"
+          </Link>
+          <Link
+            href="/terms"
+            className="text-left text-[14px] text-[#415F55] hover:text-[#178563] transition-colors w-fit"
           >
             Terms &amp; Conditions
-          </button>
+          </Link>
           {PROPERTY_CONTACT.socialLinks.length > 0 && (
             <div className="flex flex-wrap gap-4 pt-2">
               {PROPERTY_CONTACT.socialLinks.map((social) => (

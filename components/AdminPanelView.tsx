@@ -24,6 +24,13 @@ import {
   ArrowDown,
   Upload,
   Layers,
+  CalendarCheck,
+  Mail,
+  MessageCircle,
+  Clock,
+  Check,
+  XCircle,
+  Search,
 } from 'lucide-react';
 import {
   signInWithEmailAndPassword,
@@ -72,10 +79,12 @@ import {
   readDeviceImageAsFirestoreDataUrl,
 } from '@/lib/imageUpload';
 import { useVilla } from '@/components/VillaProvider';
+import { ReservationStatus } from '@/lib/booking';
 
 const ADMIN_SESSION_KEY = 'talalla_admin_authenticated_v1';
 
 type AdminTab =
+  | 'reservations'
   | 'page-images'
   | 'accommodations'
   | 'gallery'
@@ -91,6 +100,9 @@ export function AdminPanelView() {
     resetSiteContentToDefaults,
     isSyncingFirestore,
     lastSyncedAt,
+    reservations,
+    updateReservation,
+    deleteReservation,
   } = useVilla();
 
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -99,7 +111,14 @@ export function AdminPanelView() {
   const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
-  const [activeTab, setActiveTab] = useState<AdminTab>('page-images');
+  const [activeTab, setActiveTab] = useState<AdminTab>('reservations');
+  const [reservationStatusFilter, setReservationStatusFilter] = useState<
+    'all' | ReservationStatus
+  >('all');
+  const [reservationSearch, setReservationSearch] = useState('');
+  const [notesDraftById, setNotesDraftById] = useState<Record<string, string>>(
+    {}
+  );
   const [draftOverride, setDraftOverride] = useState<SiteContent | null>(null);
   const draft = draftOverride ?? siteContent;
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -508,6 +527,12 @@ export function AdminPanelView() {
     icon: React.ComponentType<{ className?: string }>;
   }> = [
     {
+      id: 'reservations',
+      label: 'Reservations',
+      count: reservations.length,
+      icon: CalendarCheck,
+    },
+    {
       id: 'page-images',
       label: 'All Site Images (By Page & Section)',
       icon: Layers,
@@ -747,6 +772,435 @@ export function AdminPanelView() {
             );
           })}
         </div>
+
+        {/* TAB: RESERVATIONS SYNCED FROM FIRESTORE */}
+        {activeTab === 'reservations' && (() => {
+          const pendingCount = reservations.filter((r) => r.status === 'pending').length;
+          const confirmedCount = reservations.filter((r) => r.status === 'confirmed').length;
+          const cancelledCount = reservations.filter((r) => r.status === 'cancelled').length;
+
+          const searchLower = reservationSearch.trim().toLowerCase();
+          const filteredReservations = reservations.filter((res) => {
+            if (
+              reservationStatusFilter !== 'all' &&
+              res.status !== reservationStatusFilter
+            ) {
+              return false;
+            }
+            if (!searchLower) return true;
+            return (
+              res.fullName.toLowerCase().includes(searchLower) ||
+              res.email.toLowerCase().includes(searchLower) ||
+              res.contactNumber.toLowerCase().includes(searchLower) ||
+              res.accommodationName.toLowerCase().includes(searchLower) ||
+              res.id.toLowerCase().includes(searchLower)
+            );
+          });
+
+          return (
+            <section className="space-y-6">
+              {/* Top Overview & Stats */}
+              <div className="bg-white border border-[#E6E9E2] rounded-2xl p-6 sm:p-7 space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <p className="text-[12px] font-semibold tracking-[0.06em] uppercase text-[#52745C]">
+                      Real-Time Firestore Reservations (`/reservations`)
+                    </p>
+                    <h2 className="font-display font-semibold text-[23px] text-[#26352E] mt-0.5">
+                      Guest Reservations &amp; Availability Enquiries ({reservations.length})
+                    </h2>
+                    <p className="text-[14px] text-[#5A655E] mt-1">
+                      Every reservation submitted on the Booking page is saved directly to Firestore and synced here in real time.
+                    </p>
+                  </div>
+
+                  <Link
+                    href="/booking"
+                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F1F3EE] hover:bg-[#E6E9E2] text-[#26352E] text-[13px] font-medium transition-colors whitespace-nowrap shrink-0"
+                  >
+                    <span>Open Booking Page</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+
+                {/* Summary Stat Cards */}
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                  <div className="p-4 rounded-xl bg-[#FAFAF7] border border-[#E6E9E2]">
+                    <p className="text-[12px] font-medium text-[#5A655E]">Total Reservations</p>
+                    <p className="font-display font-semibold text-[26px] text-[#26352E] tabular-nums mt-1">
+                      {reservations.length}
+                    </p>
+                  </div>
+                  <div className="p-4 rounded-xl bg-amber-50/70 border border-amber-200">
+                    <p className="text-[12px] font-medium text-amber-800">Pending Review</p>
+                    <p className="font-display font-semibold text-[26px] text-amber-900 tabular-nums mt-1">
+                      {pendingCount}
+                    </p>
+                  </div>
+                  <div className="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                    <p className="text-[12px] font-medium text-emerald-800">Confirmed Stays</p>
+                    <p className="font-display font-semibold text-[26px] text-emerald-900 tabular-nums mt-1">
+                      {confirmedCount}
+                    </p>
+                  </div>
+                  <div className="p-4 rounded-xl bg-rose-50/60 border border-rose-200">
+                    <p className="text-[12px] font-medium text-rose-800">Cancelled</p>
+                    <p className="font-display font-semibold text-[26px] text-rose-900 tabular-nums mt-1">
+                      {cancelledCount}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Filter & Search Bar */}
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2 border-t border-[#E6E9E2]">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {(
+                      [
+                        { id: 'all', label: `All (${reservations.length})` },
+                        { id: 'pending', label: `Pending (${pendingCount})` },
+                        { id: 'confirmed', label: `Confirmed (${confirmedCount})` },
+                        { id: 'cancelled', label: `Cancelled (${cancelledCount})` },
+                      ] as const
+                    ).map((filterOpt) => {
+                      const active = reservationStatusFilter === filterOpt.id;
+                      return (
+                        <button
+                          key={filterOpt.id}
+                          type="button"
+                          onClick={() => setReservationStatusFilter(filterOpt.id)}
+                          className={`px-3.5 py-1.5 rounded-lg text-[12px] font-semibold transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[#52745C] text-white'
+                              : 'bg-[#FAFAF7] border border-[#E6E9E2] text-[#5A655E] hover:text-[#26352E]'
+                          }`}
+                        >
+                          {filterOpt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="relative w-full md:w-[320px]">
+                    <Search className="w-4 h-4 text-[#747D76] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="search"
+                      value={reservationSearch}
+                      onChange={(e) => setReservationSearch(e.target.value)}
+                      placeholder="Search guest name, email, phone, room..."
+                      className={`${inputClass} pl-9`}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Reservations List */}
+              {filteredReservations.length === 0 ? (
+                <div className="bg-white border border-[#E6E9E2] rounded-2xl p-12 text-center space-y-3">
+                  <div className="w-12 h-12 rounded-2xl bg-[#F1F3EE] text-[#52745C] flex items-center justify-center mx-auto">
+                    <CalendarCheck className="w-6 h-6" />
+                  </div>
+                  <h3 className="font-display font-semibold text-[20px] text-[#26352E]">
+                    {reservations.length === 0
+                      ? 'No Reservations Submitted Yet'
+                      : 'No Matching Reservations Found'}
+                  </h3>
+                  <p className="text-[14px] text-[#5A655E] max-w-[460px] mx-auto">
+                    {reservations.length === 0
+                      ? 'When a guest submits a reservation on the /booking page, it will automatically appear here in real time.'
+                      : 'Try clearing your search query or switching the status filter above.'}
+                  </p>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {filteredReservations.map((res) => {
+                    const phoneDigits = res.contactNumber.replace(/\D/g, '');
+                    const guestWhatsappUrl =
+                      phoneDigits.length >= 7
+                        ? `https://wa.me/${phoneDigits}?text=${encodeURIComponent(
+                            `Hello ${res.fullName}, thank you for your reservation enquiry at ${draft.brand.name} for ${res.accommodationName} (${res.checkIn} to ${res.checkOut}).`
+                          )}`
+                        : null;
+                    const noteValue =
+                      notesDraftById[res.id] !== undefined
+                        ? notesDraftById[res.id]
+                        : res.adminNotes;
+
+                    const statusBadgeClass =
+                      res.status === 'confirmed'
+                        ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                        : res.status === 'cancelled'
+                          ? 'bg-rose-100 text-rose-900 border-rose-300'
+                          : 'bg-amber-100 text-amber-900 border-amber-300';
+
+                    const formattedSubmittedAt = (() => {
+                      try {
+                        return new Date(res.createdAtIso).toLocaleString();
+                      } catch {
+                        return res.createdAtIso;
+                      }
+                    })();
+
+                    return (
+                      <article
+                        key={res.id}
+                        data-testid={`admin-reservation-card-${res.id}`}
+                        className="bg-white border border-[#E6E9E2] rounded-2xl p-6 sm:p-7 space-y-5 shadow-[0_2px_10px_rgba(38,53,46,0.04)]"
+                      >
+                        {/* Top Row: Guest Identity, Room & Status Badge */}
+                        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#E6E9E2] pb-4">
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                              <span
+                                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-lg border text-[12px] font-semibold uppercase tracking-[0.04em] ${statusBadgeClass}`}
+                              >
+                                {res.status === 'confirmed' && <Check className="w-3.5 h-3.5" />}
+                                {res.status === 'pending' && <Clock className="w-3.5 h-3.5" />}
+                                {res.status === 'cancelled' && <XCircle className="w-3.5 h-3.5" />}
+                                {res.status}
+                              </span>
+                              <span className="text-[12px] text-[#747D76] tabular-nums">
+                                Submitted: {formattedSubmittedAt}
+                              </span>
+                              <span className="text-[11px] text-[#747D76] font-mono">
+                                ID: {res.id}
+                              </span>
+                            </div>
+                            <h3 className="font-display font-semibold text-[21px] text-[#26352E] pt-1">
+                              {res.fullName}
+                            </h3>
+                          </div>
+
+                          {/* Status Action Buttons */}
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await updateReservation(res.id, { status: 'confirmed' });
+                                  showToast(`Marked reservation for ${res.fullName} as Confirmed.`);
+                                } catch (err) {
+                                  setErrorMessage(
+                                    err instanceof Error
+                                      ? err.message
+                                      : 'Could not update reservation status.'
+                                  );
+                                }
+                              }}
+                              disabled={res.status === 'confirmed'}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 disabled:opacity-45 text-white text-[12px] font-semibold transition-colors cursor-pointer"
+                            >
+                              <Check className="w-3.5 h-3.5" />
+                              Confirm Stay
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await updateReservation(res.id, { status: 'pending' });
+                                  showToast(`Marked reservation for ${res.fullName} as Pending.`);
+                                } catch (err) {
+                                  setErrorMessage(
+                                    err instanceof Error
+                                      ? err.message
+                                      : 'Could not update reservation status.'
+                                  );
+                                }
+                              }}
+                              disabled={res.status === 'pending'}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E6E9E2] hover:border-amber-400 disabled:opacity-45 text-[#26352E] text-[12px] font-semibold transition-colors cursor-pointer"
+                            >
+                              <Clock className="w-3.5 h-3.5 text-amber-700" />
+                              Mark Pending
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await updateReservation(res.id, { status: 'cancelled' });
+                                  showToast(`Marked reservation for ${res.fullName} as Cancelled.`);
+                                } catch (err) {
+                                  setErrorMessage(
+                                    err instanceof Error
+                                      ? err.message
+                                      : 'Could not update reservation status.'
+                                  );
+                                }
+                              }}
+                              disabled={res.status === 'cancelled'}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-[#E6E9E2] hover:border-rose-300 disabled:opacity-45 text-rose-700 text-[12px] font-semibold transition-colors cursor-pointer"
+                            >
+                              <XCircle className="w-3.5 h-3.5" />
+                              Cancel
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  await deleteReservation(res.id);
+                                  showToast(`Deleted reservation for ${res.fullName} from Firestore.`);
+                                } catch (err) {
+                                  setErrorMessage(
+                                    err instanceof Error
+                                      ? err.message
+                                      : 'Could not delete reservation.'
+                                  );
+                                }
+                              }}
+                              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#E6E9E2] hover:border-red-300 text-[#5A655E] hover:text-red-700 text-[12px] font-medium transition-colors cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Middle Grid: Accommodation, Stay Dates & Guest Contact */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                          <div className="p-4 rounded-xl bg-[#FAFAF7] border border-[#E6E9E2] space-y-1">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#52745C]">
+                              Selected Firestore Accommodation
+                            </p>
+                            <p className="font-display font-semibold text-[17px] text-[#26352E]">
+                              {res.accommodationName}
+                            </p>
+                            <p className="text-[13px] font-medium text-[#52745C]">
+                              {res.nightlyPrice}
+                            </p>
+                          </div>
+
+                          <div className="p-4 rounded-xl bg-[#FAFAF7] border border-[#E6E9E2] space-y-1">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#52745C]">
+                              Stay Dates &amp; Guests
+                            </p>
+                            <p className="font-semibold text-[15px] text-[#26352E] tabular-nums">
+                              {res.checkIn} → {res.checkOut}
+                            </p>
+                            <p className="text-[13px] text-[#5A655E] tabular-nums">
+                              {res.nights} {res.nights === 1 ? 'night' : 'nights'} · {res.guests}{' '}
+                              {res.guests === 1 ? 'guest' : 'guests'}
+                            </p>
+                          </div>
+
+                          <div className="p-4 rounded-xl bg-[#FAFAF7] border border-[#E6E9E2] space-y-2">
+                            <p className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#52745C]">
+                              Guest Contact Channels
+                            </p>
+                            <div className="text-[13px] text-[#26352E] space-y-1">
+                              <p className="truncate">
+                                <span className="text-[#5A655E]">Email:</span>{' '}
+                                <a
+                                  href={`mailto:${res.email}`}
+                                  className="font-medium text-[#52745C] hover:underline"
+                                >
+                                  {res.email}
+                                </a>
+                              </p>
+                              <p>
+                                <span className="text-[#5A655E]">Phone:</span>{' '}
+                                <a
+                                  href={`tel:${res.contactNumber}`}
+                                  className="font-medium text-[#52745C] hover:underline tabular-nums"
+                                >
+                                  {res.contactNumber}
+                                </a>
+                              </p>
+                            </div>
+                            <div className="flex flex-wrap items-center gap-2 pt-1">
+                              <a
+                                href={`mailto:${res.email}?subject=${encodeURIComponent(
+                                  `Reservation at ${draft.brand.name} (${res.checkIn} to ${res.checkOut})`
+                                )}`}
+                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-[#E6E9E2] hover:border-[#52745C] text-[12px] font-medium text-[#26352E]"
+                              >
+                                <Mail className="w-3.5 h-3.5 text-[#52745C]" />
+                                Email Guest
+                              </a>
+                              {guestWhatsappUrl && (
+                                <a
+                                  href={guestWhatsappUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-white border border-[#E6E9E2] hover:border-[#52745C] text-[12px] font-medium text-[#26352E]"
+                                >
+                                  <MessageCircle className="w-3.5 h-3.5 text-[#52745C]" />
+                                  WhatsApp Guest
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Special Requests & Admin Notes */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="p-4 rounded-xl bg-[#FAFAF7] border border-[#E6E9E2]">
+                            <p className="text-[12px] font-semibold text-[#26352E] mb-1">
+                              Guest Special Requests
+                            </p>
+                            <p className="text-[13px] text-[#5A655E] leading-relaxed whitespace-pre-wrap">
+                              {res.specialRequests
+                                ? res.specialRequests
+                                : 'No special requests noted by guest.'}
+                            </p>
+                          </div>
+
+                          <div className="p-4 rounded-xl bg-[#FAFAF7] border border-[#E6E9E2] flex flex-col justify-between gap-2.5">
+                            <div>
+                              <label
+                                htmlFor={`res-notes-${res.id}`}
+                                className="block text-[12px] font-semibold text-[#26352E] mb-1"
+                              >
+                                Internal Admin Notes (Synced to Firestore)
+                              </label>
+                              <input
+                                id={`res-notes-${res.id}`}
+                                type="text"
+                                value={noteValue}
+                                onChange={(e) =>
+                                  setNotesDraftById((prev) => ({
+                                    ...prev,
+                                    [res.id]: e.target.value,
+                                  }))
+                                }
+                                placeholder="Add internal reservation note, deposit status, or room assignment..."
+                                className={inputClass}
+                              />
+                            </div>
+                            <div className="flex justify-end">
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  try {
+                                    await updateReservation(res.id, {
+                                      adminNotes: noteValue,
+                                    });
+                                    showToast(`Saved admin note for ${res.fullName}.`);
+                                  } catch (err) {
+                                    setErrorMessage(
+                                      err instanceof Error
+                                        ? err.message
+                                        : 'Could not save admin note.'
+                                    );
+                                  }
+                                }}
+                                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#52745C] hover:bg-[#43614C] text-white text-[12px] font-medium transition-colors cursor-pointer"
+                              >
+                                <Save className="w-3.5 h-3.5" />
+                                Save Note
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          );
+        })()}
 
         {/* TAB 0: ALL SITE IMAGES ORGANIZED BY PAGE & SECTION */}
         {activeTab === 'page-images' && (

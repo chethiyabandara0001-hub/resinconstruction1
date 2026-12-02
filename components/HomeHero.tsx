@@ -103,6 +103,7 @@ export function HomeHero() {
   return (
     <div
       ref={wrapperRef}
+      data-hero-section="true"
       className="relative w-full min-h-screen h-screen flex flex-col justify-between overflow-hidden bg-[#0E332B]"
     >
       {/* Full-bleed Southern Sri Lanka Coastal Multi-Image Crossfade Backdrop */}

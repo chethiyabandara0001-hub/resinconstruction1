@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Heart, Mail, Users, BedDouble, Maximize2, Bath } from 'lucide-react';
 import { AccommodationSlot } from '@/lib/propertyConfig';
 import { PropertyPhotoPlaceholder } from '@/components/PropertyPhotoPlaceholder';
@@ -16,20 +17,19 @@ interface AccommodationCardProps {
 
 export function AccommodationCard({
   room,
-  onSelectRoom,
   priority = false,
 }: AccommodationCardProps) {
   const { isSaved, toggleSaved, openInquiryModal } = useVilla();
   const saved = isSaved(room.id);
+  const detailHref = `/accommodation/details?room=${encodeURIComponent(room.slug || room.id)}`;
 
   return (
     <article className="group bg-white border border-[#D5EAE0] rounded-xl overflow-hidden flex flex-col justify-between shadow-[0_2px_10px_rgba(20,51,42,0.05)] hover:border-[#178563]/50 transition-colors h-full">
       <div>
         {/* Image Frame with Save Button */}
         <div className="relative aspect-[3/2] w-full overflow-hidden bg-[#EDF6F2] border-b border-[#D5EAE0] resort-photo-frame">
-          <button
-            type="button"
-            onClick={() => onSelectRoom?.(room)}
+          <Link
+            href={detailHref}
             aria-label={`View details for ${room.name}`}
             className="block w-full h-full relative text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#178563]"
           >
@@ -50,7 +50,7 @@ export function AccommodationCard({
                 compact
               />
             )}
-          </button>
+          </Link>
 
           {/* Circular White Save Button */}
           <button
@@ -71,9 +71,12 @@ export function AccommodationCard({
         {/* Room Heading & Specs */}
         <div className="p-6 flex flex-col gap-3">
           <div className="flex items-baseline justify-between gap-2">
-            <h3 className="font-display font-semibold text-[19px] text-[#14332A] leading-snug">
+            <Link
+              href={detailHref}
+              className="font-display font-semibold text-[19px] text-[#14332A] hover:text-[#178563] transition-colors leading-snug"
+            >
               {room.name}
-            </h3>
+            </Link>
             <span className="text-[13px] font-semibold text-[#178563] whitespace-nowrap shrink-0 tabular-nums">
               {room.nightlyPrice}
             </span>
@@ -116,15 +119,12 @@ export function AccommodationCard({
           Booking Enquiry
         </button>
 
-        {onSelectRoom && (
-          <button
-            type="button"
-            onClick={() => onSelectRoom(room)}
-            className="text-[13px] font-semibold text-[#178563] hover:text-[#116B4F] transition-colors cursor-pointer whitespace-nowrap"
-          >
-            View Details
-          </button>
-        )}
+        <Link
+          href={detailHref}
+          className="text-[13px] font-semibold text-[#178563] hover:text-[#116B4F] transition-colors cursor-pointer whitespace-nowrap"
+        >
+          View Details
+        </Link>
       </div>
     </article>
   );

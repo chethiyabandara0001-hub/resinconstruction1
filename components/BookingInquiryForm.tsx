@@ -1,7 +1,16 @@
 'use client';
 
 import React, { useState } from 'react';
-import { CheckCircle2, Copy, Check, Mail, MessageCircle } from 'lucide-react';
+import {
+  CheckCircle2,
+  Copy,
+  Check,
+  Mail,
+  MessageCircle,
+  BedDouble,
+  Users,
+  Maximize2,
+} from 'lucide-react';
 import {
   validateBookingInquiry,
   calculateNights,
@@ -14,16 +23,20 @@ import { useVilla } from '@/components/VillaProvider';
 
 interface BookingInquiryFormProps {
   defaultAccommodationName?: string | null;
+  selectedAccommodationName?: string;
+  onSelectAccommodationName?: (name: string) => void;
   variant?: 'modal' | 'dark';
   onClose?: () => void;
 }
 
 export function BookingInquiryForm({
   defaultAccommodationName,
+  selectedAccommodationName,
+  onSelectAccommodationName,
   variant = 'modal',
   onClose,
 }: BookingInquiryFormProps) {
-  const { siteContent, openLegalModal } = useVilla();
+  const { siteContent, submitReservation, openLegalModal } = useVilla();
   const ACCOMMODATIONS = siteContent.accommodations;
   const PROPERTY_BRAND = siteContent.brand;
   const PROPERTY_CONTACT = siteContent.contact;
@@ -35,19 +48,52 @@ export function BookingInquiryForm({
   const [checkIn, setCheckIn] = useState('');
   const [checkOut, setCheckOut] = useState('');
   const [guests, setGuests] = useState('2');
-  const [accommodationName, setAccommodationName] = useState(
-    defaultAccommodationName ?? ''
+  const [internalRoomName, setInternalRoomName] = useState<string | null>(
+    defaultAccommodationName ?? null
   );
   const [specialRequests, setSpecialRequests] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedSummary, setSubmittedSummary] = useState<string | null>(null);
+  const [submittedReservationId, setSubmittedReservationId] = useState<string | null>(
+    null
+  );
   const [submittedNights, setSubmittedNights] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
 
+  // Resolve the active room name synchronized with Firestore's live accommodations list
+  const rawSelection =
+    selectedAccommodationName !== undefined
+      ? selectedAccommodationName
+      : internalRoomName;
+
+  const matchedFirestoreRoom =
+    ACCOMMODATIONS.find(
+      (room) =>
+        room.name === rawSelection ||
+        room.id === rawSelection ||
+        room.slug === rawSelection
+    ) ??
+    (rawSelection === '' ? null : ACCOMMODATIONS[0] ?? null);
+
+  const activeAccommodationName = matchedFirestoreRoom
+    ? matchedFirestoreRoom.name
+    : '';
+
+  const handleRoomChange = (nextRoomName: string) => {
+    setInternalRoomName(nextRoomName);
+    if (onSelectAccommodationName) {
+      onSelectAccommodationName(nextRoomName);
+    }
+  };
+
   const liveNights = calculateNights(checkIn, checkOut);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
+
     const input = {
       fullName,
       email,
@@ -55,17 +101,39 @@ export function BookingInquiryForm({
       checkIn,
       checkOut,
       guests,
-      accommodationName,
+      accommodationId: matchedFirestoreRoom ? matchedFirestoreRoom.id : 'general',
+      accommodationName: matchedFirestoreRoom
+        ? matchedFirestoreRoom.name
+        : 'General Availability Enquiry',
+      nightlyPrice: matchedFirestoreRoom
+        ? matchedFirestoreRoom.nightlyPrice
+        : 'Rate on enquiry',
       specialRequests,
     };
+
     const res = validateBookingInquiry(input, todayIso);
     if (!res.valid) {
       setErrors(res.errors);
       return;
     }
+
     setErrors({});
-    setSubmittedNights(res.nights);
-    setSubmittedSummary(formatInquirySummary(input, res.nights));
+    setIsSubmitting(true);
+
+    try {
+      const savedRecord = await submitReservation(input, res.nights ?? 1);
+      setSubmittedReservationId(savedRecord.id);
+      setSubmittedNights(res.nights);
+      setSubmittedSummary(formatInquirySummary(input, res.nights));
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? `Could not save reservation to Firestore: ${err.message}`
+          : 'Could not save reservation to Firestore. Please try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleCopy = async () => {
@@ -81,6 +149,7 @@ export function BookingInquiryForm({
 
   const handleReset = () => {
     setSubmittedSummary(null);
+    setSubmittedReservationId(null);
     setSubmittedNights(null);
     setCopied(false);
   };
@@ -94,7 +163,7 @@ export function BookingInquiryForm({
     const whatsappHref = buildWhatsAppUrl(PROPERTY_CONTACT, submittedSummary);
     const mailtoHref = buildMailtoUrl(
       PROPERTY_CONTACT,
-      `Stay Enquiry — ${PROPERTY_BRAND.name} (${checkIn} to ${checkOut})`,
+      `Stay Reservation — ${PROPERTY_BRAND.name} (${checkIn} to ${checkOut})`,
       submittedSummary
     );
 
@@ -110,20 +179,33 @@ export function BookingInquiryForm({
           id="inquiry-modal-title"
           className="font-display font-semibold text-[26px] sm:text-[28px] leading-tight text-[#14332A]"
         >
-          Enquiry Received for Review
+          Reservation Saved &amp; Sent to Resort
         </h3>
-        <p className="text-[14px] max-w-[460px] leading-relaxed text-[#415F55]">
+        <p className="text-[14px] max-w-[480px] leading-relaxed text-[#415F55]">
           Thank you, <span className="font-semibold text-[#14332A]">{fullName.trim()}</span>. Your
-          stay enquiry for{' '}
+          reservation request for{' '}
+          <span className="font-semibold text-[#178563]">
+            {matchedFirestoreRoom
+              ? matchedFirestoreRoom.name
+              : 'General Availability Enquiry'}
+          </span>{' '}
+          from{' '}
           <span className="tabular-nums font-medium text-[#14332A]">
             {checkIn} to {checkOut}
             {submittedNights
               ? ` (${submittedNights} ${submittedNights === 1 ? 'night' : 'nights'})`
               : ''}
           </span>{' '}
-          is ready. Please note this is an availability enquiry and not an automatic reservation
-          confirmation—{PROPERTY_BRAND.name} confirms availability and rates directly.
+          has been synced directly to Firestore and is now visible in the{' '}
+          <span className="font-semibold text-[#14332A]">Admin Panel Reservations</span>{' '}
+          section.
         </p>
+
+        {submittedReservationId && (
+          <div className="px-3.5 py-1.5 rounded-lg bg-[#EDF6F2] border border-[#D5EAE0] text-[12px] font-medium text-[#178563] tabular-nums">
+            Reservation Reference: {submittedReservationId}
+          </div>
+        )}
 
         <pre className="w-full text-left text-[13px] leading-relaxed whitespace-pre-wrap p-4 rounded-xl bg-[#FFFEFA] border border-[#D5EAE0] text-[#14332A]">
           {submittedSummary}
@@ -136,7 +218,7 @@ export function BookingInquiryForm({
             className="inline-flex items-center gap-2 text-[14px] font-medium px-5 py-2.5 rounded-lg bg-[#178563] hover:bg-[#116B4F] text-white transition-colors cursor-pointer"
           >
             {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-            {copied ? 'Enquiry Copied' : 'Copy Enquiry Details'}
+            {copied ? 'Reservation Copied' : 'Copy Reservation Details'}
           </button>
 
           {whatsappHref && (
@@ -162,20 +244,13 @@ export function BookingInquiryForm({
           )}
         </div>
 
-        {!whatsappHref && !mailtoHref && (
-          <p className="text-[12px] max-w-[440px] leading-relaxed text-[#5F7B71]">
-            Direct email and WhatsApp dispatch links activate automatically once the property owner
-            adds verified contact details in the site configuration.
-          </p>
-        )}
-
         <div className="flex items-center gap-5 pt-2">
           <button
             type="button"
             onClick={handleReset}
             className="text-[13px] font-semibold text-[#178563] hover:text-[#116B4F] underline underline-offset-4 cursor-pointer"
           >
-            Edit Enquiry
+            Submit Another Reservation
           </button>
           {onClose && (
             <button
@@ -193,6 +268,67 @@ export function BookingInquiryForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+      {submitError && (
+        <div
+          role="alert"
+          className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-[13px]"
+        >
+          {submitError}
+        </div>
+      )}
+
+      {/* Live Firestore Accommodation Selector */}
+      <div>
+        <div className="flex items-center justify-between gap-2 mb-1.5">
+          <label htmlFor={`inquiry-room-${variant}`} className="text-[13px] font-medium text-[#14332A]">
+            Accommodation Option (Synced from Firestore) *
+          </label>
+          <span className="text-[11px] font-semibold text-[#178563]">
+            {ACCOMMODATIONS.length}{' '}
+            {ACCOMMODATIONS.length === 1 ? 'room available' : 'rooms available'}
+          </span>
+        </div>
+        <select
+          id={`inquiry-room-${variant}`}
+          name="accommodationName"
+          value={activeAccommodationName}
+          onChange={(e) => handleRoomChange(e.target.value)}
+          className={inputClass}
+        >
+          {ACCOMMODATIONS.map((room) => (
+            <option key={room.id} value={room.name}>
+              {room.name} — {room.nightlyPrice}
+            </option>
+          ))}
+          <option value="">General Availability Enquiry (Any Room)</option>
+        </select>
+
+        {matchedFirestoreRoom && (
+          <div className="mt-2.5 p-3.5 rounded-xl bg-[#EDF6F2] border border-[#D5EAE0] flex flex-wrap items-center justify-between gap-3 text-[12px] text-[#415F55]">
+            <div className="flex flex-wrap items-center gap-4">
+              <span className="font-semibold text-[#14332A]">
+                {matchedFirestoreRoom.name}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Users className="w-3.5 h-3.5 text-[#178563]" />
+                {matchedFirestoreRoom.maxGuests}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <BedDouble className="w-3.5 h-3.5 text-[#178563]" />
+                {matchedFirestoreRoom.bedConfiguration}
+              </span>
+              <span className="inline-flex items-center gap-1">
+                <Maximize2 className="w-3.5 h-3.5 text-[#178563]" />
+                {matchedFirestoreRoom.roomSize}
+              </span>
+            </div>
+            <span className="font-semibold text-[#178563] tabular-nums">
+              {matchedFirestoreRoom.nightlyPrice}
+            </span>
+          </div>
+        )}
+      </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label htmlFor={`inquiry-name-${variant}`} className={labelClass}>
@@ -303,26 +439,6 @@ export function BookingInquiryForm({
       )}
 
       <div>
-        <label htmlFor={`inquiry-room-${variant}`} className={labelClass}>
-          Preferred Accommodation (Optional)
-        </label>
-        <select
-          id={`inquiry-room-${variant}`}
-          name="accommodationName"
-          value={accommodationName}
-          onChange={(e) => setAccommodationName(e.target.value)}
-          className={inputClass}
-        >
-          <option value="">General Availability Enquiry</option>
-          {ACCOMMODATIONS.map((room) => (
-            <option key={room.id} value={room.name}>
-              {room.name}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div>
         <label htmlFor={`inquiry-requests-${variant}`} className={labelClass}>
           Special Requests
         </label>
@@ -338,7 +454,7 @@ export function BookingInquiryForm({
       </div>
 
       <p className="text-[13px] leading-relaxed text-[#415F55]">
-        By sending an enquiry you agree to our{' '}
+        By submitting a reservation you agree to our{' '}
         <button
           type="button"
           onClick={() => openLegalModal('privacy')}
@@ -360,9 +476,10 @@ export function BookingInquiryForm({
       <div className="pt-1">
         <button
           type="submit"
-          className="bg-[#178563] hover:bg-[#116B4F] text-white text-[15px] font-medium px-7 py-3 rounded-lg transition-colors cursor-pointer shadow-[0_4px_14px_rgba(23,133,99,0.24)]"
+          disabled={isSubmitting}
+          className="bg-[#178563] hover:bg-[#116B4F] disabled:opacity-60 text-white text-[15px] font-medium px-7 py-3 rounded-lg transition-colors cursor-pointer shadow-[0_4px_14px_rgba(23,133,99,0.24)]"
         >
-          Send Availability Enquiry
+          {isSubmitting ? 'Submitting Reservation...' : 'Submit Reservation'}
         </button>
       </div>
     </form>

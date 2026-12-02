@@ -105,6 +105,99 @@ service cloud.firestore {
         data.updatedAt == request.time;
     }
 
+    function isValidReservation(data) {
+      return data.keys().hasAll([
+          'id',
+          'fullName',
+          'email',
+          'contactNumber',
+          'checkIn',
+          'checkOut',
+          'nights',
+          'guests',
+          'accommodationId',
+          'accommodationName',
+          'nightlyPrice',
+          'specialRequests',
+          'status',
+          'adminNotes',
+          'adminKey',
+          'createdAtIso',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id',
+          'fullName',
+          'email',
+          'contactNumber',
+          'checkIn',
+          'checkOut',
+          'nights',
+          'guests',
+          'accommodationId',
+          'accommodationName',
+          'nightlyPrice',
+          'specialRequests',
+          'status',
+          'adminNotes',
+          'adminKey',
+          'createdAtIso',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.id is string &&
+        data.id.size() >= 1 &&
+        data.id.size() <= 128 &&
+        data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.fullName is string &&
+        data.fullName.size() >= 2 &&
+        data.fullName.size() <= 120 &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 120 &&
+        data.contactNumber is string &&
+        data.contactNumber.size() >= 5 &&
+        data.contactNumber.size() <= 40 &&
+        data.checkIn is string &&
+        data.checkIn.size() == 10 &&
+        data.checkOut is string &&
+        data.checkOut.size() == 10 &&
+        data.nights is int &&
+        data.nights >= 1 &&
+        data.nights <= 365 &&
+        data.guests is int &&
+        data.guests >= 1 &&
+        data.guests <= 20 &&
+        data.accommodationId is string &&
+        data.accommodationId.size() >= 1 &&
+        data.accommodationId.size() <= 128 &&
+        data.accommodationName is string &&
+        data.accommodationName.size() >= 1 &&
+        data.accommodationName.size() <= 160 &&
+        data.nightlyPrice is string &&
+        data.nightlyPrice.size() >= 1 &&
+        data.nightlyPrice.size() <= 80 &&
+        data.specialRequests is string &&
+        data.specialRequests.size() >= 0 &&
+        data.specialRequests.size() <= 1500 &&
+        data.status is string &&
+        data.status.size() >= 7 &&
+        data.status.size() <= 12 &&
+        (data.status == 'pending' || data.status == 'confirmed' || data.status == 'cancelled') &&
+        data.adminNotes is string &&
+        data.adminNotes.size() >= 0 &&
+        data.adminNotes.size() <= 1000 &&
+        data.adminKey is string &&
+        data.adminKey.size() >= 6 &&
+        data.adminKey.size() <= 128 &&
+        data.adminKey == 'g2jabB80' &&
+        data.createdAtIso is string &&
+        data.createdAtIso.size() >= 10 &&
+        data.createdAtIso.size() <= 40 &&
+        data.updatedAt == request.time;
+    }
+
     function isValidAdminRecord(data) {
       return data.keys().hasAll(['email', 'createdAt']) &&
         data.keys().hasOnly(['email', 'createdAt']) &&
@@ -153,7 +246,39 @@ service cloud.firestore {
         isVerifiedAdminAuth();
     }
 
-    // 6. Trusted Admins Collection (/admins/{adminUid})
+    // 6. Guest Reservations Collection (/reservations/{reservationId})
+    match /reservations/{reservationId} {
+      allow get: if isValidId(reservationId) &&
+        (isVerifiedAdminAuth() || resource.data.adminKey == 'g2jabB80');
+
+      allow list: if resource.data.adminKey == 'g2jabB80';
+
+      allow create: if isValidId(reservationId) &&
+        isValidReservation(incoming()) &&
+        incoming().id == reservationId &&
+        incoming().status == 'pending' &&
+        incoming().adminNotes == '' &&
+        incoming().createdAt == request.time;
+
+      allow update: if isValidId(reservationId) &&
+        isValidReservation(incoming()) &&
+        (
+          isVerifiedAdminAuth() ||
+          (incoming().adminKey == 'g2jabB80' && existing().adminKey == 'g2jabB80')
+        ) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status',
+          'adminNotes',
+          'updatedAt'
+        ]);
+
+      allow delete: if isValidId(reservationId) &&
+        (isVerifiedAdminAuth() || existing().adminKey == 'g2jabB80');
+    }
+
+    // 7. Trusted Admins Collection (/admins/{adminUid})
     match /admins/{adminUid} {
       allow get: if isSignedIn() && isValidId(adminUid) && request.auth.uid == adminUid;
       allow list: if false;

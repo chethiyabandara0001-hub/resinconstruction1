@@ -1,14 +1,12 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import Link from 'next/link';
 import { Wifi, Car, Trees, Sun, Bell, Users, Calendar, MessageCircle } from 'lucide-react';
-import { AccommodationSlot } from '@/lib/propertyConfig';
 import { buildWhatsAppUrl } from '@/lib/booking';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { AccommodationCard } from '@/components/AccommodationCard';
-import { AccommodationDetailModal } from '@/components/AccommodationDetailModal';
 import { useVilla } from '@/components/VillaProvider';
 import { useGsapReveal } from '@/lib/gsap';
 
@@ -27,7 +25,6 @@ export function AccommodationPageView() {
   const FACILITIES = siteContent.facilities;
   const PROPERTY_BRAND = siteContent.brand;
   const PROPERTY_CONTACT = siteContent.contact;
-  const [selectedRoom, setSelectedRoom] = useState<AccommodationSlot | null>(null);
   const pageRef = useRef<HTMLDivElement | null>(null);
   useGsapReveal(pageRef, ACCOMMODATIONS.length + FACILITIES.length);
 
@@ -98,7 +95,6 @@ export function AccommodationPageView() {
                   <div key={room.id} data-gsap="stagger-item">
                     <AccommodationCard
                       room={room}
-                      onSelectRoom={setSelectedRoom}
                       priority={idx === 0}
                     />
                   </div>
@@ -196,11 +192,6 @@ export function AccommodationPageView() {
       </main>
 
       <Footer />
-
-      <AccommodationDetailModal
-        room={selectedRoom}
-        onClose={() => setSelectedRoom(null)}
-      />
     </div>
   );
 }
