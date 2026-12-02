@@ -262,49 +262,58 @@ export function sanitizeSiteContent(
   return {
     brand,
     contact,
-    crossSectionItems: Array.isArray(raw.crossSectionItems)
-      ? raw.crossSectionItems.slice(0, 10).map((item) => ({
-          ...item,
-          title:
-            typeof item.title === 'string'
-              ? normalizeLegacyBrandText(item.title)
-              : item.title,
-        }))
-      : defaults.crossSectionItems,
-    floatingChannels: Array.isArray(raw.floatingChannels)
-      ? raw.floatingChannels.slice(0, 10).map((ch) => ({
-          ...ch,
-          href: typeof ch.href === 'string' ? normalizeLegacyBrandText(ch.href) : ch.href,
-        }))
-      : defaults.floatingChannels,
-    accommodations: Array.isArray(raw.accommodations)
-      ? raw.accommodations.slice(0, 50).map((acc) => ({
-          ...acc,
-          shortDescription:
-            typeof acc.shortDescription === 'string'
-              ? normalizeLegacyBrandText(acc.shortDescription)
-              : acc.shortDescription,
-        }))
-      : defaults.accommodations,
-    facilities: Array.isArray(raw.facilities)
-      ? raw.facilities.slice(0, 50)
-      : defaults.facilities,
-    experiences: Array.isArray(raw.experiences)
-      ? raw.experiences.slice(0, 50)
-      : defaults.experiences,
-    galleryItems: Array.isArray(raw.galleryItems)
-      ? raw.galleryItems.slice(0, 100).map((gal) => ({
-          ...gal,
-          caption:
-            typeof gal.caption === 'string'
-              ? normalizeLegacyBrandText(gal.caption)
-              : gal.caption,
-          alt:
-            typeof gal.alt === 'string'
-              ? normalizeLegacyBrandText(gal.alt)
-              : gal.alt,
-        }))
-      : defaults.galleryItems,
+    crossSectionItems:
+      Array.isArray(raw.crossSectionItems) && raw.crossSectionItems.length > 0
+        ? raw.crossSectionItems.slice(0, 10).map((item) => ({
+            ...item,
+            title:
+              typeof item.title === 'string'
+                ? normalizeLegacyBrandText(item.title)
+                : item.title,
+          }))
+        : defaults.crossSectionItems,
+    floatingChannels:
+      Array.isArray(raw.floatingChannels) && raw.floatingChannels.length > 0
+        ? raw.floatingChannels.slice(0, 10).map((ch) => ({
+            ...ch,
+            href:
+              typeof ch.href === 'string'
+                ? normalizeLegacyBrandText(ch.href)
+                : ch.href,
+          }))
+        : defaults.floatingChannels,
+    accommodations:
+      Array.isArray(raw.accommodations) && raw.accommodations.length > 0
+        ? raw.accommodations.slice(0, 50).map((acc) => ({
+            ...acc,
+            shortDescription:
+              typeof acc.shortDescription === 'string'
+                ? normalizeLegacyBrandText(acc.shortDescription)
+                : acc.shortDescription,
+          }))
+        : defaults.accommodations,
+    facilities:
+      Array.isArray(raw.facilities) && raw.facilities.length > 0
+        ? raw.facilities.slice(0, 50)
+        : defaults.facilities,
+    experiences:
+      Array.isArray(raw.experiences) && raw.experiences.length > 0
+        ? raw.experiences.slice(0, 50)
+        : defaults.experiences,
+    galleryItems:
+      Array.isArray(raw.galleryItems) && raw.galleryItems.length > 0
+        ? raw.galleryItems.slice(0, 100).map((gal) => ({
+            ...gal,
+            caption:
+              typeof gal.caption === 'string'
+                ? normalizeLegacyBrandText(gal.caption)
+                : gal.caption,
+            alt:
+              typeof gal.alt === 'string'
+                ? normalizeLegacyBrandText(gal.alt)
+                : gal.alt,
+          }))
+        : defaults.galleryItems,
   };
 }
 

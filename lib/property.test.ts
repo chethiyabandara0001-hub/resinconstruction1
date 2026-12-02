@@ -286,6 +286,14 @@ test('multi-image hero CMS helpers add, update, reorder, remove, and stay compat
   const withDeviceHero = addHeroImage(content, sampleDataUrl);
   const sanitizedDevice = sanitizeSiteContent(withDeviceHero);
   assert.ok(sanitizedDevice.brand.hero.heroImages.includes(sampleDataUrl));
+
+  // If a Firestore document has an empty galleryItems array, sanitizeSiteContent restores the default gallery photos so the Gallery section never vanishes
+  const emptyGallerySanitized = sanitizeSiteContent({
+    ...content,
+    galleryItems: [],
+  });
+  assert.ok(emptyGallerySanitized.galleryItems.length >= 6);
 });
+
 
 

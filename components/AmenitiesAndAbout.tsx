@@ -13,7 +13,7 @@ import {
   ArrowRight,
   X,
 } from 'lucide-react';
-import { GalleryItem } from '@/lib/propertyConfig';
+import { GALLERY_ITEMS, GalleryItem } from '@/lib/propertyConfig';
 import { useVilla } from '@/components/VillaProvider';
 import { useGsapReveal } from '@/lib/gsap';
 import { ResortMapSection } from '@/components/ResortMapSection';
@@ -31,9 +31,16 @@ export function AmenitiesAndAbout() {
   const { siteContent, openInquiryModal } = useVilla();
   const PROPERTY_BRAND = siteContent.brand;
   const FACILITIES = siteContent.facilities;
-  const galleryPreviewItems = siteContent.galleryItems
-    .filter((item): item is GalleryItem & { image: string } => Boolean(item.image))
-    .slice(0, 6);
+  const rawGalleryWithImages = siteContent.galleryItems.filter(
+    (item): item is GalleryItem & { image: string } => Boolean(item.image)
+  );
+  const galleryPreviewItems = (
+    rawGalleryWithImages.length > 0
+      ? rawGalleryWithImages
+      : GALLERY_ITEMS.filter(
+          (item): item is GalleryItem & { image: string } => Boolean(item.image)
+        )
+  ).slice(0, 6);
 
   const storyImageSrc =
     siteContent.galleryItems.find(
