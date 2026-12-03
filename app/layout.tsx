@@ -1,8 +1,16 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans, DM_Sans } from 'next/font/google';
+import { Cormorant_Garamond, Plus_Jakarta_Sans, DM_Sans } from 'next/font/google';
 import './globals.css';
 import { VillaProvider } from '@/components/VillaProvider';
 import { buildLodgingBusinessJsonLd, buildPageMetadata } from '@/lib/seo';
+
+const cormorantGaramond = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  style: ['normal', 'italic'],
+  variable: '--font-cormorant',
+  display: 'swap',
+});
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -19,9 +27,9 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = buildPageMetadata({
-  title: 'Talalla Beliwatta Resort | Coastal Stay in Sri Lanka',
+  title: 'Talalla Beliwatta Resort | Boutique Coastal Stay in Sri Lanka',
   description:
-    "Discover Talalla Beliwatta Resort in Sri Lanka's southern coastal region. Explore our accommodation, nearby beaches and enjoy a relaxing getaway.",
+    "Discover Talalla Beliwatta Resort in Sri Lanka's southern coastal region. Explore our boutique accommodation, nearby beaches and enjoy a tranquil tropical getaway.",
   path: '/',
 });
 
@@ -31,10 +39,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} ${dmSans.variable}`}
+      className={`${cormorantGaramond.variable} ${plusJakartaSans.variable} ${dmSans.variable} scroll-smooth`}
     >
       <body
-        className="bg-[#FAFAF7] text-[#26352E] antialiased selection:bg-[#A9B99E]/35 selection:text-[#26352E]"
+        className="bg-[#F7F3EA] text-[#30312C] antialiased selection:bg-[#D0A878]/30 selection:text-[#183D35]"
         suppressHydrationWarning
       >
         <script

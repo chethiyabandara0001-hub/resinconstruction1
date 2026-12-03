@@ -136,6 +136,7 @@ export function getDefaultSiteContent(): SiteContent {
     floatingChannels: FLOATING_BOOKING_CHANNELS.map((item) => ({ ...item })),
     accommodations: ACCOMMODATIONS.map((item) => ({
       ...item,
+      photos: Array.isArray(item.photos) ? [...item.photos] : [],
       amenities: [...item.amenities],
     })),
     facilities: FACILITIES.map((item) => ({ ...item })),
@@ -334,9 +335,16 @@ export function sanitizeSiteContent(
       Array.isArray(raw.accommodations) && raw.accommodations.length > 0
         ? raw.accommodations.slice(0, 50).map((acc) => {
             const cleanedPhoto = cleanFirestoreImageSrc(acc.photoUrl);
+            const cleanedPhotos = Array.isArray(acc.photos)
+              ? acc.photos
+                  .map((p) => cleanFirestoreImageSrc(p))
+                  .filter(Boolean)
+                  .slice(0, 12)
+              : [];
             return {
               ...acc,
-              photoUrl: cleanedPhoto || null,
+              photoUrl: cleanedPhoto || cleanedPhotos[0] || null,
+              photos: cleanedPhotos,
               shortDescription:
                 typeof acc.shortDescription === 'string'
                   ? normalizeLegacyBrandText(acc.shortDescription)

@@ -136,16 +136,16 @@ export function FloatingBookingSpeedDial() {
         }
         data-testid="floating-booking-trigger"
         onClick={handleTriggerClick}
-        className={`group relative w-14 h-14 rounded-full border-2 border-white shadow-[0_8px_24px_rgba(20,51,42,0.24)] flex items-center justify-center transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#178563] ${
+        className={`group relative w-14 h-14 rounded-full border-2 border-[#D0A878] shadow-[0_10px_28px_rgba(24,61,53,0.32)] flex items-center justify-center transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D0A878] ${
           isOpen
-            ? 'bg-[#14332A] text-white'
-            : 'bg-[#178563] hover:bg-[#116B4F] text-white'
+            ? 'bg-[#30312C] text-[#F7F3EA]'
+            : 'bg-[#183D35] hover:bg-[#122E28] text-[#F7F3EA]'
         }`}
       >
         {isOpen ? (
-          <X className="w-6 h-6 text-white" />
+          <X className="w-6 h-6 text-[#F7F3EA]" />
         ) : (
-          <MessageCircle className="w-6 h-6 text-white stroke-[1.9]" />
+          <MessageCircle className="w-6 h-6 text-[#D0A878] stroke-[1.9]" />
         )}
       </button>
     </div>

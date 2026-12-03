@@ -173,11 +173,19 @@ function hydrateSiteContentMedia(
         ),
       },
     },
+    floatingChannels: content.floatingChannels.map((ch) => ({
+      ...ch,
+      logoSrc: resolveRef(ch.logoSrc) || ch.logoSrc,
+    })),
     accommodations: content.accommodations.map((acc) => {
-      const resolved = resolveRef(acc.photoUrl);
+      const resolvedPrimary = resolveRef(acc.photoUrl);
+      const resolvedPhotos = Array.isArray(acc.photos)
+        ? acc.photos.map((p) => resolveRef(p)).filter(Boolean)
+        : [];
       return {
         ...acc,
-        photoUrl: resolved || null,
+        photoUrl: resolvedPrimary || resolvedPhotos[0] || null,
+        photos: resolvedPhotos,
       };
     }),
     experiences: content.experiences.map((exp) => ({
@@ -246,11 +254,19 @@ function dehydrateSiteContentMedia(content: SiteContent): {
         ),
       },
     },
+    floatingChannels: content.floatingChannels.map((ch) => ({
+      ...ch,
+      logoSrc: toPointer(ch.logoSrc) || ch.logoSrc,
+    })),
     accommodations: content.accommodations.map((acc) => {
       const ptr = toPointer(acc.photoUrl);
+      const photoPtrs = Array.isArray(acc.photos)
+        ? acc.photos.map((p) => toPointer(p)).filter(Boolean)
+        : [];
       return {
         ...acc,
-        photoUrl: ptr || null,
+        photoUrl: ptr || photoPtrs[0] || null,
+        photos: photoPtrs,
       };
     }),
     experiences: content.experiences.map((exp) => ({

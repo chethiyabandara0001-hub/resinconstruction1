@@ -3,17 +3,34 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Calendar,
+  Users,
+  BedDouble,
+  ArrowRight,
+} from 'lucide-react';
 import { Navbar } from '@/components/Navbar';
 import { useVilla } from '@/components/VillaProvider';
 import { getGsap, GSAP_EASE, smoothScrollTo } from '@/lib/gsap';
-
+import { getTodayIsoDate } from '@/lib/booking';
 import { isValidCmsImageSrc } from '@/lib/imageUpload';
 
 export function HomeHero() {
+  const router = useRouter();
   const { siteContent } = useVilla();
   const PROPERTY_BRAND = siteContent.brand;
+  const ACCOMMODATIONS = siteContent.accommodations;
   const wrapperRef = useRef<HTMLDivElement | null>(null);
+  const todayIso = getTodayIsoDate();
+
+  const [checkIn, setCheckIn] = useState('');
+  const [checkOut, setCheckOut] = useState('');
+  const [guests, setGuests] = useState('2');
+  const [selectedRoom, setSelectedRoom] = useState('');
 
   const heroImages = useMemo(() => {
     const rawList = Array.isArray(PROPERTY_BRAND.hero.heroImages)
@@ -68,8 +85,8 @@ export function HomeHero() {
           {
             opacity: 1,
             y: 0,
-            duration: 0.85,
-            stagger: 0.08,
+            duration: 0.9,
+            stagger: 0.09,
             ease: GSAP_EASE.luxury,
             force3D: true,
             clearProps: 'transform',
@@ -100,99 +117,231 @@ export function HomeHero() {
     setActiveIndex((prev) => (prev + 1) % imageCount);
   };
 
+  const handleFloatingBookingSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    const roomValue = selectedRoom || ACCOMMODATIONS[0]?.name || '';
+    if (roomValue) params.set('room', roomValue);
+    if (checkIn) params.set('checkIn', checkIn);
+    if (checkOut) params.set('checkOut', checkOut);
+    if (guests) params.set('guests', guests);
+    const query = params.toString();
+    router.push(query ? `/booking?${query}` : '/booking');
+  };
+
   return (
     <div
       ref={wrapperRef}
       data-hero-section="true"
-      className="relative w-full min-h-screen h-screen flex flex-col justify-between overflow-hidden bg-[#0E332B]"
+      className="relative w-full min-h-screen flex flex-col justify-between overflow-hidden bg-[#183D35]"
     >
       {/* Full-bleed Southern Sri Lanka Coastal Multi-Image Crossfade Backdrop */}
       <div className="absolute inset-0 z-0">
-        {heroImages.map((src, idx) => {
-          const isActive = idx === safeIndex;
-          return (
-            <div
-              key={`${src}-${idx}`}
-              aria-hidden={!isActive}
-              className={`absolute inset-0 transition-opacity duration-700 ease-out ${
-                isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
-              }`}
-            >
-              <Image
-                src={src}
-                alt={`${PROPERTY_BRAND.hero.heroImageAlt}${imageCount > 1 ? ` (${idx + 1} of ${imageCount})` : ''}`}
-                fill
-                quality={95}
-                priority={idx === 0}
-                loading={idx === 0 ? 'eager' : 'lazy'}
-                referrerPolicy="no-referrer"
-                sizes="100vw"
-                className="object-cover object-center resort-photo-vivid"
-              />
-            </div>
-          );
-        })}
+        {heroImages.length > 0 ? (
+          heroImages.map((src, idx) => {
+            const isActive = idx === safeIndex;
+            return (
+              <div
+                key={`${src}-${idx}`}
+                aria-hidden={!isActive}
+                className={`absolute inset-0 transition-opacity duration-1000 ease-out ${
+                  isActive ? 'opacity-100' : 'opacity-0 pointer-events-none'
+                }`}
+              >
+                <Image
+                  src={src}
+                  alt={`${PROPERTY_BRAND.hero.heroImageAlt}${imageCount > 1 ? ` (${idx + 1} of ${imageCount})` : ''}`}
+                  fill
+                  quality={95}
+                  priority={idx === 0}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  referrerPolicy="no-referrer"
+                  sizes="100vw"
+                  className="object-cover object-center resort-photo-vivid scale-[1.01]"
+                />
+              </div>
+            );
+          })
+        ) : (
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-br from-[#183D35] via-[#1C473E] to-[#0F2822]"
+          />
+        )}
+
+        {/* Warm tropical sun radial glow & cinematic dark gradient overlay */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(circle_at_50%_20%,rgba(255,250,224,0.22)_0%,transparent_58%)] pointer-events-none"
+          className="absolute inset-0 bg-[radial-gradient(circle_at_50%_24%,rgba(208,168,120,0.22)_0%,transparent_62%)] pointer-events-none"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-b from-black/18 via-transparent to-black/28"
+          className="absolute inset-0 bg-gradient-to-b from-[#183D35]/65 via-[#183D35]/35 to-[#183D35]/88 pointer-events-none"
         />
       </div>
 
       {/* Transparent Overlay Header */}
       <Navbar variant="overlay" />
 
-      {/* Centered Hero Copy & CTAs */}
+      {/* Centered Hero Copy, CTAs & Floating Booking Enquiry Bar */}
       <section
         aria-label="Talalla Beliwatta Resort coastal hero view"
-        className="relative z-10 flex-1 flex flex-col items-center justify-between px-6 pt-10 pb-16 sm:pb-20"
+        className="relative z-10 flex-1 flex flex-col items-center justify-between px-6 pt-28 pb-10 sm:pb-14 max-w-[1260px] w-full mx-auto"
       >
-        <div className="flex-1 flex flex-col items-center justify-center text-center max-w-[820px] mx-auto">
-          <p
+        <div className="flex-1 flex flex-col items-center justify-center text-center max-w-[880px] mx-auto my-auto py-8">
+          <div
             data-hero-reveal
-            className="text-[12px] sm:text-[13px] font-semibold tracking-[0.2em] text-[#FFE8B6] uppercase mb-4 drop-shadow-[0_1px_6px_rgba(10,36,28,0.45)]"
+            className="inline-flex items-center gap-3 mb-5"
           >
-            {PROPERTY_BRAND.hero.eyebrow}
-          </p>
+            <span className="w-8 h-[1px] bg-[#D0A878]/70 hidden sm:inline-block" />
+            <p className="text-[11px] sm:text-[12px] font-semibold tracking-[0.26em] text-[#D0A878] uppercase drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
+              {PROPERTY_BRAND.hero.eyebrow}
+            </p>
+            <span className="w-8 h-[1px] bg-[#D0A878]/70 hidden sm:inline-block" />
+          </div>
 
           <h1
             data-hero-reveal
-            className="font-display font-semibold text-[38px] sm:text-[50px] md:text-[58px] leading-[1.1] tracking-[-0.02em] text-white text-balance drop-shadow-[0_2px_12px_rgba(10,36,28,0.42)]"
+            className="font-display font-medium text-[42px] sm:text-[58px] md:text-[68px] leading-[1.06] tracking-[-0.015em] text-white text-balance drop-shadow-[0_4px_20px_rgba(0,0,0,0.45)]"
           >
             {PROPERTY_BRAND.hero.heading}
           </h1>
 
           <p
             data-hero-reveal
-            className="text-[15px] sm:text-[17px] text-white/95 leading-[1.7] max-w-[600px] mt-5 mb-8 drop-shadow-[0_1px_8px_rgba(10,36,28,0.42)]"
+            className="text-[15px] sm:text-[17px] text-[#F7F3EA]/90 leading-[1.78] max-w-[620px] mt-6 mb-9 drop-shadow-[0_1px_8px_rgba(0,0,0,0.45)]"
           >
             {PROPERTY_BRAND.hero.description}
           </p>
 
           <div
             data-hero-reveal
-            className="w-full sm:w-auto flex flex-col sm:flex-row items-center justify-center gap-3.5"
+            className="w-full sm:w-auto flex flex-col sm:flex-row items-center justify-center gap-4"
           >
             <Link
-              href="/accommodation"
-              className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#178563] hover:bg-[#116B4F] text-white text-[15px] font-medium inline-flex items-center justify-center transition-colors duration-200 whitespace-nowrap shadow-[0_6px_20px_rgba(14,74,56,0.35)]"
+              href="/booking"
+              className="w-full sm:w-auto px-8 py-4 rounded-lg bg-[#D0A878] hover:bg-[#C29660] text-[#183D35] text-[13px] font-semibold tracking-[0.12em] uppercase inline-flex items-center justify-center gap-2.5 transition-all duration-200 whitespace-nowrap shadow-[0_10px_28px_rgba(0,0,0,0.3)]"
             >
-              {PROPERTY_BRAND.hero.primaryCta}
+              <span>Book Now</span>
+              <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
-              href="/contact"
-              className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-white hover:bg-[#EDF6F2] text-[#14332A] text-[15px] font-medium inline-flex items-center justify-center transition-colors duration-200 whitespace-nowrap shadow-[0_6px_18px_rgba(10,36,28,0.2)]"
+              href="/accommodation"
+              className="w-full sm:w-auto px-8 py-4 rounded-lg bg-white/12 hover:bg-white/22 backdrop-blur-md border border-[#F7F3EA]/40 text-white text-[13px] font-semibold tracking-[0.12em] uppercase inline-flex items-center justify-center transition-all duration-200 whitespace-nowrap"
             >
-              {PROPERTY_BRAND.hero.secondaryCta}
+              {PROPERTY_BRAND.hero.primaryCta || 'Explore Rooms'}
             </Link>
           </div>
         </div>
 
+        {/* Floating Booking Enquiry Bar */}
+        <div
+          data-hero-reveal
+          className="w-full max-w-[1120px] mx-auto mt-4"
+        >
+          <form
+            onSubmit={handleFloatingBookingSubmit}
+            aria-label="Quick booking enquiry bar"
+            className="bg-[#F7F3EA]/95 backdrop-blur-md border border-[#D0A878]/45 rounded-2xl p-4 sm:p-5 shadow-[0_20px_50px_rgba(0,0,0,0.35)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.15fr_1fr_1fr_0.85fr_auto] gap-3.5 items-end text-left"
+          >
+            {/* Accommodation Selector */}
+            <div>
+              <label
+                htmlFor="hero-booking-room"
+                className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#183D35] mb-1.5"
+              >
+                <BedDouble className="w-3.5 h-3.5 text-[#D0A878]" />
+                Accommodation
+              </label>
+              <select
+                id="hero-booking-room"
+                value={selectedRoom}
+                onChange={(e) => setSelectedRoom(e.target.value)}
+                className="w-full h-11 px-3 rounded-lg bg-white border border-[#D0A878]/40 text-[#30312C] text-[13px] font-medium focus:outline-none focus:border-[#183D35]"
+              >
+                {ACCOMMODATIONS.map((room) => (
+                  <option key={room.id} value={room.name}>
+                    {room.name}
+                  </option>
+                ))}
+                <option value="">All Suites &amp; Rooms</option>
+              </select>
+            </div>
+
+            {/* Check-in Date */}
+            <div>
+              <label
+                htmlFor="hero-booking-checkin"
+                className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#183D35] mb-1.5"
+              >
+                <Calendar className="w-3.5 h-3.5 text-[#D0A878]" />
+                Check-In
+              </label>
+              <input
+                id="hero-booking-checkin"
+                type="date"
+                min={todayIso}
+                value={checkIn}
+                onChange={(e) => setCheckIn(e.target.value)}
+                className="w-full h-11 px-3 rounded-lg bg-white border border-[#D0A878]/40 text-[#30312C] text-[13px] font-medium tabular-nums focus:outline-none focus:border-[#183D35]"
+              />
+            </div>
+
+            {/* Check-out Date */}
+            <div>
+              <label
+                htmlFor="hero-booking-checkout"
+                className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#183D35] mb-1.5"
+              >
+                <Calendar className="w-3.5 h-3.5 text-[#D0A878]" />
+                Check-Out
+              </label>
+              <input
+                id="hero-booking-checkout"
+                type="date"
+                min={checkIn || todayIso}
+                value={checkOut}
+                onChange={(e) => setCheckOut(e.target.value)}
+                className="w-full h-11 px-3 rounded-lg bg-white border border-[#D0A878]/40 text-[#30312C] text-[13px] font-medium tabular-nums focus:outline-none focus:border-[#183D35]"
+              />
+            </div>
+
+            {/* Guests */}
+            <div>
+              <label
+                htmlFor="hero-booking-guests"
+                className="flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#183D35] mb-1.5"
+              >
+                <Users className="w-3.5 h-3.5 text-[#D0A878]" />
+                Guests
+              </label>
+              <select
+                id="hero-booking-guests"
+                value={guests}
+                onChange={(e) => setGuests(e.target.value)}
+                className="w-full h-11 px-3 rounded-lg bg-white border border-[#D0A878]/40 text-[#30312C] text-[13px] font-medium tabular-nums focus:outline-none focus:border-[#183D35]"
+              >
+                {[1, 2, 3, 4, 5, 6, 8].map((count) => (
+                  <option key={count} value={String(count)}>
+                    {count} {count === 1 ? 'Guest' : 'Guests'}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Submit Enquiry Button */}
+            <button
+              type="submit"
+              className="h-11 px-6 rounded-lg bg-[#183D35] hover:bg-[#102A24] text-[#F7F3EA] text-[12px] font-semibold tracking-[0.12em] uppercase inline-flex items-center justify-center gap-2 transition-colors cursor-pointer whitespace-nowrap shadow-[0_6px_16px_rgba(24,61,53,0.22)]"
+            >
+              <span>Enquire Stay</span>
+              <ArrowRight className="w-3.5 h-3.5 text-[#D0A878]" />
+            </button>
+          </form>
+        </div>
+
         {/* Bottom Tagline, Multi-Image Slide Controls & Scroll Indicator */}
-        <div className="flex flex-col items-center gap-3.5 pt-6">
+        <div className="flex flex-col items-center gap-3 pt-5">
           {imageCount > 1 && (
             <div
               data-hero-reveal
@@ -203,7 +352,7 @@ export function HomeHero() {
                 type="button"
                 onClick={showPrevSlide}
                 aria-label="Previous hero image"
-                className="w-7 h-7 rounded-lg border border-white/40 bg-black/30 hover:bg-black/45 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-lg border border-white/35 bg-black/25 hover:bg-black/45 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -219,7 +368,7 @@ export function HomeHero() {
                       aria-current={isActive ? 'true' : undefined}
                       className={`h-[3px] transition-all duration-300 cursor-pointer ${
                         isActive
-                          ? 'w-8 bg-white'
+                          ? 'w-8 bg-[#D0A878]'
                           : 'w-4 bg-white/45 hover:bg-white/75'
                       }`}
                     />
@@ -230,28 +379,30 @@ export function HomeHero() {
                 type="button"
                 onClick={showNextSlide}
                 aria-label="Next hero image"
-                className="w-7 h-7 rounded-lg border border-white/40 bg-black/30 hover:bg-black/45 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-lg border border-white/35 bg-black/25 hover:bg-black/45 text-white inline-flex items-center justify-center transition-colors cursor-pointer"
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>
           )}
 
-          <p
-            data-hero-reveal
-            className="text-[13px] sm:text-[14px] font-medium tracking-[0.04em] text-white drop-shadow-[0_1px_6px_rgba(10,36,28,0.45)]"
-          >
-            {PROPERTY_BRAND.tagline}
-          </p>
-          <button
-            data-hero-reveal
-            type="button"
-            onClick={scrollToIntro}
-            aria-label="Scroll to next section"
-            className="w-11 h-11 rounded-full border border-white/45 bg-black/25 hover:bg-black/40 text-white inline-flex items-center justify-center transition-transform duration-200 hover:translate-y-0.5 cursor-pointer"
-          >
-            <ChevronDown className="w-5 h-5 stroke-[1.7]" />
-          </button>
+          <div className="flex items-center gap-3">
+            <p
+              data-hero-reveal
+              className="font-display italic text-[17px] sm:text-[19px] text-[#D0A878] drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]"
+            >
+              {PROPERTY_BRAND.tagline}
+            </p>
+            <button
+              data-hero-reveal
+              type="button"
+              onClick={scrollToIntro}
+              aria-label="Scroll to next section"
+              className="w-9 h-9 rounded-full border border-[#D0A878]/50 bg-black/25 hover:bg-black/40 text-[#D0A878] inline-flex items-center justify-center transition-transform duration-200 hover:translate-y-0.5 cursor-pointer"
+            >
+              <ChevronDown className="w-4 h-4 stroke-[1.7]" />
+            </button>
+          </div>
         </div>
       </section>
     </div>

@@ -20,6 +20,7 @@ export interface AccommodationSlot {
   name: string;
   shortDescription: string;
   photoUrl: string | null;
+  photos?: string[];
   photoSlotLabel: string;
   photoReplaceHint: string;
   maxGuests: string;
@@ -517,3 +518,45 @@ export function toggleShortlistId(currentIds: string[], id: string): string[] {
   }
   return [...currentIds, id];
 }
+
+/**
+ * Checks whether a dynamic CMS text value is a verified owner entry rather than an
+ * initial developer placeholder such as "To be confirmed by owner" or "[Telephone...]".
+ */
+export function isVerifiedPublicText(value: string | undefined | null): boolean {
+  if (!value) return false;
+  const trimmed = value.trim();
+  if (!trimmed) return false;
+  const lower = trimmed.toLowerCase();
+  if (
+    lower.includes('to be confirmed') ||
+    lower.includes('pending owner') ||
+    lower.includes('confirmed upon owner setup') ||
+    lower.includes('upload via admin') ||
+    lower.startsWith('[')
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Formats a room specification or contact field for public display, replacing
+ * developer setup notes with graceful boutique hospitality copy.
+ */
+export function formatPublicSpec(
+  value: string | undefined | null,
+  fallback = 'Tailored on enquiry'
+): string {
+  return isVerifiedPublicText(value) ? value!.trim() : fallback;
+}
+
+/**
+ * Checks whether a room rate is a verified numerical/currency rate rather than "Rate on enquiry".
+ */
+export function isVerifiedRoomRate(price: string | undefined | null): boolean {
+  if (!isVerifiedPublicText(price)) return false;
+  const lower = price!.trim().toLowerCase();
+  return !lower.includes('rate on enquiry') && !lower.includes('rates on enquiry');
+}
+

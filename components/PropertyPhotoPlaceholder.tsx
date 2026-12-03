@@ -1,5 +1,5 @@
 import React from 'react';
-import { Camera } from 'lucide-react';
+import { Compass, Palmtree } from 'lucide-react';
 
 interface PropertyPhotoPlaceholderProps {
   label: string;
@@ -9,42 +9,64 @@ interface PropertyPhotoPlaceholderProps {
   className?: string;
 }
 
+function cleanPublicTitle(raw: string): string {
+  const cleaned = raw
+    .replace(/actual\s+room\s+photograph\s*/i, 'Coastal Suite ')
+    .replace(/actual\s+property\s+photograph\s*/i, 'Talalla Sanctuary ')
+    .replace(/replace\s+with.*/i, '')
+    .replace(/upload\s+via.*/i, '')
+    .trim();
+  return cleaned || 'Talalla Beliwatta Sanctuary';
+}
+
 export function PropertyPhotoPlaceholder({
   label,
-  replaceHint,
-  subtitle = 'Actual photograph of Talalla Beliwatta Resort pending owner upload',
   compact = false,
   className = '',
 }: PropertyPhotoPlaceholderProps) {
+  const displayTitle = cleanPublicTitle(label);
+
   return (
     <div
-      className={`relative w-full h-full bg-[#EDF6F2] border border-[#D5EAE0] flex flex-col items-center justify-center text-center overflow-hidden ${
+      role="img"
+      aria-label={`${displayTitle} — Talalla Beliwatta Resort`}
+      className={`relative w-full h-full bg-gradient-to-br from-[#183D35] via-[#1D493F] to-[#122D27] text-[#F7F3EA] flex flex-col items-center justify-center text-center overflow-hidden select-none ${
         compact ? 'px-5 py-6' : 'p-8 sm:p-10'
       } ${className}`}
     >
-      <div className="relative z-10 flex flex-col items-center max-w-[340px]">
-        <div className="w-11 h-11 rounded-full bg-white border border-[#D5EAE0] flex items-center justify-center text-[#178563] mb-3 shadow-[0_2px_6px_rgba(20,51,42,0.06)]">
-          <Camera className="w-5 h-5 stroke-[1.7]" />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-[radial-gradient(circle_at_75%_20%,rgba(208,168,120,0.22)_0%,transparent_62%)] pointer-events-none"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-3 sm:inset-4 border border-[#D0A878]/25 rounded-lg pointer-events-none"
+      />
+
+      <div className="relative z-10 flex flex-col items-center max-w-[320px]">
+        <div className="w-11 h-11 rounded-full border border-[#D0A878]/40 bg-[#D0A878]/12 flex items-center justify-center text-[#D0A878] mb-3">
+          {compact ? (
+            <Palmtree className="w-5 h-5 stroke-[1.4]" />
+          ) : (
+            <Compass className="w-5 h-5 stroke-[1.4]" />
+          )}
         </div>
-        <p className="text-[12px] font-semibold text-[#178563] mb-1">
-          Property Photograph Slot
+        <p className="text-[10px] font-medium tracking-[0.22em] uppercase text-[#D0A878] mb-1.5">
+          Talalla · Southern Coast
         </p>
         <p
-          className={`font-display font-semibold text-[#14332A] leading-snug ${
-            compact ? 'text-[17px]' : 'text-[20px] sm:text-[22px]'
+          className={`font-display font-medium text-[#F7F3EA] leading-snug ${
+            compact ? 'text-[19px]' : 'text-[23px] sm:text-[26px]'
           }`}
         >
-          {label}
+          {displayTitle}
         </p>
         {!compact && (
-          <p className="text-[13px] text-[#415F55] leading-relaxed mt-2">
-            {subtitle}
-          </p>
-        )}
-        {!compact && replaceHint && (
-          <p className="text-[12px] text-[#5F7B71] mt-2 break-all">
-            Replace with: {replaceHint}
-          </p>
+          <div className="mt-3 flex items-center gap-2 text-[11px] tracking-[0.16em] uppercase text-[#F7F3EA]/70">
+            <span className="w-5 h-[1px] bg-[#D0A878]/45" />
+            <span>Sri Lanka</span>
+            <span className="w-5 h-[1px] bg-[#D0A878]/45" />
+          </div>
         )}
       </div>
     </div>

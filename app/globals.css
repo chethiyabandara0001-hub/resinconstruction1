@@ -1,14 +1,15 @@
 @import "tailwindcss";
 
 @theme inline {
-  --font-display: var(--font-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-sans: var(--font-dm-sans), "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-serif: var(--font-dm-sans), "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-dm-sans), var(--font-jakarta), "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
 }
 
 html {
-  background-color: #FFFEFA;
-  color: #14332A;
+  background-color: #F7F3EA;
+  color: #30312C;
+  scroll-behavior: smooth;
 }
 
 html.lenis,
@@ -29,28 +30,28 @@ html.lenis body {
 }
 
 body {
-  background-color: #FFFEFA;
-  color: #14332A;
-  font-family: var(--font-dm-sans), "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: #F7F3EA;
+  color: #30312C;
+  font-family: var(--font-dm-sans), var(--font-jakarta), "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
 
 .font-display {
-  font-family: var(--font-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
 }
 
 .font-adamina {
-  font-family: var(--font-dm-sans), "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
 }
 
 /* Vivid coastal light, color richness & highlight enhancement for site photography */
 .resort-photo-vivid {
-  filter: brightness(1.1) saturate(1.24) contrast(1.04);
+  filter: brightness(1.08) saturate(1.16) contrast(1.04);
 }
 
 .group:hover .resort-photo-vivid {
-  filter: brightness(1.13) saturate(1.28) contrast(1.05);
+  filter: brightness(1.11) saturate(1.2) contrast(1.05);
 }
 
 .resort-photo-frame::after {
@@ -60,10 +61,11 @@ body {
   pointer-events: none;
   background: linear-gradient(
     135deg,
-    rgba(255, 252, 235, 0.22) 0%,
-    rgba(255, 255, 255, 0.06) 36%,
-    transparent 65%
+    rgba(255, 248, 228, 0.18) 0%,
+    rgba(255, 255, 255, 0.05) 38%,
+    transparent 68%
   );
   z-index: 2;
 }
+
 
