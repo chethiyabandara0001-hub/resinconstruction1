@@ -311,21 +311,24 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
   const rawFirestoreContentRef = useRef<SiteContent | null>(null);
   const mediaMapRef = useRef<Record<string, string>>({});
   const uploadedMediaIdsRef = useRef<Set<string>>(new Set());
-  const lastSnapshotJsonRef = useRef<string | null>(null);
+  const lastSnapshotSignatureRef = useRef<string | null>(null);
 
   const syncHydratedState = useCallback(() => {
     const base = rawFirestoreContentRef.current;
     if (!base) return;
+    const compactSerialized = JSON.stringify(base);
+    const mediaKeysSig = Object.keys(mediaMapRef.current).sort().join(',');
+    const signature = `${compactSerialized}::${mediaKeysSig}`;
+    if (signature === lastSnapshotSignatureRef.current) return;
+    lastSnapshotSignatureRef.current = signature;
+
     const hydrated = hydrateSiteContentMedia(base, mediaMapRef.current);
-    const serialized = JSON.stringify(hydrated);
-    if (serialized === lastSnapshotJsonRef.current) return;
-    lastSnapshotJsonRef.current = serialized;
     setSiteContent(hydrated);
     setLastSyncedAt(new Date().toLocaleTimeString());
     try {
-      window.localStorage.setItem(STORAGE_CMS_CACHE_KEY, serialized);
+      window.localStorage.setItem(STORAGE_CMS_CACHE_KEY, compactSerialized);
     } catch {
-      // Ignore localStorage quota error when large images are present
+      // Ignore localStorage quota error
     }
   }, []);
 
@@ -342,9 +345,9 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
         const cached = window.localStorage.getItem(STORAGE_CMS_CACHE_KEY);
         if (cached) {
           const parsed = sanitizeSiteContent(JSON.parse(cached) as Partial<SiteContent>);
-          const serialized = JSON.stringify(parsed);
-          lastSnapshotJsonRef.current = serialized;
-          setSiteContent(parsed);
+          rawFirestoreContentRef.current = parsed;
+          const hydrated = hydrateSiteContentMedia(parsed, mediaMapRef.current);
+          setSiteContent(hydrated);
         }
       } catch {
         // Ignore cache parse issues
@@ -372,12 +375,8 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
           const parsed = sanitizeSiteContent(
             JSON.parse(e.newValue) as Partial<SiteContent>
           );
-          const serialized = JSON.stringify(parsed);
-          if (serialized !== lastSnapshotJsonRef.current) {
-            lastSnapshotJsonRef.current = serialized;
-            setSiteContent(parsed);
-            setLastSyncedAt(new Date().toLocaleTimeString());
-          }
+          rawFirestoreContentRef.current = parsed;
+          syncHydratedState();
         } catch {
           // Ignore storage parse issues
         }
@@ -512,14 +511,15 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
       ...extractedMedia,
     };
     rawFirestoreContentRef.current = compactContent;
+    const compactSerialized = JSON.stringify(compactContent);
+    const mediaKeysSig = Object.keys(mediaMapRef.current).sort().join(',');
+    lastSnapshotSignatureRef.current = `${compactSerialized}::${mediaKeysSig}`;
     const hydrated = hydrateSiteContentMedia(compactContent, mediaMapRef.current);
-    const serialized = JSON.stringify(hydrated);
-    lastSnapshotJsonRef.current = serialized;
     setSiteContent(hydrated);
     setIsSyncingFirestore(true);
 
     try {
-      window.localStorage.setItem(STORAGE_CMS_CACHE_KEY, serialized);
+      window.localStorage.setItem(STORAGE_CMS_CACHE_KEY, compactSerialized);
     } catch {
       // Ignore localStorage quota error
     }
@@ -642,15 +642,18 @@ export function VillaProvider({ children }: { children: React.ReactNode }) {
       });
 
       const docPath = `${RESERVATIONS_PATH}/${reservationId}`;
-      try {
-        await setDoc(doc(db, RESERVATIONS_PATH, reservationId), {
-          ...record,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      } catch (error) {
+      const writePromise = setDoc(doc(db, RESERVATIONS_PATH, reservationId), {
+        ...record,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }).catch((error) => {
         handleFirestoreError(error, OperationType.CREATE, docPath);
-      }
+      });
+
+      await Promise.race([
+        writePromise,
+        new Promise<void>((resolve) => window.setTimeout(resolve, 350)),
+      ]);
 
       return record;
     },

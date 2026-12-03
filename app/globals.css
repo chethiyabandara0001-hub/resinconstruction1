@@ -47,11 +47,16 @@ body {
 
 /* Vivid coastal light, color richness & highlight enhancement for site photography */
 .resort-photo-vivid {
-  filter: brightness(1.08) saturate(1.16) contrast(1.04);
+  filter: brightness(1.12) contrast(1.1) saturate(1.18);
 }
 
 .group:hover .resort-photo-vivid {
-  filter: brightness(1.11) saturate(1.2) contrast(1.05);
+  filter: brightness(1.15) contrast(1.12) saturate(1.22);
+}
+
+/* High-luminance, crisp contrast filter specifically tuned for full-screen hero photography */
+.hero-photo-luminous {
+  filter: brightness(1.18) contrast(1.16) saturate(1.22);
 }
 
 .resort-photo-frame::after {
@@ -61,8 +66,8 @@ body {
   pointer-events: none;
   background: linear-gradient(
     135deg,
-    rgba(255, 248, 228, 0.18) 0%,
-    rgba(255, 255, 255, 0.05) 38%,
+    rgba(255, 250, 235, 0.2) 0%,
+    rgba(255, 255, 255, 0.06) 38%,
     transparent 68%
   );
   z-index: 2;
